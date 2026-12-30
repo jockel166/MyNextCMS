@@ -88,6 +88,54 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
         </div>
     </section>
 
+    <?php
+    $featDownloads = isset($featuredDownloads) && is_array($featuredDownloads) ? $featuredDownloads : [];
+    $fmtSize = static function (int $bytes): string {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1, ',', '.') . ' MB';
+        }
+        return $bytes > 0 ? number_format($bytes / 1024, 1, ',', '.') . ' KB' : '';
+    };
+    ?>
+    <?php if ($activeType === 'download' && $featDownloads !== []): ?>
+        <!-- 1b. Hervorgehobene Hauptpakete / Empfohlene Downloads (getrennt von Plugins) -->
+        <section class="mnc-dl-featured-wrap">
+            <div class="mnc-dl-featured-head">
+                <h2><?= Icons::svg('star', 16) ?> Offizielle Hauptpakete &amp; Grundpaket</h2>
+                <span class="mnc-dl-featured-badge"><?= count($featDownloads) ?> empfohlene Pakete</span>
+            </div>
+            <div class="mnc-dl-featured-grid">
+                <?php foreach ($featDownloads as $fd): ?>
+                    <?php
+                    $fThumb = trim((string)($fd['teaser_image'] ?? ''));
+                    $fSize = $fmtSize((int)($fd['download_size'] ?? 0));
+                    $fCount = (int)($fd['downloads_count'] ?? 0);
+                    ?>
+                    <article class="mnc-dl-featured-card">
+                        <?php if ($fThumb !== ''): ?>
+                            <a href="<?= $e($fThumb) ?>" data-mnc-lightbox="1" title="<?= $e((string)$fd['title']) ?>" class="mnc-dl-card-shot">
+                                <img src="<?= $e($fThumb) ?>" alt="<?= $e((string)$fd['title']) ?>" loading="lazy">
+                                <span class="mnc-dl-shot-zoom">Vorschau</span>
+                            </a>
+                        <?php endif; ?>
+                        <div class="mnc-dl-featured-body">
+                            <h3><a href="index.php?route=downloads&amp;id=<?= (int)$fd['id'] ?>"><?= $e((string)$fd['title']) ?></a></h3>
+                            <p><?= $e((string)($fd['excerpt'] ?? '')) ?></p>
+                        </div>
+                        <div class="mnc-dl-featured-foot">
+                            <span class="mnc-muted">
+                                <?= $fSize !== '' ? $e($fSize) . ' &middot; ' : '' ?><?= $fCount ?>&times; geladen
+                            </span>
+                            <a class="mnc-btn mnc-btn-primary mnc-btn-sm" href="index.php?route=downloads&amp;id=<?= (int)$fd['id'] ?>">
+                                <?= Icons::svg('download', 13) ?> Details &amp; Download
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
     <!-- 2. Filter-, A-Z-, Sortier- & Suchkasten -->
     <section class="mnc-arch-filter">
         <div class="mnc-arch-filter-top">
@@ -281,12 +329,20 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
                     <?php
                     $rSlug = match ((string)$it['content_type']) { 'article' => 'articles', 'download' => 'downloads', default => 'news' };
                     $thumb = trim((string)($it['teaser_image'] ?: ($it['category_image'] ?? '')));
+                    $isDlItem = ((string)$it['content_type'] === 'download');
+                    $itSize = $isDlItem ? $fmtSize((int)($it['download_size'] ?? 0)) : '';
                     ?>
-                    <article class="mnc-arch-entry">
+                    <article class="mnc-arch-entry<?= $isDlItem && $thumb !== '' ? ' has-dl-shot' : '' ?>">
                         <div>
+                            <?php if ($isDlItem && $thumb !== ''): ?>
+                                <a href="<?= $e($thumb) ?>" data-mnc-lightbox="1" title="<?= $e((string)$it['title']) ?>" class="mnc-dl-card-shot is-compact">
+                                    <img src="<?= $e($thumb) ?>" alt="<?= $e((string)$it['title']) ?>" loading="lazy">
+                                    <span class="mnc-dl-shot-zoom">Vorschau</span>
+                                </a>
+                            <?php endif; ?>
                             <a class="mnc-arch-entry-title" href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>"><?= $e((string)$it['title']) ?></a>
                             <div style="overflow:hidden;line-height:1.48;">
-                                <?php if ($thumb !== ''): ?>
+                                <?php if (!$isDlItem && $thumb !== ''): ?>
                                     <a href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>">
                                         <img src="<?= $e($thumb) ?>" alt="" class="mnc-arch-entry-thumb" loading="lazy">
                                     </a>
@@ -295,8 +351,13 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
                             </div>
                         </div>
                         <div class="mnc-arch-entry-foot">
-                            <span>(<?= (int)$it['views_count'] ?> mal gelesen)</span>
-                            <a href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>" style="font-weight:700;">Lesen Sie mehr&hellip;</a>
+                            <?php if ($isDlItem): ?>
+                                <span><?= $itSize !== '' ? $e($itSize) . ' &middot; ' : '' ?><?= (int)($it['downloads_count'] ?? 0) ?>&times; geladen</span>
+                                <a href="index.php?route=downloads&amp;id=<?= (int)$it['id'] ?>" style="font-weight:700;">Details &amp; Download &raquo;</a>
+                            <?php else: ?>
+                                <span>(<?= (int)$it['views_count'] ?> mal gelesen)</span>
+                                <a href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>" style="font-weight:700;">Lesen Sie mehr&hellip;</a>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>

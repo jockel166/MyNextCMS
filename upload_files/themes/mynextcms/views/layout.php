@@ -264,8 +264,10 @@ $renderWidgetBox = static function (array $w) use ($e): string {
         </div>
         <div class="mnc-mod-footer-links">
             <a href="index.php?route=downloads">Downloads</a>
+            <a href="https://doku.mynextcms.com/" target="_blank" rel="noopener noreferrer">Dokumentation</a>
             <a href="index.php?route=forum">Forum</a>
             <a href="index.php?route=faq">FAQ</a>
+            <a href="https://github.com/jockel166/MyNextCMS" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="index.php?route=imprint">Impressum</a>
             <a href="index.php?route=privacy">Datenschutz</a>
             <a href="index.php?route=sitemap">Sitemap</a>

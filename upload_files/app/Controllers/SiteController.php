@@ -1137,6 +1137,7 @@ final class SiteController
         $rows = $db->fetchAll(
             "SELECT c.id, c.content_type, c.category_id, c.title, c.teaser, c.body, c.teaser_image,
                     c.published_at, c.created_at, c.views_count, c.min_role,
+                    c.is_pinned, c.download_size, c.downloads_count,
                     cat.title AS category_name, cat.teaser_image AS category_image, cat.parent_id AS category_parent_id
              FROM {$c} c
              LEFT JOIN {$catTbl} cat ON cat.id = c.category_id
@@ -1201,6 +1202,8 @@ final class SiteController
         $months = [];
         $visibleAll = [];
         $filtered = [];
+        $featuredDownloads = [];
+        $isUnfilteredDownloads = ($type === 'download' && $selCat === 0 && $letter === '' && $searchQ === '' && $selYear === 0);
 
         foreach ($rows as $row) {
             if (!$this->app->auth()->hasMinRole((string)$row['min_role'])) {
@@ -1264,6 +1267,10 @@ final class SiteController
                 }
             }
             if ($searchQ !== '' && mb_stripos((string)$row['title'] . ' ' . $row['excerpt'], $searchQ) === false) {
+                continue;
+            }
+            if ($isUnfilteredDownloads && !empty($row['is_pinned'])) {
+                $featuredDownloads[] = $row;
                 continue;
             }
             $filtered[] = $row;
@@ -1343,6 +1350,7 @@ final class SiteController
             'totalFiltered' => $totalFiltered,
             'catCards' => array_values($catCards),
             'showCatCards' => $showCatCards,
+            'featuredDownloads' => $featuredDownloads,
             'months' => array_values($months),
             'items' => $pageItems,
             'paginationHtml' => $pagination->render($baseQuery),

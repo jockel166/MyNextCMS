@@ -27,7 +27,7 @@ $activeTeasers = (isset($app) && $config->getBool('teaser_slider_enabled', true)
 <?php endif; ?>
 
 <?php if ($config->getBool('frontpage_welcome_enabled', false) && trim($config->getString('frontpage_welcome_text')) !== ''): ?>
-    <section class="mnc-classic-article" style="margin-bottom:0.9rem;">
+    <section class="mnc-classic-article mnc-home-welcome" style="margin-bottom:0.9rem;">
         <div class="mnc-classic-bar">
             <h2><?= Icons::svg('star', 15) ?> <?= Bbcode::toHtml($config->getString('frontpage_welcome_title', 'Willkommen!')) ?></h2>
         </div>
@@ -250,7 +250,7 @@ foreach ($blocksOrder as $blk):
             </div>
         </article>
     <?php endforeach; ?>
-<?php elseif ($mode !== 'news_only'): ?>
+<?php elseif ($mode !== 'news_only' && !$config->getBool('frontpage_welcome_enabled', false)): ?>
     <article class="mnc-classic-article">
         <div class="mnc-classic-bar">
             <h2>Willkommen bei <?= $e($config->getString('site_name', 'MyNextCMS')) ?></h2>

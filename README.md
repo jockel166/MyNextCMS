@@ -3,6 +3,7 @@
 **MyNextCMS** ist ein zu 100 % eigenständiges Clean-Room Community-, Gaming- & Portal-CMS für **PHP 8.5+** – vollständig **Zero-Dependency** (kein Composer, kein Node.js auf dem Zielserver), **FTP-Ready** und ohne externe CDNs (DSGVO-konform).
 
 - **Offizielle Projektseite & Download-Hub:** [https://mynextcms.com](https://mynextcms.com)
+- **Online-Handbuch & Dokumentation:** [https://doku.mynextcms.com](https://doku.mynextcms.com)
 - **GitHub Releases (fertige ZIP-Pakete):** [https://github.com/jockel166/MyNextCMS/releases](https://github.com/jockel166/MyNextCMS/releases)
 - **Screenshot-Galerie:** [https://mynextcms.com/gallery](https://mynextcms.com/gallery)
 - **Produktive Live-Referenz:** [https://mynextgaming.de](https://mynextgaming.de)

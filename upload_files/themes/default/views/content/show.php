@@ -121,6 +121,37 @@ $dlRightIcon = $dlCatImg !== '' ? $dlCatImg : $dlRawTeaser;
             </div>
 
             <div class="mnc-content-body"><?= $bodyHtml ?></div>
+
+            <?php
+            $dlGalleryShots = [];
+            $seenShotSrcs = [];
+            if ($dlRawTeaser !== '') {
+                $seenShotSrcs[$dlRawTeaser] = true;
+                $dlGalleryShots[] = ['src' => $dlRawTeaser, 'title' => (string)$item['title'] . ' – Vorschau'];
+            }
+            foreach ($attachments as $att) {
+                if (!empty($att['is_image'])) {
+                    $sPath = (string)$att['stored_name'];
+                    if ($sPath !== '' && !isset($seenShotSrcs[$sPath])) {
+                        $seenShotSrcs[$sPath] = true;
+                        $dlGalleryShots[] = ['src' => $sPath, 'title' => (string)$att['original_name']];
+                    }
+                }
+            }
+            ?>
+            <?php if ($dlGalleryShots !== []): ?>
+                <section class="mnc-dl-shots-wrap">
+                    <h3><?= Icons::svg('image', 15) ?> Screenshots &amp; Vorschau (<?= count($dlGalleryShots) ?>)</h3>
+                    <div class="mnc-dl-shots-grid">
+                        <?php foreach ($dlGalleryShots as $shot): ?>
+                            <a href="<?= $e($shot['src']) ?>" data-mnc-lightbox="1" title="<?= $e($shot['title']) ?>" class="mnc-dl-shot-item">
+                                <img src="<?= $e($shot['src']) ?>" alt="<?= $e($shot['title']) ?>" loading="lazy">
+                                <span><?= $e($shot['title']) ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
         </div>
 
         <aside class="mnc-lnk-info">

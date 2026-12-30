@@ -15818,6 +15818,128 @@ $test('211. MyNextCMS Modern Mobile-Menü (Volle Breite unter Header) & bündige
     );
 });
 
+// 212. Schritt 373 – Download-Hub: Hervorgehobene Hauptpakete (is_pinned=1) & Screenshot-Galerie auf Detailseite
+$test('212. Download-Hub: Grundpaket-Separierung (is_pinned) & Screenshot-Lightbox-Galerie', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_name', 'MyNextCMS');
+    $cfg->set('site_theme', 'mynextcms');
+    $app = new App($cfg, $db);
+    $app->navigation()->seedDefaults();
+
+    $now = time();
+    $coreId = $db->insert('contents', [
+        'content_type' => 'download',
+        'title' => 'MyNextCMS 1.0.0 – Core-Grundpaket',
+        'slug' => 'mynextcms-core-100',
+        'teaser' => 'Schlankes Grundpaket ohne Plugins.',
+        'body' => 'Volltext Grundpaket.',
+        'teaser_image' => 'uploads/media/core_preview.png',
+        'download_size' => 890000,
+        'downloads_count' => 12,
+        'is_pinned' => 1,
+        'status' => 'published',
+        'published_at' => $now,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+    $addonId = $db->insert('contents', [
+        'content_type' => 'download',
+        'title' => 'AddOn: Bildergalerie 2.0',
+        'slug' => 'addon-gallery',
+        'teaser' => 'Moderne Bildergalerie.',
+        'body' => 'Volltext Galerie.',
+        'teaser_image' => 'uploads/media/gallery_preview.png',
+        'download_size' => 68000,
+        'downloads_count' => 5,
+        'is_pinned' => 0,
+        'status' => 'published',
+        'published_at' => $now - 60,
+        'created_at' => $now - 60,
+        'updated_at' => $now - 60,
+    ]);
+    $db->insert('attachments', [
+        'scope' => 'content',
+        'target_id' => $coreId,
+        'owner_id' => 0,
+        'original_name' => 'Core Hell-Ansicht',
+        'stored_name' => 'uploads/media/core_shot2.png',
+        'mime_type' => 'image/png',
+        'file_size' => 42000,
+        'is_image' => 1,
+        'downloads_count' => 0,
+        'created_at' => $now,
+    ]);
+
+    $rList = $app->handleFrontend(new Request(['route' => 'downloads'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bList = $rList->body();
+    $assert(
+        $rList->status() === 200
+        && str_contains($bList, 'mnc-dl-featured-wrap')
+        && str_contains($bList, 'MyNextCMS 1.0.0 – Core-Grundpaket')
+        && str_contains($bList, 'mnc-dl-card-shot')
+        && str_contains($bList, 'AddOn: Bildergalerie 2.0'),
+        '212.1 Download-Übersicht trennt gepinnte Hauptpakete in eigener Showcase-Sektion und zeigt Vorschaubilder'
+    );
+
+    $rDetail = $app->handleFrontend(new Request(['route' => 'downloads', 'id' => (string)$coreId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bDetail = $rDetail->body();
+    $assert(
+        $rDetail->status() === 200
+        && str_contains($bDetail, 'mnc-dl-shots-wrap')
+        && str_contains($bDetail, 'uploads/media/core_preview.png')
+        && str_contains($bDetail, 'uploads/media/core_shot2.png')
+        && str_contains($bDetail, 'data-mnc-lightbox="1"'),
+        '212.2 Download-Detailseite rendert klickbare Screenshot-Galerie inkl. Teaser- & Anhang-Screenshots'
+    );
+    $_SESSION = [];
+});
+
+// 213. Schritt 373 – Startseiten-Willkommen (ohne doppelten Fallback) & Online-Handbuch (docs/index.html)
+$test('213. Startseiten-Willkommen ohne Fallback-Duplikat & eigenständiges Online-Handbuch (docs/)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_name', 'MyNextCMS');
+    $cfg->set('site_theme', 'mynextcms');
+    $cfg->set('frontpage_welcome_enabled', true);
+    $cfg->set('frontpage_welcome_title', 'Willkommen bei MyNextCMS 1.0');
+    $cfg->set('frontpage_welcome_text', 'Eigenständiges PHP-8.5-CMS ohne Abhängigkeiten.');
+    $app = new App($cfg, $db);
+    $app->navigation()->seedDefaults();
+
+    $rHome = $app->handleFrontend(new Request(['route' => 'home'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bHome = $rHome->body();
+    $assert(
+        $rHome->status() === 200
+        && str_contains($bHome, 'mnc-home-welcome')
+        && str_contains($bHome, 'Willkommen bei MyNextCMS 1.0')
+        && !str_contains($bHome, 'frisch eingerichteten')
+        && str_contains($bHome, 'https://doku.mynextcms.com/'),
+        '213.1 Startseite zeigt Willkommen-Block über News, unterdrückt Erstinstallations-Fallback & verlinkt Dokumentation'
+    );
+
+    $projRoot = dirname(MNC_ROOT);
+    $dokuHtml = (string)@file_get_contents($projRoot . '/docs/index.html');
+    $dokuCss = (string)@file_get_contents($projRoot . '/docs/assets/doku.css');
+    $dokuJs = (string)@file_get_contents($projRoot . '/docs/assets/doku.js');
+    $assert(
+        str_contains($dokuHtml, 'id="einleitung"')
+        && str_contains($dokuHtml, 'id="features"')
+        && str_contains($dokuHtml, 'id="voraussetzungen"')
+        && str_contains($dokuHtml, 'id="installation"')
+        && str_contains($dokuHtml, 'id="addons"')
+        && str_contains($dokuHtml, 'id="changelog"')
+        && !str_contains($dokuHtml, 'cdn.jsdelivr')
+        && !str_contains($dokuHtml, 'fonts.googleapis')
+        && strlen($dokuCss) > 2000
+        && strlen($dokuJs) > 1000,
+        '213.2 Eigenständiges Online-Handbuch (docs/) enthält alle Pflichtkapitel, CSS/JS und 0 externe CDNs'
+    );
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

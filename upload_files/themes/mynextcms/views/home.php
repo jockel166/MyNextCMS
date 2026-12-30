@@ -22,11 +22,17 @@ $mode = (string)($frontpageMode ?? 'classic_grid');
         <a class="mnc-mod-hbtn is-primary" href="index.php?route=downloads">
             <?= Icons::svg('download', 16) ?> Kostenlos herunterladen
         </a>
+        <a class="mnc-mod-hbtn is-ghost" href="https://doku.mynextcms.com/" target="_blank" rel="noopener noreferrer">
+            <?= Icons::svg('book', 16) ?> Dokumentation
+        </a>
         <a class="mnc-mod-hbtn is-ghost" href="index.php?route=gallery">
-            <?= Icons::svg('image', 16) ?> Screenshots ansehen
+            <?= Icons::svg('image', 16) ?> Screenshots
         </a>
         <a class="mnc-mod-hbtn is-ghost" href="https://mynextgaming.de" target="_blank" rel="noopener noreferrer">
             <?= Icons::svg('globe', 16) ?> Live-Referenz
+        </a>
+        <a class="mnc-mod-hbtn is-ghost" href="https://github.com/jockel166/MyNextCMS" target="_blank" rel="noopener noreferrer">
+            <?= Icons::svg('code', 16) ?> GitHub
         </a>
     </div>
     <div class="mnc-mod-feat-grid">

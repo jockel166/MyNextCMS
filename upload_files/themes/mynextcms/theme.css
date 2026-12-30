@@ -1056,6 +1056,19 @@ html[data-mode="dark"] body.mnc-mod-body .mnc-dl-list-head {
     color: var(--mnc-tint-ink);
 }
 
+body.mnc-mod-body .mnc-home-welcome {
+    border-left: 3px solid var(--mnc-primary);
+}
+
+body.mnc-mod-body .mnc-home-welcome .mnc-classic-article-body ul {
+    margin: 8px 0 4px;
+    padding-left: 18px;
+}
+
+body.mnc-mod-body .mnc-home-welcome .mnc-classic-article-body li {
+    margin-bottom: 4px;
+}
+
 /* =====================================================================
    5. Footer
    ===================================================================== */
