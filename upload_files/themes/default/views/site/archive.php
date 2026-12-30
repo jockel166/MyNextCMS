@@ -328,13 +328,20 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
                 <?php foreach ($items as $it): ?>
                     <?php
                     $rSlug = match ((string)$it['content_type']) { 'article' => 'articles', 'download' => 'downloads', default => 'news' };
-                    $thumb = trim((string)($it['teaser_image'] ?: ($it['category_image'] ?? '')));
+                    $rawTeaserImg = trim((string)($it['teaser_image'] ?? ''));
+                    $thumb = $rawTeaserImg !== '' ? $rawTeaserImg : trim((string)($it['category_image'] ?? ''));
                     $isDlItem = ((string)$it['content_type'] === 'download');
+                    $thumbIsSmallIcon = $thumb !== '' && (
+                        $rawTeaserImg === ''
+                        || str_contains($thumb, '/catimages/')
+                        || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($thumb)) === 1
+                    );
+                    $showBigDlShot = $isDlItem && $thumb !== '' && !$thumbIsSmallIcon;
                     $itSize = $isDlItem ? $fmtSize((int)($it['download_size'] ?? 0)) : '';
                     ?>
-                    <article class="mnc-arch-entry<?= $isDlItem && $thumb !== '' ? ' has-dl-shot' : '' ?>">
+                    <article class="mnc-arch-entry<?= $showBigDlShot ? ' has-dl-shot' : '' ?>">
                         <div>
-                            <?php if ($isDlItem && $thumb !== ''): ?>
+                            <?php if ($showBigDlShot): ?>
                                 <a href="<?= $e($thumb) ?>" data-mnc-lightbox="1" title="<?= $e((string)$it['title']) ?>" class="mnc-dl-card-shot is-compact">
                                     <img src="<?= $e($thumb) ?>" alt="<?= $e((string)$it['title']) ?>" loading="lazy">
                                     <span class="mnc-dl-shot-zoom">Vorschau</span>
@@ -342,7 +349,7 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
                             <?php endif; ?>
                             <a class="mnc-arch-entry-title" href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>"><?= $e((string)$it['title']) ?></a>
                             <div style="overflow:hidden;line-height:1.48;">
-                                <?php if (!$isDlItem && $thumb !== ''): ?>
+                                <?php if (!$showBigDlShot && $thumb !== ''): ?>
                                     <a href="index.php?route=<?= $rSlug ?>&amp;id=<?= (int)$it['id'] ?>">
                                         <img src="<?= $e($thumb) ?>" alt="" class="mnc-arch-entry-thumb" loading="lazy">
                                     </a>
