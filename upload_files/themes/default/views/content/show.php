@@ -125,7 +125,12 @@ $dlRightIcon = $dlCatImg !== '' ? $dlCatImg : $dlRawTeaser;
             <?php
             $dlGalleryShots = [];
             $seenShotSrcs = [];
-            if ($dlRawTeaser !== '') {
+            $teaserIsCatIcon = $dlRawTeaser !== '' && (
+                ($dlCatImg !== '' && basename($dlRawTeaser) === basename($dlCatImg))
+                || str_contains($dlRawTeaser, '/catimages/')
+                || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($dlRawTeaser)) === 1
+            );
+            if ($dlRawTeaser !== '' && !$teaserIsCatIcon) {
                 $seenShotSrcs[$dlRawTeaser] = true;
                 $dlGalleryShots[] = ['src' => $dlRawTeaser, 'title' => (string)$item['title'] . ' – Vorschau'];
             }

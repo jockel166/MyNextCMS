@@ -501,3 +501,9 @@ tr:last-child td { border-bottom: 0; }
     .d-grid-2, .d-grid-3 { grid-template-columns: minmax(0, 1fr); }
     .d-footer { padding-bottom: 58px; }
 }
+@media (max-width: 560px) {
+    .d-header-inner { padding: 0 12px; gap: 8px; }
+    .d-brand-title { font-size: 0.98rem; gap: 5px; }
+    .d-topnav .d-hide-xs { display: none; }
+    .d-mode-btn, .d-mob-toc-btn { padding: 0 9px; font-size: 0.78rem; }
+}

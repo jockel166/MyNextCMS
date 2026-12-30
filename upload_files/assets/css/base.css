@@ -8655,8 +8655,8 @@ html[data-mode="dark"] .mnc-reg-notice-warn,
 .mnc-dl-shot-item img {
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: top center;
+    object-fit: contain;
+    background: var(--mnc-surface-alt);
     display: block;
 }
 .mnc-dl-shot-item span {
