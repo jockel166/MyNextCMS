@@ -15985,6 +15985,61 @@ $test('214. BBCode Inline-Code für kurze einzeilige Snippets & saubere Download
     $_SESSION = [];
 });
 
+// 215. Schritt 378 – Strikte Theme-Trennung im Downloadarchiv (mynextgaming 1-spaltige Info-Liste vs. mynextcms 2-Spalten-Hub)
+$test('215. Strikte Downloadarchiv-Trennung: mynextgaming (1-Spalten-Info-Liste) vs. mynextcms (2-Spalten-Hub)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_name', 'TestPortal');
+    $cfg->set('site_theme', 'mynextgaming');
+    $cfg->set('download_min_role', 'user');
+    $app = new App($cfg, $db);
+    $app->navigation()->seedDefaults();
+
+    $now = time();
+    $db->insert('contents', [
+        'content_type' => 'download',
+        'title' => 'HLSW',
+        'slug' => 'hlsw',
+        'teaser' => 'Server-Tool für Online-Partien.',
+        'body' => 'HLSW Volltext.',
+        'download_file' => 'uploads/downloads/hlsw.zip',
+        'download_size' => 11600000,
+        'downloads_count' => 20,
+        'min_role' => 'guest',
+        'is_pinned' => 1,
+        'status' => 'published',
+        'published_at' => $now,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+
+    $rMng = $app->handleFrontend(new Request(['route' => 'downloads'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bMng = $rMng->body();
+    $assert(
+        $rMng->status() === 200
+        && str_contains($bMng, 'mnc-mng-dl-list')
+        && str_contains($bMng, 'mnc-mng-dl-info')
+        && str_contains($bMng, 'Benötigter Status')
+        && str_contains($bMng, '[Details]')
+        && str_contains($bMng, '[Download]')
+        && !str_contains($bMng, 'mnc-dl-featured-wrap'),
+        '215.1 Theme mynextgaming rendert die eigene 1-Spalten-Download-Liste mit rechter Info-Spalte'
+    );
+
+    $cfg->set('site_theme', 'mynextcms');
+    $appMod = new App($cfg, $db);
+    $rMod = $appMod->handleFrontend(new Request(['route' => 'downloads'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bMod = $rMod->body();
+    $assert(
+        $rMod->status() === 200
+        && str_contains($bMod, 'mnc-dl-featured-wrap')
+        && !str_contains($bMod, 'mnc-mng-dl-list'),
+        '215.2 Theme mynextcms behält unverändert den getrennten 2-Spalten-Download-Hub'
+    );
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

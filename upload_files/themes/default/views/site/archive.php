@@ -336,6 +336,15 @@ $buildUrl = static function (array $override = []) use ($baseRouteName, $activeT
                         || str_contains($thumb, '/catimages/')
                         || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($thumb)) === 1
                     );
+                    if (!$thumbIsSmallIcon && $isDlItem && $thumb !== '' && defined('MNC_ROOT')) {
+                        $fullShotPath = MNC_ROOT . '/' . ltrim($thumb, '/');
+                        if (is_file($fullShotPath)) {
+                            $dim = @getimagesize($fullShotPath);
+                            if (is_array($dim) && (int)($dim[0] ?? 0) > 0 && (int)$dim[0] < 240) {
+                                $thumbIsSmallIcon = true;
+                            }
+                        }
+                    }
                     $showBigDlShot = $isDlItem && $thumb !== '' && !$thumbIsSmallIcon;
                     $itSize = $isDlItem ? $fmtSize((int)($it['download_size'] ?? 0)) : '';
                     ?>

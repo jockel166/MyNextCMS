@@ -1137,7 +1137,7 @@ final class SiteController
         $rows = $db->fetchAll(
             "SELECT c.id, c.content_type, c.category_id, c.title, c.teaser, c.body, c.teaser_image,
                     c.published_at, c.created_at, c.views_count, c.min_role,
-                    c.is_pinned, c.download_size, c.downloads_count,
+                    c.is_pinned, c.download_size, c.downloads_count, c.download_file, c.external_url,
                     cat.title AS category_name, cat.teaser_image AS category_image, cat.parent_id AS category_parent_id
              FROM {$c} c
              LEFT JOIN {$catTbl} cat ON cat.id = c.category_id
@@ -1296,6 +1296,29 @@ final class SiteController
         $totalFiltered = count($filtered);
         $pagination = new \MyNextCMS\Services\Pagination($totalFiltered, $perPage, $page);
         $pageItems = array_slice($filtered, ($page - 1) * $perPage, $perPage);
+
+        // Bewertungs-Durchschnitt für die aktuell angezeigten Einträge in 1 Batch-Query anhängen
+        if ($pageItems !== []) {
+            $itemIds = array_values(array_filter(array_map(static fn(array $r): int => (int)($r['id'] ?? 0), $pageItems)));
+            if ($itemIds !== []) {
+                $ph = implode(',', array_fill(0, count($itemIds), '?'));
+                $rTbl = $db->table('content_ratings');
+                $rRows = $db->fetchAll(
+                    "SELECT target_id, AVG(rating) AS avg_rating, COUNT(*) AS cnt FROM {$rTbl} WHERE scope = 'content' AND target_id IN ({$ph}) GROUP BY target_id",
+                    $itemIds
+                );
+                $rMap = [];
+                foreach ($rRows as $rr) {
+                    $rMap[(int)$rr['target_id']] = ['avg' => (float)$rr['avg_rating'], 'cnt' => (int)$rr['cnt']];
+                }
+                foreach ($pageItems as &$pi) {
+                    $pidItem = (int)($pi['id'] ?? 0);
+                    $pi['rating_avg'] = $rMap[$pidItem]['avg'] ?? 0.0;
+                    $pi['rating_count'] = $rMap[$pidItem]['cnt'] ?? 0;
+                }
+                unset($pi);
+            }
+        }
 
         $baseQuery = $baseRoute === 'archive'
             ? 'index.php?route=archive&type=' . rawurlencode($type)
