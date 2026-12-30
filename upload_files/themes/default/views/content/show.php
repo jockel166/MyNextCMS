@@ -76,8 +76,13 @@ $dlCatId = (int)($item['category_id'] ?? 0);
 $dlCatHref = $dlCatId > 0 ? ('index.php?route=downloads&cat=' . $dlCatId) : 'index.php?route=downloads';
 $dlRawTeaser = trim((string)($item['teaser_image'] ?? ''));
 $dlCatImg = trim((string)($item['category_image'] ?? ''));
-$dlLeftIcon = $dlRawTeaser !== '' ? $dlRawTeaser : $dlCatImg;
-$dlRightIcon = $dlCatImg !== '' ? $dlCatImg : $dlRawTeaser;
+$teaserIsCatIcon = $dlRawTeaser !== '' && (
+    ($dlCatImg !== '' && basename($dlRawTeaser) === basename($dlCatImg))
+    || str_contains($dlRawTeaser, '/catimages/')
+    || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($dlRawTeaser)) === 1
+);
+$dlLeftIcon = $teaserIsCatIcon ? $dlRawTeaser : $dlCatImg;
+$dlRightIcon = $dlCatImg !== '' ? $dlCatImg : ($teaserIsCatIcon ? $dlRawTeaser : '');
 ?>
 <article class="mnc-lnk-card" style="margin-bottom:10px;">
     <div class="mnc-lnk-head">
@@ -125,11 +130,6 @@ $dlRightIcon = $dlCatImg !== '' ? $dlCatImg : $dlRawTeaser;
             <?php
             $dlGalleryShots = [];
             $seenShotSrcs = [];
-            $teaserIsCatIcon = $dlRawTeaser !== '' && (
-                ($dlCatImg !== '' && basename($dlRawTeaser) === basename($dlCatImg))
-                || str_contains($dlRawTeaser, '/catimages/')
-                || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($dlRawTeaser)) === 1
-            );
             if ($dlRawTeaser !== '' && !$teaserIsCatIcon) {
                 $seenShotSrcs[$dlRawTeaser] = true;
                 $dlGalleryShots[] = ['src' => $dlRawTeaser, 'title' => (string)$item['title'] . ' – Vorschau'];

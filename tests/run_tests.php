@@ -15940,6 +15940,51 @@ $test('213. Startseiten-Willkommen ohne Fallback-Duplikat & eigenständiges Onli
     $_SESSION = [];
 });
 
+// 214. Schritt 377 – BBCode Inline-Code ([code]slug[/code] -> <code class="mnc-bb-inline-code">) & Download-Detail ohne gequetschte Doppel-Miniaturen
+$test('214. BBCode Inline-Code für kurze einzeilige Snippets & saubere Download-Detail-Kopfzeile', function () use ($createTestDb, $assert): void {
+    $inlineHtml = Bbcode::toHtml('Slug: [code]birthday-bots[/code], Version 1.0.0');
+    $blockHtml = Bbcode::toHtml("[code=php]<?php echo 1; ?>[/code]\n[code]Zeile 1\nZeile 2[/code]");
+    $assert(
+        str_contains($inlineHtml, '<code class="mnc-bb-inline-code">birthday-bots</code>')
+        && !str_contains($inlineHtml, '<pre class="mnc-bb-code"'),
+        '214.1 Kurzes einzeiliges [code] ohne Sprachangabe rendert als Inline-Code im Fließtext'
+    );
+    $assert(
+        str_contains($blockHtml, '<pre class="mnc-bb-code" data-lang="php">')
+        && str_contains($blockHtml, '<pre class="mnc-bb-code"><code>Zeile 1'),
+        '214.2 Mehrzeiliger oder sprachmarkierter [code]-Block rendert weiterhin als <pre>'
+    );
+
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_theme', 'mynextcms');
+    $app = new App($cfg, $db);
+    $app->navigation()->seedDefaults();
+    $now = time();
+    $id = $db->insert('contents', [
+        'content_type' => 'download',
+        'title' => 'AddOn: Geburtstagskalender',
+        'slug' => 'addon-bday',
+        'body' => 'Slug: [code]birthday-bots[/code]',
+        'teaser_image' => 'uploads/media/dl_shots/mng_calendar.png',
+        'status' => 'published',
+        'published_at' => $now,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+    $r = $app->handleFrontend(new Request(['route' => 'downloads', 'id' => (string)$id], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $b = $r->body();
+    $assert(
+        $r->status() === 200
+        && str_contains($b, '<code class="mnc-bb-inline-code">birthday-bots</code>')
+        && !str_contains($b, 'mnc-news-cat-icon')
+        && str_contains($b, 'mnc-dl-shots-wrap'),
+        '214.3 Download-Detail zeigt große Screenshots nur in der Galerie und nicht als gequetschte 48px-Titel-Icons'
+    );
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

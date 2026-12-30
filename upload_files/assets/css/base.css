@@ -504,6 +504,17 @@ html[data-preset="black"], html[data-preset="dark"] { --mnc-primary: #38bdf8; --
     overflow-x: auto;
     font-size: 0.88rem;
 }
+.mnc-bb-inline-code {
+    display: inline;
+    padding: 0.1rem 0.42rem;
+    border-radius: 5px;
+    background: var(--mnc-surface-alt);
+    border: 1px solid var(--mnc-border);
+    color: var(--mnc-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    font-weight: 600;
+}
 .mnc-bb-quote {
     margin: 0.85rem 0;
     padding: 0.75rem 1rem;

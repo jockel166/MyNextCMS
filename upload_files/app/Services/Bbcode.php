@@ -159,7 +159,12 @@ final class Bbcode
             static function (array $m) use (&$codeBlocks): string {
                 $key = '%%MNC_CODE_' . count($codeBlocks) . '%%';
                 $lang = isset($m[1]) && $m[1] !== '' ? ' data-lang="' . Security::escape(strtolower($m[1])) . '"' : '';
-                $codeBlocks[$key] = '<pre class="mnc-bb-code"' . $lang . '><code>' . Security::escape(trim($m[2], "\r\n")) . '</code></pre>';
+                $inner = trim($m[2], "\r\n");
+                if ($lang === '' && !str_contains($inner, "\n") && !str_contains($inner, "\r") && mb_strlen($inner) <= 64) {
+                    $codeBlocks[$key] = '<code class="mnc-bb-inline-code">' . Security::escape($inner) . '</code>';
+                } else {
+                    $codeBlocks[$key] = '<pre class="mnc-bb-code"' . $lang . '><code>' . Security::escape($inner) . '</code></pre>';
+                }
                 return $key;
             },
             $source
