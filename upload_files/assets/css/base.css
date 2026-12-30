@@ -8402,3 +8402,89 @@ html[data-mode="dark"] .mnc-reg-notice-warn,
     object-fit: contain;
     display: block;
 }
+
+/* Startseiten-Forentabelle & Neueste-Downloads-Liste (theme-übergreifend, mobil ohne Überlauf) */
+.mnc-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.mnc-hf-mob-lbl {
+    display: none;
+}
+.mnc-home-dl-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem;
+}
+.mnc-home-dl-list li a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.mnc-home-dl-cnt {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+@media (max-width: 640px) {
+    .mnc-home-forum-table thead {
+        display: none;
+    }
+    .mnc-home-forum-table,
+    .mnc-home-forum-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .mnc-home-forum-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--mnc-border);
+    }
+    .mnc-home-forum-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+    .mnc-home-forum-table tbody td {
+        display: block;
+        border: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+    .mnc-home-forum-table td.mnc-hf-topic {
+        flex: 1 0 100%;
+        font-size: 0.92rem;
+        line-height: 1.38;
+        margin-bottom: 2px;
+    }
+    .mnc-home-forum-table td.mnc-hf-board {
+        font-size: 0.75rem;
+        color: var(--mnc-muted);
+    }
+    .mnc-home-forum-table .mnc-hf-mob-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--mnc-primary-soft);
+        border: 1px solid var(--mnc-border);
+        color: var(--mnc-text);
+        font-weight: 600;
+    }
+    .mnc-home-forum-table td.mnc-hf-replies {
+        font-size: 0.76rem;
+        color: var(--mnc-muted);
+        font-weight: 600;
+    }
+    .mnc-home-forum-table td.mnc-hf-last {
+        flex: 1 0 100%;
+        font-size: 0.76rem !important;
+        color: var(--mnc-muted);
+        margin-top: 2px;
+    }
+    .mnc-hf-mob-lbl {
+        display: inline;
+    }
+}

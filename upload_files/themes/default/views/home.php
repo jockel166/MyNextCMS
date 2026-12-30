@@ -274,26 +274,29 @@ foreach ($blocksOrder as $blk):
             <h2><?= Icons::svg('message-square', 15) ?> Aktuelle Forenthemen</h2>
             <a class="mnc-classic-bar-meta" href="index.php?route=forum">Zum Forum &raquo;</a>
         </div>
-        <table class="mnc-table">
-            <thead><tr><th>Thema</th><th>Board</th><th>Antworten</th><th>Letzter Beitrag</th></tr></thead>
-            <tbody>
-            <?php foreach ($topics as $t): ?>
-                <?php
-                $aid = (int)($t['last_post_author_id'] ?: $t['author_id']);
-                $aname = (string)($t['last_post_author_name'] ?: $t['author_name'] ?: 'Mitglied');
-                ?>
-                <tr>
-                    <td><a href="index.php?route=forum-topic&id=<?= (int)$t['id'] ?>"><strong><?= $e($t['title']) ?></strong></a></td>
-                    <td><?= $e($t['board_title']) ?></td>
-                    <td><?= (int)$t['replies_count'] ?></td>
-                    <td style="font-size:0.8rem;">
-                        <?= $statusColors->renderUsername($aname, (string)($t['role_slug'] ?: 'user'), 'body', $aid > 0 ? 'index.php?route=profile&id=' . $aid : null, !empty($t['is_main_admin'])) ?>
-                        &middot; <span class="mnc-muted"><?= date('d.m. H:i', max(1, (int)($t['last_post_at'] ?: $t['created_at']))) ?></span>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+        <div class="mnc-table-wrap">
+            <table class="mnc-table mnc-home-forum-table">
+                <thead><tr><th>Thema</th><th>Board</th><th>Antworten</th><th>Letzter Beitrag</th></tr></thead>
+                <tbody>
+                <?php foreach ($topics as $t): ?>
+                    <?php
+                    $aid = (int)($t['last_post_author_id'] ?: $t['author_id']);
+                    $aname = (string)($t['last_post_author_name'] ?: $t['author_name'] ?: 'Mitglied');
+                    $rcnt = (int)$t['replies_count'];
+                    ?>
+                    <tr>
+                        <td class="mnc-hf-topic"><a href="index.php?route=forum-topic&id=<?= (int)$t['id'] ?>"><strong><?= $e($t['title']) ?></strong></a></td>
+                        <td class="mnc-hf-board"><span class="mnc-hf-mob-pill"><?= $e($t['board_title']) ?></span></td>
+                        <td class="mnc-hf-replies"><?= $rcnt ?><span class="mnc-hf-mob-lbl"> <?= $rcnt === 1 ? 'Antwort' : 'Antworten' ?></span></td>
+                        <td class="mnc-hf-last" style="font-size:0.8rem;">
+                            <span class="mnc-hf-mob-lbl">Letzter Beitrag: </span><?= $statusColors->renderUsername($aname, (string)($t['role_slug'] ?: 'user'), 'body', $aid > 0 ? 'index.php?route=profile&id=' . $aid : null, !empty($t['is_main_admin'])) ?>
+                            &middot; <span class="mnc-muted"><?= date('d.m. H:i', max(1, (int)($t['last_post_at'] ?: $t['created_at']))) ?></span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     </section>
 <?php endif; ?>
 
@@ -304,11 +307,11 @@ foreach ($blocksOrder as $blk):
             <h2><?= Icons::svg('download', 15) ?> Neueste Downloads</h2>
             <a class="mnc-classic-bar-meta" href="index.php?route=downloads">Alle Downloads &raquo;</a>
         </div>
-        <ul class="mnc-widget-list">
+        <ul class="mnc-widget-list mnc-home-dl-list">
             <?php foreach ($latestDownloads as $d): ?>
-                <li style="display:flex;justify-content:space-between;gap:0.4rem;">
+                <li>
                     <a href="index.php?route=downloads&id=<?= (int)$d['id'] ?>"><?= $e($d['title']) ?></a>
-                    <span class="mnc-muted" style="font-size:0.78rem;">(<?= (int)$d['downloads_count'] ?>&times;)</span>
+                    <span class="mnc-muted mnc-home-dl-cnt">(<?= (int)$d['downloads_count'] ?>&times;)</span>
                 </li>
             <?php endforeach; ?>
         </ul>

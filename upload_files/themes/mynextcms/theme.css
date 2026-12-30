@@ -914,6 +914,45 @@ body.mnc-mod-body .mnc-classic-article-body {
     overflow-wrap: anywhere;
 }
 
+body.mnc-mod-body .mnc-classic-article .mnc-table {
+    margin-bottom: 0;
+    font-size: 0.84rem;
+}
+
+body.mnc-mod-body .mnc-classic-article .mnc-table th {
+    background: var(--mnc-tint-th);
+    color: var(--mnc-muted);
+    font-size: 0.78rem;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--mnc-border);
+}
+
+body.mnc-mod-body .mnc-classic-article .mnc-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--mnc-border);
+}
+
+body.mnc-mod-body .mnc-classic-article .mnc-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body.mnc-mod-body .mnc-classic-article > .mnc-widget-list {
+    padding: 4px 15px 10px;
+    gap: 0;
+}
+
+body.mnc-mod-body .mnc-classic-article > .mnc-widget-list li {
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--mnc-border);
+    font-size: 0.86rem;
+    line-height: 1.45;
+}
+
+body.mnc-mod-body .mnc-classic-article > .mnc-widget-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+}
+
 body.mnc-mod-body .mnc-btn {
     border-radius: 8px;
     border: 1px solid var(--mnc-border);
@@ -1151,6 +1190,9 @@ html[data-mode="dark"] body.mnc-mod-body .mnc-dl-list-head {
     .mnc-mod-hbtn {
         padding: 9px 13px;
         font-size: 0.82rem;
+    }
+    .mnc-mod-footer {
+        padding: 20px 14px 58px;
     }
 }
 
