@@ -1,0 +1,7 @@
+{
+  "name": "Video-Mediathek 2.0",
+  "version": "1.1.0",
+  "description": "Vollständige Video-Mediathek (MVS) mit lokalen HTML5-MP4/WebM/Audio-Dateien, YouTube/Vimeo/Dailymotion/Twitch, Kategorien inkl. Teaser-Bildern, Playlisten mit Auto-Next, 3-fach 1–5-Sterne-Wertung, Kino-Zoom, Kommentaren, Defekt-Melden, Video-Einsenden/Upload, RSS-Feed, Seitenbox, Video-FAQ, Core Verwaltung & allen 14 MVS-Einstellungs-Sektionen.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\VideoLibrary\\Plugin"
+}

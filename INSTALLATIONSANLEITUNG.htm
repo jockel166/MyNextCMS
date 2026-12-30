@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MyNextCMS 1.0.0 – Installations-, Bedienungs- &amp; Update-Anleitung</title>
+    <style>
+        :root {
+            --bg: #edf3f5;
+            --surface: #ffffff;
+            --surface-alt: #f4f8f9;
+            --border: #cbd5e1;
+            --primary: #155e43;
+            --primary-dark: #0f3f2d;
+            --accent: #22c55e;
+            --text: #18231c;
+            --muted: #52635a;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.62; color: var(--text); background: var(--bg); margin: 0; padding: 1.8rem 1rem 3rem; }
+        main { max-width: 980px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem 2.4rem; box-shadow: 0 8px 28px rgba(15, 38, 44, 0.09); }
+        header.hero { border-bottom: 3px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        h1 { margin: 0 0 0.35rem; color: var(--primary-dark); font-size: 1.75rem; }
+        .meta { font-size: 0.88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+        .badge { display: inline-block; padding: 0.14rem 0.58rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e6f4ee; color: var(--primary-dark); border: 1px solid #b6e0cc; }
+        nav.toc { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+        nav.toc strong { display: block; margin-bottom: 0.45rem; color: var(--primary-dark); font-size: 0.92rem; }
+        nav.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; font-size: 0.9rem; }
+        nav.toc a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        nav.toc a:hover { text-decoration: underline; }
+        h2 { color: var(--primary-dark); margin: 2.1rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); font-size: 1.28rem; }
+        h3 { color: var(--primary); margin: 1.35rem 0 0.5rem; font-size: 1.04rem; }
+        code { background: #eaf3f0; color: #0f3f2d; padding: 0.12rem 0.42rem; border-radius: 5px; font-size: 0.9em; font-family: Consolas, "Courier New", monospace; }
+        table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.25rem; font-size: 0.9rem; }
+        th, td { border: 1px solid var(--border); padding: 0.52rem 0.7rem; text-align: left; vertical-align: top; }
+        th { background: var(--surface-alt); color: var(--primary-dark); font-weight: 700; }
+        tr:nth-child(even) td { background: #fbfdfd; }
+        .box { background: #f2f8f5; border-left: 4px solid var(--primary); padding: 0.9rem 1.15rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+        .warn { background: #fef3c7; border-left-color: #b45309; color: #78350f; }
+        .tip { background: #eff6ff; border-left-color: #1d4ed8; color: #1e3a8a; }
+        ol, ul { padding-left: 1.35rem; }
+        li { margin-bottom: 0.3rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0.8rem 0 1.1rem; }
+        .card { border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem 1.1rem; background: var(--surface-alt); }
+        .card h3 { margin-top: 0; }
+        footer { margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.84rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+        @media (max-width: 720px) {
+            main { padding: 1.3rem 1.1rem; }
+            nav.toc ol { columns: 1; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header class="hero">
+        <h1>MyNextCMS 1.0.0 – Installations-, Bedienungs- &amp; Update-Anleitung</h1>
+        <div class="meta">
+            <span class="badge">PHP 8.5+ Strict</span>
+            <span class="badge">Zero-Dependency</span>
+            <span class="badge">54 Core-Tabellen</span>
+            <span class="badge">25 1-Klick-AddOns</span>
+            <span class="badge">100 % Clean-Room</span>
+            <span class="badge">GNU GPL v3.0</span>
+            <span>Stand: 30.12.2026</span>
+        </div>
+    </header>
+
+    <p><strong>MyNextCMS 1.0.0</strong> ist ein zu <strong>100 % eigenständiges Clean-Room Community-, Gaming- &amp; Portal-CMS</strong> für <strong>PHP 8.5+</strong>. Es läuft ohne Composer, ohne Node.js, ohne <code>eval()</code> und ohne externe JS-/CSS-CDNs. Alle Datenbankzugriffe nutzen zu 100 % PDO Prepared Statements, Passwörter werden mit <code>Argon2id</code> (Fallback Bcrypt) gehasht, alle Formulare sind CSRF-geschützt und Erweiterungen laufen vollständig entkoppelt als 1-Klick-Plugins (0 Core-Patches).</p>
+
+    <nav class="toc">
+        <strong>Inhaltsverzeichnis</strong>
+        <ol>
+            <li><a href="#pakete">Paket-Übersicht</a></li>
+            <li><a href="#voraussetzungen">Systemvoraussetzungen &amp; Dateirechte</a></li>
+            <li><a href="#installation">Neuinstallation per FTP &amp; Web-Installer</a></li>
+            <li><a href="#acp-bedienung">Bedienung des Administrationsbereichs (ACP)</a></li>
+            <li><a href="#addons">1-Klick-Plugins &amp; AddOn-Übersicht</a></li>
+            <li><a href="#frontend">Bedienung im Frontend (Mitglieder &amp; Gäste)</a></li>
+            <li><a href="#update">Sicheres Update, Backup &amp; Wartung</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="pakete">1. Paket-Übersicht</h2>
+    <table>
+        <thead>
+            <tr><th style="width:33%;">Paket</th><th>Inhalt</th><th style="width:26%;">Einsatz</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>MyNextCMS-1.0.0-Core.zip</code></td>
+                <td>Reines Grundpaket: <strong>54 Core-Tabellen</strong> (<code>mnc_*</code>), 3-Spalten-Standard-Theme <code>default</code> mit <strong>11 Farbdesigns</strong> (inkl. voller ACP-Farbpreset-Synchronisation), eigenes Clean-Room-Favicon (<code>SVG</code> + <code>ICO</code>), 73 lokale 3D-Glanz-SVG-Icons, 24 Galerie-Avatare, zentrale SVG-Länder- &amp; DACH-Bundeslandflaggen, 2-zeiliger BBCode-Editor inkl. Live-Vorschau, Pretty URLs (inkl. <code>/rss-feeds</code> &amp; XSLT-RSS-Browseransicht), 0 Plugins.</td>
+                <td>Schlanke Community- &amp; Portal-Websites</td>
+            </tr>
+            <tr>
+                <td><code>MyNextCMS-1.0.0.zip</code></td>
+                <td>Öffentliches Komplettpaket inkl. aller <strong>25 entkoppelten 1-Klick-Plugins</strong>, <code>LICENSE</code> (GNU GPL v3.0), <code>README.md</code> &amp; <code>INSTALLATIONSANLEITUNG.htm</code> (100 % neutrales <code>default</code>-Theme mit 11 Farbdesigns).</td>
+                <td>Gaming-, Clan- &amp; Vollportal-Installationen</td>
+            </tr>
+            <tr>
+                <td><code>releases/themes/<br>MyNextCMS-Theme-mynextgamingV3-1.0.0.zip</code></td>
+                <td>Separates E-Sport-Theme-Paket (<code>mynextgamingV3</code> Dunkel &amp; <code>mynextgamingV3 Hell</code>) inkl. eigener Design-Assets.</td>
+                <td>Optionales Upgrade für jedes Core-Paket</td>
+            </tr>
+            <tr>
+                <td><code>releases/addons/*.zip</code></td>
+                <td><strong>25 einzelne 1-Klick-Addon-ZIPs</strong> (<code>plugins/&lt;slug&gt;/</code>) plus <strong>1 Design-Varianten-ZIP</strong> (<code>shoutbox-modern</code>).</td>
+                <td>Gezieltes Nachrüsten direkt über den ACP-Plugin-Manager</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 id="voraussetzungen">2. Systemvoraussetzungen &amp; Dateirechte</h2>
+    <ul>
+        <li><strong>PHP:</strong> Version <strong>8.5.0 oder höher</strong> (z. B. über cPanel MultiPHP Manager).</li>
+        <li><strong>Datenbank:</strong> <strong>MySQL 8.0+</strong> oder <strong>MariaDB 10.6+</strong> mit Engine <code>InnoDB</code> und Zeichensatz <code>utf8mb4_unicode_ci</code>.</li>
+        <li><strong>Pflicht-Erweiterungen:</strong> <code>pdo</code>, <code>pdo_mysql</code> <em>(unter cPanel/CloudLinux: <code>nd_pdo_mysql</code> aktivieren!)</em>, <code>mbstring</code>, <code>json</code>.</li>
+        <li><strong>Empfohlene Erweiterungen:</strong> <code>gd</code> (Captcha, Avatare, Galerie-Thumbnails), <code>fileinfo</code>, <code>openssl</code>, <code>curl</code>, <code>zip</code> (ACP-ZIP-Plugin-Upload), <code>zlib</code> (<code>.sql.gz</code>-Backups).</li>
+        <li><strong>Webserver:</strong> Apache 2.4+ mit <code>mod_rewrite</code> für optionale sprechende URLs (<em>Pretty URLs</em>). Die mitgelieferten <code>.htaccess</code>-Dateien in <code>uploads/</code> und <code>storage/</code> verhindern das Ausführen hochgeladener Skripte.</li>
+        <li><strong>Dateirechte (suEXEC / cPanel / Plesk):</strong> Alle Ordner <code>0755</code>, alle Dateien <code>0644</code> (nach der Installation <code>config/config.php</code> idealerweise <code>0600</code>). <strong>Niemals <code>0777</code> setzen!</strong></li>
+    </ul>
+
+    <h2 id="installation">3. Neuinstallation per FTP &amp; Web-Installer</h2>
+    <ol>
+        <li>Lege im Kundenmenü deines Hosters eine <strong>leere MySQL-/MariaDB-Datenbank</strong> samt Datenbankbenutzer an.</li>
+        <li>Entpacke das gewünschte ZIP-Archiv lokal und lade den kompletten <strong>Inhalt</strong> von <code>upload_files/</code> per FTP/SFTP in das Webroot deiner Domain (z. B. <code>public_html/</code>).</li>
+        <li>Stelle für die Domain im Hoster-Panel <strong>PHP 8.5</strong> ein. <em>Hinweis für cPanel:</em> Bestehende <code>.user.ini</code>, <code>php.ini</code> und der cPanel-MultiPHP-Block in der <code>.htaccess</code> sollten erhalten bleiben.</li>
+        <li>Rufe im Browser <code>https://deine-domain.de/install.php</code> auf und folge dem 4-Schritte-Assistenten:
+            <ul>
+                <li><strong>Schritt 1 – Systemprüfung:</strong> PHP-Version, Erweiterungen und Schreibrechte für <code>config/</code>, <code>uploads/</code> und <code>storage/</code> prüfen.</li>
+                <li><strong>Schritt 2 – Datenbank:</strong> Host, Datenbankname, Benutzer, Passwort und Tabellen-Präfix (Standard: <code>mnc_</code>) eintragen.</li>
+                <li><strong>Schritt 3 – Portal &amp; Hauptadministrator:</strong> Seitentitel, Start-Design (Standard-Theme <code>default</code> mit 11 Farbdesigns oder optionales Theme-Paket) sowie E-Mail, Benutzername und Passwort für den Hauptadministrator festlegen.</li>
+                <li><strong>Schritt 4 – Einrichtung abschließen:</strong> Der Installer legt automatisch alle <strong>54 Core-Tabellen</strong>, 10 Rollen inkl. Statusfarben, RBAC-Gruppen, Standard-Navigation, Seitenboxen, Foren-Starterstruktur, Smilies und <code>config/config.php</code> an.</li>
+            </ul>
+        </li>
+    </ol>
+
+    <div class="box warn">
+        <strong>Pflicht nach der Installation:</strong><br>
+        Lösche die Datei <code>install.php</code> sofort vom Server! Sie sperrt sich zwar automatisch bei vorhandener <code>config/config.php</code>, sollte aus Sicherheitsgründen aber stets vollständig entfernt werden.
+    </div>
+
+    <h2 id="acp-bedienung">4. Bedienung des Administrationsbereichs (ACP)</h2>
+    <p>Melde dich zunächst im Frontend unter <code>index.php?route=login</code> (E-Mail + Passwort) an und öffne anschließend das ACP über den Link <strong>Administration</strong> oder direkt über <code>admin/index.php</code>. Die linke 2-Spalten-Akkordeon-Navigation enthält oben einen <strong>Live-Menüfilter</strong> zum schnellen Auffinden jeder Einstellung.</p>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Konfiguration &amp; Technik</h3>
+            <ul>
+                <li><strong>Grundeinstellungen:</strong> Seitentitel, URL, Zeitzone, Registrierung (Double-Opt-In), Banner-/Logo-/<strong>Favicon-Upload</strong> &amp; <strong>Pretty URLs</strong> (sprechende Adressen inkl. <code>/rss-feeds</code>).</li>
+                <li><strong>Startseite &amp; Module:</strong> Startseiten-Zusammenstellung, Modul-Servicemodus &amp; globaler Wartungsmodus.</li>
+                <li><strong>E-Mail &amp; SMTP:</strong> PHP-Mail oder SMTP inkl. 1-Klick-Testmail.</li>
+                <li><strong>Sicherheit &amp; Rechtliches:</strong> Lokales GD-Captcha, Anti-Spam/Wortfilter, Impressum, Datenschutz &amp; Social-Links.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Design, Layout &amp; Navigation</h3>
+            <ul>
+                <li><strong>11 Farbdesigns &amp; Live-Switcher:</strong> Im Theme <code>default</code> stehen 11 Farb-Presets (u. a. Petrol, Smaragd, Ozean, Schiefer, Bernstein, Dunkel) sowie die Seitenbox <em>„… Ihr Design!“</em> bereit.</li>
+                <li><strong>Style- &amp; Design-Studio:</strong> Eigene Farbschemata, Portalbreite, Schriften und Custom-CSS (0 <code>eval()</code>).</li>
+                <li><strong>Navigation &amp; Seitenboxen:</strong> 3-Ebenen-Menüs, linke/rechte Seitenboxen inkl. Plugin-Widgets, Rollen-Sichtbarkeit &amp; Sortierung.</li>
+                <li><strong>Template-, Block- &amp; Banner-Manager:</strong> Eigene Inhaltsblöcke, Wrapper und Werbebanner komfortabel pflegen.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Inhalte, Medien &amp; Forum</h3>
+            <ul>
+                <li><strong>Vereinte Inhaltsverwaltung:</strong> News, Artikel, statische Seiten, Downloads und Weblinks inkl. Unterkategorien, Teaser, Quellen, Anhängen, 1–5-Sterne-Bewertung, Druckansicht, Einreichungen-Freigabe &amp; Defekt-Meldungen.</li>
+                <li><strong>Medien, Avatare &amp; Smilies:</strong> Zentraler Upload-Manager, 24 lokale Galerie-Avatare, Smilie-Verwaltung &amp; Kategorie-Icons.</li>
+                <li><strong>Forum:</strong> Kategorien, Boards, Themen, Ankündigungen, Präfixe, Forenränge inkl. Sternen, Umfragen, Anhänge, Multi-Quote &amp; Mod-Tools.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>Benutzer, Rollen &amp; Wartung</h3>
+            <ul>
+                <li><strong>Benutzer &amp; Rollen-Statusfarben:</strong> Rollenfarben wirken systemweit im gesamten Portal (Forum, Profil, Kommentare, AddOns).</li>
+                <li><strong>Eigene Profilfelder &amp; Bereinigung:</strong> Zusätzliche Profilfelder (z. B. Postleitzahl für die Usermap), Gruppen-Rechte (RBAC) &amp; inaktive Konten bereinigen.</li>
+                <li><strong>Infomailer &amp; Statistik:</strong> Massen-E-Mails mit Platzhaltern sowie DSGVO-konforme Besucherstatistik (Heute / Gestern / Gesamt).</li>
+                <li><strong>Backup &amp; Schema-Check:</strong> 1-Klick <code>.sql.gz</code>-Datenbank-Backup &amp; automatische Schema-Reparatur.</li>
+            </ul>
+        </div>
+    </div>
+
+    <h2 id="addons">5. 1-Klick-Plugins &amp; AddOn-Übersicht</h2>
+    <p>Alle Erweiterungen sind vollständig vom Core entkoppelt. Im ACP unter <strong>Plugins &rarr; 1-Klick-Plugin-Manager</strong> kannst du jede beliebige <code>MyNextCMS-Addon-*.zip</code> direkt im Browser hochladen (integrierter Zip-Slip-Schutz) oder per FTP nach <code>plugins/&lt;slug&gt;/</code> entpacken und anschließend mit <strong>1 Klick aktivieren, deaktivieren oder sauber deinstallieren</strong>.</p>
+
+    <div class="box tip">
+        <strong>Tipp für Zusatz-Themes:</strong> Das optionale Paket <code>MyNextCMS-Theme-mynextgamingV3-1.0.0.zip</code> wird nach <code>themes/mynextgaming/</code> hochgeladen und anschließend im ACP unter <em>Konfiguration &rarr; Design &amp; Theme</em> (Hell oder Dunkel) aktiviert.
+    </div>
+
+    <table>
+        <thead>
+            <tr><th style="width:22%;">AddOn-Slug</th><th style="width:22%;">Bereich</th><th>Funktion &amp; Bedienung</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>top-login-bar</code></td>
+                <td>Portal &amp; Komfort</td>
+                <td>Schmale obere Login-/Mitgliederleiste mit Profil-, PN-, ACP- &amp; Design-Schnellzugriff.</td>
+            </tr>
+            <tr>
+                <td><code>dropdown-menu</code></td>
+                <td>Portal &amp; Komfort</td>
+                <td>Horizontale 3-Ebenen-Dropdown-Navigationsleiste im Header (verwaltet im ACP).</td>
+            </tr>
+            <tr>
+                <td><code>site-ticker</code></td>
+                <td>Portal &amp; Komfort</td>
+                <td>Laufender News-/Ankündigungs-Ticker mit konfigurierbarer Geschwindigkeit &amp; Farben.</td>
+            </tr>
+            <tr>
+                <td><code>forum-thanks</code></td>
+                <td>Portal &amp; Komfort</td>
+                <td>Bedankomat für Forenbeiträge inkl. Dankesliste, Benutzer-Zähler &amp; ACP-Verwaltung.</td>
+            </tr>
+            <tr>
+                <td><code>link-us</code></td>
+                <td>Portal &amp; Komfort</td>
+                <td>Banner- &amp; Verlinkungsseite („Link Us“) mit kopierbarem HTML-/BBCode &amp; Klickzähler.</td>
+            </tr>
+            <tr>
+                <td><code>shoutbox</code><br><small>(+ Variante <code>shoutbox-modern</code>)</small></td>
+                <td>Community &amp; Medien</td>
+                <td>Laberecke 2.1 (Seitenbox, Archiv, Smilies, BBCode, Rollen-Farben, Badword-Filter &amp; Moderation). Optional austauschbar gegen die Design-Variante <code>shoutbox-modern</code>.</td>
+            </tr>
+            <tr>
+                <td><code>calendar</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Eventkalender 2.0 mit Monats-/Listenansicht, Termin-Kategorien, Teilnahme-Zusagen (RSVP), Geburtstagen &amp; Mini-Kalender-Seitenbox.</td>
+            </tr>
+            <tr>
+                <td><code>gallery</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Bildergalerie 2.0 mit Kategorien/Unterkategorien, GD-Thumbnails, Slideshow, 1–10-Wertung, Favoriten, Kommentaren, E-Cards, FTP-Massenimport, Profil-Tab &amp; 8-Tab-ACP.</td>
+            </tr>
+            <tr>
+                <td><code>video-library</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Video-Mediathek 2.0 für <strong>lokale HTML5-Videos/Audio</strong> (<code>MP4</code>, <code>WebM</code>, <code>MP3</code>, <code>M4A</code> inkl. automatischem <code>_HD.mp4</code>-Button) sowie <strong>YouTube, Vimeo, Dailymotion &amp; Twitch</strong>. Bietet 13 HTML5-Player-Skins inkl. Skin-Live-Vorschau, Kino-Zoom, 3-fach-Bewertung, Playlisten, Einsenden, Defekt-Meldungen, RSS-Feed, Navbox, Massenaktionen (<code>löschen/sperren/freigeben</code>), aufgeräumte HTML5-Core-Verwaltung (<code>{LINK}</code>, <code>{SITE}</code>, <code>{VIDEOSPACE}</code>, <code>{MUSIKSPACE}</code>, <code>{ID}</code>) &amp; 1-Klick Live-Systemcheck.</td>
+            </tr>
+            <tr>
+                <td><code>usermap-osm</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Usermap 2.0 auf Basis direkter OpenStreetMap-Kacheln (ohne externe JS-CDNs) mit PLZ-Profilfeld-Anbindung, Städte-Pins, Cluster-Popups, zentralen CMS-SVG-Länder- &amp; Bundeslandflaggen sowie 4-Tab-ACP (Konfiguration, Städte, Länder-Zuordnung, PLZ &amp; GPS-Koordinaten).</td>
+            </tr>
+            <tr>
+                <td><code>user-awards</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Mitglieder-Auszeichnungen &amp; Medaillen inkl. Vergabe im ACP und Anzeige im Benutzerprofil.</td>
+            </tr>
+            <tr>
+                <td><code>ts3-discord-viewer</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>TeamSpeak-3- &amp; Discord-Status-Box mit Channel-/Nutzeranzeige &amp; Verbindungslink.</td>
+            </tr>
+            <tr>
+                <td><code>gameserver-control</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>Live-Gameserver-Viewer (UDP-Query) und optionale Ubuntu-Agent-Steuerung für CoD-/Dedicated-Server.</td>
+            </tr>
+            <tr>
+                <td><code>clan-squads</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>Strukturierte Clan-Memberliste &amp; Squad-Verwaltung mit Rollen und Beitrittsstatus.</td>
+            </tr>
+            <tr>
+                <td><code>clan-wars-treasury</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>Clanwar-Planer (Gegner, Maps, Ergebnisse, Aufstellung) &amp; transparente Clankasse.</td>
+            </tr>
+            <tr>
+                <td><code>clan-tournaments</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>Turniermanager für K.o.-Bäume und Ligatabellen inkl. Teilnehmer- &amp; Ergebnispflege.</td>
+            </tr>
+            <tr>
+                <td><code>donation-bar</code></td>
+                <td>Gaming &amp; Clan</td>
+                <td>Spenden &amp; Clankasse 2.0 (Spendenbarometer, Fixkosten-Deckung, PayPal-/Bank-Spenden, Jahresverlauf, gemeinsame Clankasse, Seitenbox &amp; 4-Tab-ACP).</td>
+            </tr>
+            <tr>
+                <td><code>teaser-slider</code></td>
+                <td>Portal &amp; Design</td>
+                <td>Startseiten-Bild-/News-Teaser-Slider mit Slideshow-Übergängen &amp; ACP-Verwaltung.</td>
+            </tr>
+            <tr>
+                <td><code>popup-generator</code></td>
+                <td>Portal &amp; Design</td>
+                <td>DSGVO-konformer Hinweis- &amp; Aktions-Popup-Generator mit Zeitplan, Rollen-Filter, Frequenz-Steuerung &amp; Live-Vorschau im ACP.</td>
+            </tr>
+            <tr>
+                <td><code>birthday-bots</code></td>
+                <td>Community &amp; Automation</td>
+                <td>Geburtstags- &amp; Willkommens-Bots (automatische Glückwunsch- &amp; Begrüßungsthemen/PNs, Geburtstags-Seitenbox &amp; Sternzeichen-Anzeige).</td>
+            </tr>
+            <tr>
+                <td><code>dynsig</code></td>
+                <td>Community &amp; Medien</td>
+                <td>Dynamische Foren- &amp; Profil-Signaturen (GD-Grafiken mit Live-Statistiken, Banner-Vorlagen, BBCode-Einbindung &amp; ACP-Verwaltung).</td>
+            </tr>
+            <tr>
+                <td><code>forum-fusion-split</code></td>
+                <td>Forum &amp; Moderation</td>
+                <td>Foren-Themen sicher zusammenführen (Fusion) und einzelne Beiträge in neue Themen abtrennen (Split) inkl. Beitrags-/Zähler-Neuberechnung.</td>
+            </tr>
+            <tr>
+                <td><code>games-kniffel</code></td>
+                <td>Spiele &amp; Freizeit</td>
+                <td>Spiele-Ecke mit interaktivem Kniffel-Spielfeld, Highscore-Liste, Statistik, Seitenbox <em>Spiele</em> &amp; ACP-Verwaltung.</td>
+            </tr>
+            <tr>
+                <td><code>extended-status</code></td>
+                <td>Portal &amp; Statistik</td>
+                <td>Erweiterte Status-Navbox 2.0 mit Begrüßung &amp; Online-Dauer, wehenden SVG-Flaggen, Rollen-Online-Anzeige inkl. PN-Direktlink, 4 klappbaren Statistik-Sektionen &amp; Detailseite (<code>?route=status-details</code>).</td>
+            </tr>
+            <tr>
+                <td><code>legacy-importer</code></td>
+                <td>Migration</td>
+                <td>Clean-Room-Migrationsassistent (Dry-Run, Idempotenz, UTF-8-Prüfung &amp; automatisches MD5-&rarr;Argon2id-Rehash beim Login).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 id="frontend">6. Bedienung im Frontend (Mitglieder &amp; Gäste)</h2>
+    <ul>
+        <li><strong>Registrierung &amp; Konto:</strong> Neue Nutzer registrieren sich über <code>?route=register</code> (optional mit Double-Opt-In per E-Mail) und können vergessene Passwörter selbst über <code>?route=forgot-password</code> zurücksetzen.</li>
+        <li><strong>7-Tab Persönlicher Bereich (<code>?route=account</code>):</strong> Profil- &amp; Kontaktangaben, Land/Bundesland (SVG-Flagge), Avatar-Upload oder Auswahl aus 24 lokalen Galerie-Avataren, Profilfoto, Signatur, Profil-Gästebuch-Moderation, Freunde &amp; Blockliste, Foren-Abos/Einreichungen, Privatsphäre sowie Kontolöschung.</li>
+        <li><strong>PN-Center (<code>?route=messages</code>):</strong> Posteingang, Postausgang, Anhänge, Live-Benachrichtigungs-Badge und optionale HTML5-WebAudio-Signaltöne.</li>
+        <li><strong>Forum, Suche &amp; Hilfe:</strong> Globale Portalsuche (<code>?route=search</code>), Inhalts-Archiv (<code>?route=archive</code>), Team-Übersicht (<code>?route=team</code>), FAQ (<code>?route=faq</code>), HTML-/XML-Sitemap, RSS-2.0-Feeds inkl. Übersichtsseite (<code>/rss-feeds</code>) &amp; formatierter XSLT-Browseransicht sowie die <strong>BBCode-, Smilie- &amp; Forenrang-Hilfe</strong> unter <code>?route=help</code>.</li>
+    </ul>
+
+    <h2 id="update">7. Sicheres Update, Backup &amp; Wartung</h2>
+    <div class="box">
+        <ol>
+            <li><strong>Backup anlegen:</strong> Erstelle vor jedem Update im ACP unter <em>Sonstiges &rarr; Datenbank-Backup &amp; Cleanup</em> per 1 Klick ein <code>.sql.gz</code>-Backup und lade es lokal herunter.</li>
+            <li><strong>Gezielt hochladen:</strong> Lade aus dem neuen Paket nur die Ordner <code>app/</code>, <code>assets/</code>, <code>themes/</code>, <code>admin/</code>, ggf. <code>plugins/</code> sowie <code>index.php</code> hoch.</li>
+            <li><strong>Niemals überschreiben:</strong> Behalte auf dem Server immer <code>config/config.php</code>, <code>.htaccess</code>, <code>.user.ini</code>, <code>php.ini</code>, <code>uploads/</code> und <code>storage/</code>! Lade <code>install.php</code> bei Updates <strong>nicht</strong> erneut hoch.</li>
+            <li><strong>Schema &amp; Systemcheck:</strong> Klicke im ACP unter <em>Sonstiges &rarr; Datenbank-Backup &amp; Cleanup</em> auf <strong>„Datenbank-Schema jetzt prüfen &amp; aktualisieren“</strong> – fehlende Tabellen und Spalten werden vollautomatisch und ohne Datenverlust ergänzt. In der Video-Mediathek steht zusätzlich unter <em>Anleitungen &amp; Hilfe &rarr; Live-Systemcheck</em> ein 1-Klick-Prüfwerkzeug für Tabellen, Ordner, Schreibrechte und PHP-Upload-Limits bereit.</li>
+        </ol>
+    </div>
+
+    <footer>
+        <span><strong>MyNextCMS 1.0.0</strong> &middot; Clean-Room PHP 8.5 Edition &middot; Lizenz: GNU GPL v3.0</span>
+        <span>Offizielle Projektseite &amp; Support: <a href="https://mynextcms.com" target="_blank" rel="noopener">mynextcms.com</a></span>
+    </footer>
+</main>
+</body>
+</html>

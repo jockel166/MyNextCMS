@@ -1,0 +1,45 @@
+# MyNextCMS – Öffentliches GitHub-Repository (.gitignore)
+# Niemals Zugangsdaten, Schlüssel, lokale Server-Infos, Backups oder private Themes committen!
+
+# Private Schlüssel, Notizen & lokale Konfigurationsdateien
+id_rsa
+id_rsa.pub
+*.pem
+*.key
+*.ppk
+.env
+.env.*
+Bitte verbinde dich einmal mit mein.txt
+upload_files/config/config.php
+upload_files/php.ini
+upload_files/admin/php.ini
+upload_files/.user.ini
+
+# Interne Entwicklungs-/Server-Protokolle (enthalten lokale Pfade/Server-Referenzen)
+ENTWICKLUNGSPROTOKOLL.md
+PROJEKTSTATUS.md
+ARCHITEKTURPLAN.md
+
+# Privates Theme mit eigenen Grafiken (nicht Teil des öffentlichen Open-Source-Repos)
+upload_files/themes/mynextgaming/
+
+# Laufzeitdaten, Uploads, Caches, Sessions & Backups
+upload_files/storage/logs/*
+upload_files/storage/cache/*
+upload_files/storage/sessions/*
+upload_files/storage/backups/*
+upload_files/storage/ratelimit/*
+!upload_files/storage/**/.htaccess
+upload_files/uploads/*
+!upload_files/uploads/.htaccess
+
+# Gebaute Release-ZIPs (werden separat über GitHub Releases veröffentlicht)
+*.zip
+releases/
+
+# Temporäre & OS-Dateien
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak

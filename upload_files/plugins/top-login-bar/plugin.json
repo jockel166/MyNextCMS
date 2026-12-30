@@ -1,0 +1,7 @@
+{
+  "name": "Top-Login-Leiste",
+  "version": "1.1.0",
+  "description": "100 % Clean-Room Top-Login- & Quick-Action-Leiste über dem Portal-Header (layout.before_header) sowie als Seitenbox-Widget – mit automatischer 11-Standardstyles-Anpassung, Hell/Dunkel-Modi, 3D-Glanz-Icons, Avatar-/Initialen-Pill, Live-PN-Badge, Statusfarben, Smartphone-Toggle und vollständiger ACP-Konfiguration.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\TopLoginBar\\Plugin"
+}

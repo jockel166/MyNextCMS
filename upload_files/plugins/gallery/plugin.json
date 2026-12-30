@@ -1,0 +1,7 @@
+{
+  "name": "Bildergalerie 2.0",
+  "version": "1.1.0",
+  "description": "Vollständige Bildergalerie mit 13 Frontend-Ansichten, Unterkategorien, HTML5 Multi-Upload, GD-Skalierung, Wasserzeichen, EXIF, 1–10-Wertung, Favoriten, Vollbild-Diashow, E-Card-System, FTP-Massenimport, Profil-Tab, Seitenbox-Widget & 8-Tab-ACP.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\Gallery\\Plugin"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Link Us (Banner & Einbettungscodes)",
+  "version": "1.1.0",
+  "description": "100 % Clean-Room Link-Us-Modul mit interaktiven Banner-Format-Tabs, Textlink-Tab, automatischer Bildabmessungs- & Dateigrößen-Erkennung, 1-Klick-HTML/BBCode-Kopieren, Seitenbox-Widget und vollständiger ACP-Verwaltung (Upload, Bearbeiten, Status-Toggle, Intern/Extern & Sammel-Löschen).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\LinkUs\\Plugin"
+}

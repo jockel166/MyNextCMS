@@ -1,0 +1,7 @@
+{
+  "name": "Forum-Bedankomat",
+  "version": "1.1.0",
+  "description": "100 % Clean-Room Forum-Bedankomat (1:1 Funktionsumfang): Danksagungs-Kasten unter Forenbeiträgen, Thread-Zusammenfassung (#thanks), 4-Sekunden-Statusfenster oben links, öffentliche Bedankomat-Topliste mit Rollen-Filter & 5-Thread-User-Karten, Admin-DB-Wartung, Profil-Tab, Seitenbox-Widget & ACP-Moderation.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\ForumThanks\\Plugin"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Popup Generator",
+  "version": "2.0.0",
+  "description": "Benachrichtigungs-Popups für neue PNs (mit HTML5-Audio, 12 Sound-Vorlagen, Lautstärke, Startposition & Endlosschleife), neue Forenbeiträge & Gäste-Registrierung mit langsamem Ausblenden & Smartphone-Toast (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\PopupGenerator\\Plugin"
+}

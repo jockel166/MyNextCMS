@@ -1,0 +1,7 @@
+{
+  "name": "Usermap 2.0 (OpenStreetMap)",
+  "version": "1.1.0",
+  "description": "Interaktive OpenStreetMap-Memberkarte (D-A-CH) mit 109 Referenz-Städten, 11.482 PLZ-Koordinaten, PLZ-Clustern in ACP-Statusfarben, zentralen CMS-SVG-Länderflaggen, Vollbild & 4-Tab-ACP.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\UsermapOsm\\Plugin"
+}

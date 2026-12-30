@@ -1,0 +1,7 @@
+{
+  "name": "Kniffel (Spiele-Ecke 2.0)",
+  "version": "2.0.0",
+  "description": "Eigenständiges Clean-Room-Kniffel mit 5 lokalen SVG-Würfeln, serverseitiger 13-Felder-Regel-Engine inkl. Bonus-Kniffel, Tages-/Monats-/Jahres-/All-Time-Highscores, Tagespunkte-Wertung, Statistik, Kommentaren, Spiele-Navbox, Profil-Tab & 3-Tab-ACP (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\GamesKniffel\\Plugin"
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="mncFavBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2ea84d"/>
+      <stop offset="55%" stop-color="#1b7432"/>
+      <stop offset="100%" stop-color="#0f471e"/>
+    </linearGradient>
+    <linearGradient id="mncFavShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mncFavBg)" stroke="#0d3b19" stroke-width="2.5"/>
+  <rect x="5" y="5" width="54" height="24" rx="11" fill="url(#mncFavShine)"/>
+  <path d="M13 48V18h7.5l10.5 16.2L41.5 18H49v30h-7.2V29.8L32.8 43h-3.6l-9-13.2V48H13z" fill="#ffffff"/>
+  <path d="M44 43.5l6.5-5.5L44 32.5v3.2l2.8 2.3L44 40.3v3.2z" fill="#86efac"/>
+  <circle cx="51" cy="15" r="4" fill="#86efac"/>
+</svg>

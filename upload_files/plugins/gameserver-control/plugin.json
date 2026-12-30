@@ -1,0 +1,7 @@
+{
+  "name": "Gameserver-Viewer & CoD Server-Control",
+  "version": "2.3.0",
+  "description": "1:1 Live-Gameserver-Viewer (9 Protokoll-Module inkl. Quake3/CoD & Valve Source UDP-Query, Server-Details, linke Server-Navbox, optionale Map-Uploads) sowie vollständiges CoD Server-Control 2.3 (Direkt-RCON & Ubuntu-Agent 2.3 mit Start/Stop/Restart, Mod-Wechsel, 1-MB-Chunked-Upload, Config-Editor, Auto-Restart-Zeitplan, 3-Stufen-Rechtematrix & Audit-Log – 0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\GameserverControl\\Plugin"
+}

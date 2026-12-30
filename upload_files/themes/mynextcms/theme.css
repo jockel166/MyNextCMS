@@ -1,0 +1,1176 @@
+/* MyNextCMS 1.0 – Offizielles Signatur-Theme „MyNextCMS Modern“ (Hell & Dunkel, 100 % Clean-Room, 0 CDNs, Responsive) */
+
+:root,
+html[data-mode="light"] {
+    --mnc-bg: #eef3f7;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f6f9fc;
+    --mnc-surface-2: #eaf1f6;
+    --mnc-border: #d5e0ea;
+    --mnc-border-strong: #b8cadb;
+    --mnc-text: #102030;
+    --mnc-muted: #55697c;
+    --mnc-primary: #0f766e;
+    --mnc-primary-hover: #0d5d57;
+    --mnc-primary-soft: #e6f6f4;
+    --mnc-accent: #10b981;
+    --mnc-radius: 12px;
+    --mnc-shadow: 0 4px 18px rgba(15, 29, 44, 0.06);
+    --mnc-shadow-lg: 0 12px 32px rgba(15, 29, 44, 0.12);
+
+    --mnc-mod-header-bg: linear-gradient(135deg, #0b1622 0%, #0f2733 55%, #0c3538 100%);
+    --mnc-mod-nav-bg: rgba(11, 22, 34, 0.94);
+    --mnc-mod-hero-bg: linear-gradient(135deg, #0d2230 0%, #0f3d3e 58%, #0d5a4b 100%);
+    --mnc-mod-card-head: linear-gradient(180deg, #f4f9fb 0%, #e9f2f6 100%);
+    --mnc-mod-footer-bg: linear-gradient(180deg, #0d1824 0%, #09121c 100%);
+
+    --mnc-hero-grad: linear-gradient(135deg, #0d2b36 0%, #0f5257 62%, #0e6f62 100%);
+    --mnc-tint-head: linear-gradient(180deg, #ebf5f7 0%, #dbecee 100%);
+    --mnc-tint-th: linear-gradient(180deg, #f2f8fa 0%, #e3f0f2 100%);
+    --mnc-tint-row: #eef5f7;
+    --mnc-tint-row-alt: #f6fafb;
+    --mnc-tint-hover: #dfeff2;
+    --mnc-tint-soft: #e6f6f4;
+    --mnc-tint-border: #c4dce0;
+    --mnc-tint-accent: #0f766e;
+    --mnc-tint-ink: #0c4f4a;
+    --mnc-btn-grad: linear-gradient(180deg, #149689 0%, #0f766e 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #16aa9b 0%, #11847b 100%);
+    --mnc-btn-border: #0b5d57;
+    --mnc-box-head-bg: linear-gradient(180deg, #edf6f7 0%, #dfeef0 100%);
+    --mnc-box-head-text: #0f2e33;
+    --mnc-box-head-accent: #0f766e;
+}
+
+html[data-mode="dark"] {
+    --mnc-bg: #091017;
+    --mnc-surface: #111b26;
+    --mnc-surface-alt: #162230;
+    --mnc-surface-2: #1b2a3a;
+    --mnc-border: #243548;
+    --mnc-border-strong: #324962;
+    --mnc-text: #e6eff8;
+    --mnc-muted: #93a7bd;
+    --mnc-primary: #2dd4bf;
+    --mnc-primary-hover: #5eead4;
+    --mnc-primary-soft: rgba(45, 212, 191, 0.14);
+    --mnc-accent: #10b981;
+    --mnc-radius: 12px;
+    --mnc-shadow: 0 6px 24px rgba(0, 0, 0, 0.34);
+    --mnc-shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.5);
+
+    --mnc-mod-header-bg: linear-gradient(135deg, #070d14 0%, #0c1f2b 55%, #0b2d30 100%);
+    --mnc-mod-nav-bg: rgba(9, 16, 23, 0.94);
+    --mnc-mod-hero-bg: linear-gradient(135deg, #0d1d2b 0%, #0d3338 56%, #0b4a42 100%);
+    --mnc-mod-card-head: linear-gradient(180deg, #172534 0%, #131f2c 100%);
+    --mnc-mod-footer-bg: linear-gradient(180deg, #070d13 0%, #05090e 100%);
+
+    --mnc-hero-grad: linear-gradient(135deg, #0f2938 0%, #0e4348 62%, #0c584e 100%);
+    --mnc-tint-head: linear-gradient(180deg, #182736 0%, #13202d 100%);
+    --mnc-tint-th: linear-gradient(180deg, #152331 0%, #111c28 100%);
+    --mnc-tint-row: #131e2a;
+    --mnc-tint-row-alt: #172432;
+    --mnc-tint-hover: #1e3042;
+    --mnc-tint-soft: rgba(45, 212, 191, 0.13);
+    --mnc-tint-border: #273b50;
+    --mnc-tint-accent: #14b8a6;
+    --mnc-tint-ink: #5eead4;
+    --mnc-btn-grad: linear-gradient(180deg, #149689 0%, #0f766e 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #16b0a0 0%, #128c82 100%);
+    --mnc-btn-border: #14b8a6;
+    --mnc-box-head-bg: linear-gradient(180deg, #182736 0%, #121f2b 100%);
+    --mnc-box-head-text: #e6eff8;
+    --mnc-box-head-accent: #14b8a6;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html,
+body.mnc-mod-body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+body.mnc-mod-body {
+    margin: 0;
+    padding: 0;
+    background: var(--mnc-bg);
+    color: var(--mnc-text);
+    font: 13.5px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+html[data-mode="dark"] body.mnc-mod-body {
+    background-image:
+        radial-gradient(ellipse 900px 420px at 50% -80px, rgba(20, 184, 166, 0.14), transparent 72%),
+        radial-gradient(ellipse 640px 320px at 90% 10%, rgba(16, 185, 129, 0.08), transparent 65%);
+}
+
+html[data-mode="light"] body.mnc-mod-body {
+    background-image:
+        radial-gradient(ellipse 900px 380px at 50% -90px, rgba(15, 118, 110, 0.09), transparent 70%);
+}
+
+body.mnc-mod-body a {
+    color: var(--mnc-primary);
+    text-decoration: none;
+}
+body.mnc-mod-body a:hover {
+    color: var(--mnc-primary-hover);
+    text-decoration: underline;
+}
+
+/* =====================================================================
+   1. Sticky Header & Navigation
+   ===================================================================== */
+.mnc-mod-header {
+    background: var(--mnc-mod-header-bg);
+    border-bottom: 1px solid rgba(45, 212, 191, 0.24);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(10px);
+}
+
+.mnc-mod-header-inner {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 18px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mnc-mod-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none !important;
+    color: #ffffff !important;
+    flex-shrink: 0;
+}
+
+.mnc-mod-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+}
+
+.mnc-mod-brand-txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.mnc-mod-brand-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.mnc-mod-ver-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.18);
+    border: 1px solid rgba(45, 212, 191, 0.42);
+    color: #5eead4;
+    letter-spacing: 0.03em;
+}
+
+.mnc-mod-brand-sub {
+    font-size: 0.69rem;
+    color: #9ec0cc;
+    font-weight: 500;
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Desktop Dropdown-Navigation im Header */
+.mnc-mod-nav {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+}
+
+.mnc-mod-nav .mnc-dropdown-bar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+}
+
+.mnc-mod-nav .mnc-dropdown-item {
+    position: relative;
+}
+
+.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: #dbe8f0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a:hover,
+.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item:hover > a {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.mnc-mod-nav .mnc-submenu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 205px;
+    background: #101c28;
+    border: 1px solid #263a4e;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    list-style: none;
+    margin: 0;
+    display: none;
+    z-index: 80;
+}
+
+.mnc-mod-nav .mnc-submenu .mnc-submenu {
+    top: 0;
+    left: calc(100% + 4px);
+}
+
+.mnc-mod-nav .mnc-dropdown-item:hover > .mnc-submenu,
+.mnc-mod-nav .mnc-dropdown-item:focus-within > .mnc-submenu {
+    display: block;
+}
+
+.mnc-mod-nav .mnc-submenu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: #d6e4f0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mnc-mod-nav .mnc-submenu a:hover {
+    background: rgba(45, 212, 191, 0.16);
+    color: #5eead4;
+    text-decoration: none;
+}
+
+/* Rechte Header-Aktionen (Hell/Dunkel + Account/Login) */
+.mnc-mod-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.mnc-mod-mode-form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.mnc-mod-icon-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e6f2f8 !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.mnc-mod-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(45, 212, 191, 0.5);
+    color: #ffffff !important;
+}
+
+.mnc-mod-icon-btn.is-cta {
+    background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+    border-color: rgba(94, 234, 212, 0.45);
+    color: #ffffff !important;
+}
+
+.mnc-mod-icon-btn.is-cta:hover {
+    filter: brightness(1.08);
+}
+
+.mnc-mod-icon-btn.is-acp {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a !important;
+}
+
+.mnc-mod-mobbar {
+    display: none;
+    background: var(--mnc-surface);
+    border-bottom: 1px solid var(--mnc-border);
+    padding: 8px 12px;
+    gap: 8px;
+}
+
+.mnc-mod-mobbtn {
+    flex: 1;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--mnc-border);
+    background: var(--mnc-surface-alt);
+    color: var(--mnc-text);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.mnc-mod-mobbtn.is-active {
+    background: var(--mnc-primary-soft);
+    border-color: var(--mnc-primary);
+    color: var(--mnc-primary);
+}
+
+/* =====================================================================
+   2. Portal-Container (3-Spalten-Layout)
+   ===================================================================== */
+.mnc-mod-shell {
+    max-width: 1320px;
+    width: 100%;
+    margin: 18px auto 28px;
+    padding: 0 18px;
+    flex: 1;
+}
+
+.mnc-mod-grid {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr) 232px;
+    gap: 18px;
+    align-items: start;
+}
+
+.mnc-mod-grid.no-left {
+    grid-template-columns: minmax(0, 1fr) 232px;
+}
+
+.mnc-mod-grid.no-right {
+    grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.mnc-mod-grid.no-sides {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.mnc-mod-col-left,
+.mnc-mod-col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.mnc-mod-col-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Moderne Widget-Karten in Seitenleisten */
+.mnc-mod-widget {
+    background: var(--mnc-surface);
+    border: 1px solid var(--mnc-border);
+    border-radius: var(--mnc-radius);
+    box-shadow: var(--mnc-shadow);
+    overflow: hidden;
+}
+
+.mnc-mod-widget-head {
+    margin: 0;
+    padding: 10px 13px;
+    background: var(--mnc-mod-card-head);
+    border-bottom: 1px solid var(--mnc-border);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--mnc-text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.mnc-mod-widget-head::before {
+    content: "";
+    width: 4px;
+    height: 14px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #10b981 0%, #0f766e 100%);
+    flex-shrink: 0;
+}
+
+.mnc-mod-widget-body {
+    padding: 11px 13px;
+    font-size: 0.83rem;
+    line-height: 1.48;
+    overflow-wrap: anywhere;
+}
+
+.mnc-mod-widget-body ul,
+.mnc-mod-widget-body .mnc-widget-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mnc-mod-widget-body .mnc-widget-list li {
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--mnc-border);
+}
+
+.mnc-mod-widget-body .mnc-widget-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.mnc-mod-widget-body input[type="text"],
+.mnc-mod-widget-body input[type="email"],
+.mnc-mod-widget-body input[type="password"],
+.mnc-mod-widget-body input[type="search"],
+.mnc-mod-widget-body select {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--mnc-border);
+    background: var(--mnc-surface-alt);
+    color: var(--mnc-text);
+    font: inherit;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+}
+
+.mnc-mod-widget-body input:focus,
+.mnc-mod-widget-body select:focus {
+    outline: none;
+    border-color: var(--mnc-primary);
+    box-shadow: 0 0 0 3px var(--mnc-primary-soft);
+}
+
+.mnc-mod-widget-body .mnc-design-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.mnc-mod-widget-body .mnc-design-form select {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+/* =====================================================================
+   3. Startseiten-Showcase-Hero (nur auf home.php)
+   ===================================================================== */
+.mnc-mod-hero {
+    background: var(--mnc-mod-hero-bg);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+    border-radius: 16px;
+    padding: 24px 26px;
+    color: #ffffff;
+    box-shadow: var(--mnc-shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+
+.mnc-mod-hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.25) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.mnc-mod-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(94, 234, 212, 0.36);
+    color: #99f6e4;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 11px;
+}
+
+.mnc-mod-hero h1 {
+    margin: 0 0 8px;
+    font-size: 1.72rem;
+    line-height: 1.2;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+.mnc-mod-hero-lead {
+    margin: 0 0 18px;
+    color: #cfe6ea;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    max-width: 68ch;
+}
+
+.mnc-mod-hero-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.mnc-mod-hbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none !important;
+    transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+}
+
+.mnc-mod-hbtn.is-primary {
+    background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+    color: #05221e !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.34);
+}
+
+.mnc-mod-hbtn.is-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.mnc-mod-hbtn.is-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff !important;
+}
+
+.mnc-mod-hbtn.is-ghost:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.mnc-mod-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.mnc-mod-feat {
+    background: rgba(7, 19, 27, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.mnc-mod-feat strong {
+    display: block;
+    color: #ffffff;
+    font-size: 0.84rem;
+    margin-bottom: 2px;
+}
+
+.mnc-mod-feat span {
+    display: block;
+    color: #b7d7de;
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+
+/* =====================================================================
+   4. Harmonische Einbindung aller Core-Komponenten (News, Forum, Downloads, Galerie)
+   ===================================================================== */
+body.mnc-mod-body .mnc-card {
+    background: var(--mnc-surface);
+    border: 1px solid var(--mnc-border);
+    border-radius: var(--mnc-radius);
+    box-shadow: var(--mnc-shadow);
+}
+
+body.mnc-mod-body .mnc-news-hero,
+body.mnc-mod-body .mnc-f3-hero,
+body.mnc-mod-body .mnc-p2-hero,
+body.mnc-mod-body .mnc-uc-hero,
+body.mnc-mod-body .mnc-prof-hero,
+body.mnc-mod-body .mnc-legal-hero,
+body.mnc-mod-body .mnc-svc-hero {
+    background: var(--mnc-hero-grad);
+    border-bottom-color: var(--mnc-tint-accent);
+    border-radius: var(--mnc-radius);
+}
+
+/* Moderne Newsübersicht, News-Karten & Startseiten-Artikel */
+body.mnc-mod-body .mnc-news-hero {
+    padding: 13px 16px;
+    color: #ffffff;
+    border: 1px solid rgba(45, 212, 191, 0.28);
+    box-shadow: var(--mnc-shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+body.mnc-mod-body .mnc-news-hero-kicker {
+    font-size: 0.67rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #99f6e4;
+    font-weight: 700;
+}
+
+body.mnc-mod-body .mnc-news-hero h1 {
+    margin: 2px 0 0;
+    font-size: 1.16rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.22;
+}
+
+body.mnc-mod-body .mnc-news-hero-pills {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+body.mnc-mod-body .mnc-news-hpill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    transition: background 0.15s ease;
+}
+
+body.mnc-mod-body .mnc-news-hpill:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+body.mnc-mod-body .mnc-news-hpill.is-cta {
+    background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
+    border-color: rgba(94, 234, 212, 0.55);
+}
+
+body.mnc-mod-body .mnc-classic-news-grid.mnc-news-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+body.mnc-mod-body .mnc-news-card {
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--mnc-surface);
+    border: 1px solid var(--mnc-border);
+    border-radius: var(--mnc-radius);
+    box-shadow: var(--mnc-shadow);
+}
+
+body.mnc-mod-body .mnc-news-top {
+    background: var(--mnc-mod-card-head);
+    padding: 9px 15px;
+    border-bottom: 1px solid var(--mnc-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 0.81rem;
+    font-weight: 700;
+    color: var(--mnc-text);
+}
+
+body.mnc-mod-body .mnc-news-top-meta {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mnc-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+body.mnc-mod-body .mnc-news-sub {
+    padding: 13px 16px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+body.mnc-mod-body .mnc-news-sub h2 {
+    margin: 0 0 3px;
+    font-size: 1.06rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--mnc-text);
+}
+
+body.mnc-mod-body .mnc-news-sub h2 a {
+    color: var(--mnc-text);
+    text-decoration: none;
+}
+
+body.mnc-mod-body .mnc-news-sub h2 a:hover {
+    color: var(--mnc-primary);
+}
+
+body.mnc-mod-body .mnc-news-byline {
+    font-size: 0.76rem;
+    color: var(--mnc-muted);
+}
+
+body.mnc-mod-body .mnc-news-header-img img {
+    max-width: 96px;
+    max-height: 64px;
+    border-radius: 8px;
+    border: 1px solid var(--mnc-border);
+    object-fit: cover;
+    display: block;
+}
+
+body.mnc-mod-body .mnc-news-body {
+    padding: 6px 16px 14px;
+    font-size: 0.87rem;
+    line-height: 1.62;
+    color: var(--mnc-text);
+    overflow-wrap: anywhere;
+}
+
+body.mnc-mod-body .mnc-news-body p:first-child {
+    margin-top: 0;
+}
+
+body.mnc-mod-body .mnc-news-body p:last-child {
+    margin-bottom: 0;
+}
+
+body.mnc-mod-body .mnc-news-media {
+    text-align: center;
+    margin: 8px auto 12px;
+}
+
+body.mnc-mod-body .mnc-news-media img {
+    max-width: 100%;
+    max-height: 360px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--mnc-border);
+}
+
+body.mnc-mod-body .mnc-news-head,
+body.mnc-mod-body .mnc-news-foot {
+    background: var(--mnc-surface-alt);
+    border-top: 1px solid var(--mnc-border);
+    padding: 9px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--mnc-muted);
+}
+
+body.mnc-mod-body .mnc-news-foot-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+body.mnc-mod-body .mnc-news-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+body.mnc-mod-body .mnc-news-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 4px 2px 2px;
+}
+
+body.mnc-mod-body .mnc-classic-article {
+    background: var(--mnc-surface);
+    border: 1px solid var(--mnc-border);
+    border-radius: var(--mnc-radius);
+    box-shadow: var(--mnc-shadow);
+    overflow: hidden;
+}
+
+body.mnc-mod-body .mnc-classic-bar {
+    background: var(--mnc-mod-card-head);
+    border-bottom: 1px solid var(--mnc-border);
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.mnc-mod-body .mnc-classic-bar h1,
+body.mnc-mod-body .mnc-classic-bar h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--mnc-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.mnc-mod-body .mnc-classic-bar-meta {
+    font-size: 0.77rem;
+    color: var(--mnc-muted);
+}
+
+body.mnc-mod-body .mnc-classic-article-body {
+    padding: 12px 15px;
+    font-size: 0.87rem;
+    line-height: 1.58;
+    overflow-wrap: anywhere;
+}
+
+body.mnc-mod-body .mnc-btn {
+    border-radius: 8px;
+    border: 1px solid var(--mnc-border);
+    background: var(--mnc-surface-alt);
+    color: var(--mnc-text);
+}
+
+body.mnc-mod-body .mnc-btn:hover {
+    background: var(--mnc-tint-hover);
+}
+
+body.mnc-mod-body .mnc-btn-primary,
+body.mnc-mod-body a.mnc-btn-primary {
+    background: var(--mnc-btn-grad);
+    border-color: var(--mnc-btn-border);
+    color: #ffffff !important;
+}
+
+body.mnc-mod-body .mnc-btn-primary:hover,
+body.mnc-mod-body a.mnc-btn-primary:hover {
+    background: var(--mnc-btn-grad-hover);
+}
+
+/* Darkmode-Feinschliff für Formulare, Tabellen & Forum */
+html[data-mode="dark"] body.mnc-mod-body input[type="text"],
+html[data-mode="dark"] body.mnc-mod-body input[type="email"],
+html[data-mode="dark"] body.mnc-mod-body input[type="password"],
+html[data-mode="dark"] body.mnc-mod-body input[type="search"],
+html[data-mode="dark"] body.mnc-mod-body input[type="url"],
+html[data-mode="dark"] body.mnc-mod-body input[type="number"],
+html[data-mode="dark"] body.mnc-mod-body select,
+html[data-mode="dark"] body.mnc-mod-body textarea {
+    background: #0d1620;
+    color: #e6eff8;
+    border-color: #293d52;
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-toolbar,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-crumb,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-cat-head,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-jump,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-board-bar,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-pager-bar,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-posts-head,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-compose-head,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-quickreply-head {
+    background: var(--mnc-tint-head);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-cat-title,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-cat-stats,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-cat-title a {
+    color: var(--mnc-tint-ink);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-statusrow,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-footstats,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-notice-list,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-notice-row,
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-cat-body {
+    background: var(--mnc-surface);
+    border-color: var(--mnc-border);
+    color: var(--mnc-text);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-table th {
+    background: var(--mnc-tint-th);
+    color: var(--mnc-tint-ink);
+    border-color: var(--mnc-border);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-table td {
+    background: var(--mnc-tint-row);
+    border-color: var(--mnc-border);
+    color: var(--mnc-text);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-table tbody tr:hover td {
+    background: var(--mnc-tint-hover);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-f3-pill,
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-cat-card,
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-filter-box,
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-row,
+html[data-mode="dark"] body.mnc-mod-body .mnc-faq-item {
+    background: var(--mnc-surface);
+    border-color: var(--mnc-border);
+    color: var(--mnc-text);
+}
+
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-cat-head,
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-summary-bar,
+html[data-mode="dark"] body.mnc-mod-body .mnc-dl-list-head {
+    background: var(--mnc-tint-head);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+
+/* =====================================================================
+   5. Footer
+   ===================================================================== */
+.mnc-mod-footer {
+    background: var(--mnc-mod-footer-bg);
+    border-top: 2px solid rgba(20, 184, 166, 0.35);
+    color: #9ab3c5;
+    padding: 24px 18px 22px;
+    margin-top: auto;
+}
+
+.mnc-mod-footer-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 20px;
+    font-size: 0.82rem;
+}
+
+.mnc-mod-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.mnc-mod-footer a {
+    color: #cfe4f0;
+    font-weight: 600;
+}
+
+.mnc-mod-footer a:hover {
+    color: #5eead4;
+}
+
+/* =====================================================================
+   6. Responsive (Tablet & Smartphone – 0 px Überlauf)
+   ===================================================================== */
+@media (max-width: 1240px) {
+    .mnc-mod-brand-sub {
+        display: none;
+    }
+    .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
+        padding: 6px 8px;
+        font-size: 0.81rem;
+    }
+}
+
+@media (max-width: 1120px) {
+    .mnc-mod-grid {
+        grid-template-columns: 205px minmax(0, 1fr) 205px;
+        gap: 14px;
+    }
+    .mnc-mod-feat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 920px) {
+    .mnc-mod-header-inner {
+        padding: 8px 12px;
+        min-height: 54px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .mnc-mod-brand-sub {
+        display: none;
+    }
+    .mnc-mod-nav {
+        display: none;
+        width: 100%;
+        order: 10;
+        padding: 8px 0 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .mnc-mod-nav.is-open {
+        display: block;
+    }
+    .mnc-mod-nav .mnc-dropdown-bar {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+    .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .mnc-mod-nav .mnc-submenu,
+    .mnc-mod-nav .mnc-submenu .mnc-submenu {
+        position: static;
+        box-shadow: none;
+        border: 0;
+        background: rgba(255, 255, 255, 0.05);
+        margin: 2px 0 4px 12px;
+    }
+    .mnc-mod-mobbar {
+        display: flex;
+        max-width: 100%;
+    }
+    .mnc-mod-shell {
+        padding: 0 10px;
+        margin: 12px auto 20px;
+        max-width: 100%;
+    }
+    .mnc-mod-grid,
+    .mnc-mod-grid.no-left,
+    .mnc-mod-grid.no-right {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mnc-mod-col-left,
+    .mnc-mod-col-right {
+        display: none;
+    }
+    .mnc-mod-grid.is-boxes-open .mnc-mod-col-left,
+    .mnc-mod-grid.is-boxes-open .mnc-mod-col-right {
+        display: flex;
+    }
+    .mnc-mod-col-main {
+        order: -1;
+        max-width: 100%;
+    }
+    .mnc-mod-grid.is-boxes-open .mnc-mod-col-main {
+        order: 3;
+    }
+    .mnc-mod-hero {
+        padding: 16px 14px;
+    }
+    .mnc-mod-hero h1 {
+        font-size: 1.3rem;
+    }
+    .mnc-mod-hbtn {
+        padding: 9px 13px;
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .mnc-mod-brand-mark {
+        width: 32px;
+        height: 32px;
+    }
+    .mnc-mod-brand-title {
+        font-size: 1.02rem;
+        gap: 5px;
+    }
+    .mnc-mod-feat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mnc-mod-actions .mnc-mod-hide-xs {
+        display: none;
+    }
+    .mnc-mod-icon-btn {
+        padding: 0 8px;
+        height: 32px;
+    }
+}

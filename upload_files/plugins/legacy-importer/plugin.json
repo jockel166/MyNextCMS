@@ -1,0 +1,7 @@
+{
+  "name": "Daten-Migrationsassistent 2.0",
+  "version": "2.0.0",
+  "description": "100 % Clean-Room Migrationsassistent für Grundpaket- & alle 12 AddOn-Tabellen (Benutzer inkl. MD5-Rehash, Inhalte, Forum, PNs, Laberecke, Galerie, Kalender, Videos, Awards, Spenden & Clankasse, LinkUs, Bedankomat, Ticker, Squads, Warplaner & Turniere) mit Dry-Run-Vorschau, Ziel-AddOn-Prüfung & Duplikatschutz (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\LegacyImporter\\Plugin"
+}

@@ -1,0 +1,2 @@
+# Direkter HTTP-Zugriff auf Konfigurationsdateien gesperrt (Apache 2.4)
+Require all denied

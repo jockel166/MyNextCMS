@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 112" width="380" height="112" role="img" aria-label="Wir wünschen Dir alles Gute zum Geburtstag">
+  <defs>
+    <linearGradient id="txtMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="48%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="txtTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#166534"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </linearGradient>
+    <linearGradient id="boxRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="boxBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="boxGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <linearGradient id="boxGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Subtile Konfetti-Sterne -->
+  <g opacity="0.85">
+    <circle cx="24" cy="24" r="2.2" fill="#f59e0b"/>
+    <circle cx="255" cy="18" r="2.5" fill="#22c55e"/>
+    <circle cx="268" cy="40" r="1.8" fill="#ef4444"/>
+    <circle cx="40" cy="90" r="2" fill="#38bdf8"/>
+    <path d="M242 26l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#eab308"/>
+    <path d="M18 56l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#22c55e"/>
+  </g>
+
+  <!-- Überschrift -->
+  <text x="140" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15.5" font-style="italic" font-weight="700" fill="url(#txtTop)" filter="url(#softShadow)">Wir wünschen Dir alles Gute zum</text>
+
+  <!-- Hauptschrift Geburtstag + Spiegelung -->
+  <text x="140" y="76" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="38" font-weight="900" letter-spacing="0.5" fill="url(#txtMain)" stroke="#475569" stroke-width="1.2" filter="url(#softShadow)">Geburtstag</text>
+  <g transform="translate(0, 152) scale(1, -0.34)" opacity="0.18">
+    <text x="140" y="76" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="38" font-weight="900" letter-spacing="0.5" fill="#64748b">Geburtstag</text>
+  </g>
+
+  <!-- Geschenke-Stapel rechts -->
+  <g filter="url(#softShadow)" transform="translate(274, 14)">
+    <!-- Oberstes kleines Paket (Gold) -->
+    <rect x="26" y="8" width="28" height="22" rx="3" fill="url(#boxGold)"/>
+    <rect x="37" y="8" width="6" height="22" fill="#dc2626"/>
+    <rect x="26" y="16" width="28" height="5" fill="#dc2626"/>
+    <path d="M40 8 C35 0, 27 2, 32 8 C35 8, 38 8, 40 8 Z" fill="#dc2626"/>
+    <path d="M40 8 C45 0, 53 2, 48 8 C45 8, 42 8, 40 8 Z" fill="#dc2626"/>
+
+    <!-- Mittleres Paket (Rot) -->
+    <rect x="20" y="29" width="42" height="26" rx="3" fill="url(#boxRed)"/>
+    <rect x="37" y="29" width="8" height="26" fill="#fde047"/>
+    <rect x="20" y="39" width="42" height="6" fill="#fde047"/>
+
+    <!-- Unteres breites Paket (Blau) -->
+    <rect x="14" y="54" width="54" height="32" rx="4" fill="url(#boxBlue)"/>
+    <rect x="37" y="54" width="8" height="32" fill="#f8fafc"/>
+    <rect x="14" y="66" width="54" height="7" fill="#f8fafc"/>
+
+    <!-- Linkes vorderes Paket (Grün) -->
+    <rect x="0" y="64" width="32" height="24" rx="3" fill="url(#boxGreen)"/>
+    <rect x="13" y="64" width="6" height="24" fill="#fef08a"/>
+    <rect x="0" y="73" width="32" height="5" fill="#fef08a"/>
+    <path d="M16 64 C11 57, 5 59, 9 64 Z" fill="#fef08a"/>
+    <path d="M16 64 C21 57, 27 59, 23 64 Z" fill="#fef08a"/>
+
+    <!-- Rechtes vorderes Paket (Gelb-Gold) -->
+    <rect x="52" y="62" width="32" height="26" rx="3" fill="url(#boxGold)"/>
+    <rect x="65" y="62" width="6" height="26" fill="#16a34a"/>
+    <rect x="52" y="72" width="32" height="5" fill="#16a34a"/>
+    <path d="M68 62 C63 55, 57 57, 61 62 Z" fill="#16a34a"/>
+    <path d="M68 62 C73 55, 79 57, 75 62 Z" fill="#16a34a"/>
+  </g>
+</svg>

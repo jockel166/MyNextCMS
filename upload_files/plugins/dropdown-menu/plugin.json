@@ -1,0 +1,7 @@
+{
+  "name": "3-Ebenen-Dropdown-Menü & Schnellsuche",
+  "version": "1.1.0",
+  "description": "100 % Clean-Room 3-Ebenen-Dropdown-Navigationsleiste (Ebene 1 Hauptleiste, Ebene 2 Dropdown, Ebene 3 Flyout) mit integrierter Portalsuche, automatischer 11-Standardstyles-Anpassung, Mobil-Menü, MyNextGaming-V3-Schutz und vollständiger ACP-Baumverwaltung direkt über mnc_nav_items.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\DropdownMenu\\Plugin"
+}

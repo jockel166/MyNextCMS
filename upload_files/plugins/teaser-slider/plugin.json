@@ -1,0 +1,7 @@
+{
+  "name": "Teaser-Slider 2.0 (Startseiten-Karussell)",
+  "version": "2.0.0",
+  "description": "Startseiten- & Portal-Karussell mit Fade-/Slide-Übergang, Autoplay, Fortschrittsbalken, Hover-Pause, Touch-Swipe, Zeitsteuerung, Bild-Upload, automatischen News-Slides, 2-Tab-ACP und animiertem Seitenbox-Widget (1-Klick-Aktivierung, 0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\TeaserSlider\\Plugin"
+}

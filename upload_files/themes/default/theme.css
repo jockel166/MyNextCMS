@@ -1,0 +1,1581 @@
+/* MyNextCMS 1.0 – Klassisches 3-Spalten Grundpaket-Portal-Theme (11 neutrale Farbdesigns, 100 % Clean-Room, Responsive) */
+
+/* 1. Petrol (Standard) */
+:root,
+html[data-preset="petrol"] {
+    --mnc-outer-bg: #243b3d;
+    --mnc-outer-grad: linear-gradient(180deg, #192e30 0%, #2a4446 48%, #1f3436 100%);
+    --mnc-header-bg: linear-gradient(180deg, #135d61 0%, #0d4548 65%, #093538 100%);
+    --mnc-nav-bg: #1b2e30;
+    --mnc-footer-bg: #243739;
+    --mnc-side-bg: #f1f4f5;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f5f8f9;
+    --mnc-bar-bg: #e7eef0;
+    --mnc-news-bg: #f5f8f9;
+    --mnc-border: #d4dfe3;
+    --mnc-text: #1f292e;
+    --mnc-muted: #5c6d76;
+    --mnc-primary: #0f6b70;
+    --mnc-primary-hover: #0a4e52;
+    --mnc-primary-soft: #e0f2f3;
+}
+
+/* 2. Blau */
+html[data-preset="blue"],
+html[data-preset="ocean"] {
+    --mnc-outer-bg: #1c2e44;
+    --mnc-outer-grad: linear-gradient(180deg, #142336 0%, #223a56 50%, #18293e 100%);
+    --mnc-header-bg: linear-gradient(180deg, #16598f 0%, #10426b 70%, #0b304f 100%);
+    --mnc-nav-bg: #17293c;
+    --mnc-footer-bg: #213447;
+    --mnc-side-bg: #f1f5f9;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f5f8fc;
+    --mnc-bar-bg: #e5edf5;
+    --mnc-news-bg: #f4f7fb;
+    --mnc-border: #d0dce8;
+    --mnc-text: #1b2430;
+    --mnc-muted: #57687a;
+    --mnc-primary: #1864ab;
+    --mnc-primary-hover: #124d85;
+    --mnc-primary-soft: #e0eefc;
+}
+
+/* 3. Grün */
+html[data-preset="green"],
+html[data-preset="emerald"] {
+    --mnc-outer-bg: #1d362a;
+    --mnc-outer-grad: linear-gradient(180deg, #152a20 0%, #234233 50%, #182f24 100%);
+    --mnc-header-bg: linear-gradient(180deg, #136f45 0%, #0e5434 70%, #093f26 100%);
+    --mnc-nav-bg: #173023;
+    --mnc-footer-bg: #22382c;
+    --mnc-side-bg: #f1f5f2;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f5f9f6;
+    --mnc-bar-bg: #e6efe9;
+    --mnc-news-bg: #f4f8f5;
+    --mnc-border: #d2e0d7;
+    --mnc-text: #1c2620;
+    --mnc-muted: #576b5f;
+    --mnc-primary: #147a42;
+    --mnc-primary-hover: #0e5c31;
+    --mnc-primary-soft: #dff5e8;
+}
+
+/* 4. Orange */
+html[data-preset="orange"],
+html[data-preset="amber"] {
+    --mnc-outer-bg: #3b2a19;
+    --mnc-outer-grad: linear-gradient(180deg, #2d1f12 0%, #48331e 50%, #312314 100%);
+    --mnc-header-bg: linear-gradient(180deg, #b8530b 0%, #8e3e07 70%, #6c2d05 100%);
+    --mnc-nav-bg: #322112;
+    --mnc-footer-bg: #3d2a19;
+    --mnc-side-bg: #f8f4ef;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #faf7f3;
+    --mnc-bar-bg: #f2e8dd;
+    --mnc-news-bg: #fbf7f2;
+    --mnc-border: #e4d6c7;
+    --mnc-text: #2b2118;
+    --mnc-muted: #725f4d;
+    --mnc-primary: #c2570a;
+    --mnc-primary-hover: #9a4206;
+    --mnc-primary-soft: #fdeee0;
+}
+
+/* 5. Rot */
+html[data-preset="red"],
+html[data-preset="crimson"] {
+    --mnc-outer-bg: #3b1e23;
+    --mnc-outer-grad: linear-gradient(180deg, #2b1418 0%, #452228 50%, #31171c 100%);
+    --mnc-header-bg: linear-gradient(180deg, #982032 0%, #741726 70%, #55101b 100%);
+    --mnc-nav-bg: #30161b;
+    --mnc-footer-bg: #3c1f24;
+    --mnc-side-bg: #f7f2f3;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #faf6f7;
+    --mnc-bar-bg: #f1e6e8;
+    --mnc-news-bg: #faf5f6;
+    --mnc-border: #e2d3d6;
+    --mnc-text: #2a1d20;
+    --mnc-muted: #735a60;
+    --mnc-primary: #9e1c30;
+    --mnc-primary-hover: #7a1424;
+    --mnc-primary-soft: #fce6ea;
+}
+
+/* 6. Violett */
+html[data-preset="violet"] {
+    --mnc-outer-bg: #2a213d;
+    --mnc-outer-grad: linear-gradient(180deg, #1f172e 0%, #33274a 50%, #241b35 100%);
+    --mnc-header-bg: linear-gradient(180deg, #583898 0%, #422876 70%, #311c59 100%);
+    --mnc-nav-bg: #241b36;
+    --mnc-footer-bg: #302544;
+    --mnc-side-bg: #f4f2f8;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f7f5fb;
+    --mnc-bar-bg: #ebe7f3;
+    --mnc-news-bg: #f7f5fb;
+    --mnc-border: #dad4e7;
+    --mnc-text: #211c2d;
+    --mnc-muted: #635a78;
+    --mnc-primary: #5b3ca1;
+    --mnc-primary-hover: #442b7c;
+    --mnc-primary-soft: #ede7fa;
+}
+
+/* 7. Pink */
+html[data-preset="pink"] {
+    --mnc-outer-bg: #3b1c2f;
+    --mnc-outer-grad: linear-gradient(180deg, #2b1322 0%, #482239 50%, #321627 100%);
+    --mnc-header-bg: linear-gradient(180deg, #b81d62 0%, #90144c 70%, #6d0e39 100%);
+    --mnc-nav-bg: #321527;
+    --mnc-footer-bg: #3d1d31;
+    --mnc-side-bg: #f9f2f6;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #fbf6f9;
+    --mnc-bar-bg: #f3e4ed;
+    --mnc-news-bg: #fbf4f8;
+    --mnc-border: #e5d2de;
+    --mnc-text: #2b1c25;
+    --mnc-muted: #76586a;
+    --mnc-primary: #be185d;
+    --mnc-primary-hover: #961148;
+    --mnc-primary-soft: #fce7f3;
+}
+
+/* 8. Braun */
+html[data-preset="brown"] {
+    --mnc-outer-bg: #32261e;
+    --mnc-outer-grad: linear-gradient(180deg, #251b15 0%, #3e2f25 50%, #2a2019 100%);
+    --mnc-header-bg: linear-gradient(180deg, #6f4527 0%, #55341c 70%, #3f2614 100%);
+    --mnc-nav-bg: #2b1f17;
+    --mnc-footer-bg: #362920;
+    --mnc-side-bg: #f6f3f0;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f9f7f4;
+    --mnc-bar-bg: #ece6df;
+    --mnc-news-bg: #f8f5f2;
+    --mnc-border: #ded5cb;
+    --mnc-text: #29211b;
+    --mnc-muted: #6c5d51;
+    --mnc-primary: #6f4527;
+    --mnc-primary-hover: #54321a;
+    --mnc-primary-soft: #f3eae2;
+}
+
+/* 9. Sand */
+html[data-preset="sand"] {
+    --mnc-outer-bg: #cfc3ae;
+    --mnc-outer-grad: linear-gradient(180deg, #c2b49c 0%, #d8cdba 50%, #c8bba4 100%);
+    --mnc-header-bg: linear-gradient(180deg, #8e6f45 0%, #725835 70%, #594428 100%);
+    --mnc-nav-bg: #544128;
+    --mnc-footer-bg: #5b472d;
+    --mnc-side-bg: #f7f3eb;
+    --mnc-main-bg: #fffdf9;
+    --mnc-surface: #fffdf9;
+    --mnc-surface-alt: #f9f5ee;
+    --mnc-bar-bg: #eee6d8;
+    --mnc-news-bg: #faf6ee;
+    --mnc-border: #dfd5c3;
+    --mnc-text: #2f261b;
+    --mnc-muted: #6f614f;
+    --mnc-primary: #8a6a3d;
+    --mnc-primary-hover: #6c522d;
+    --mnc-primary-soft: #f5ecdc;
+}
+
+/* 10. Silber */
+html[data-preset="silver"],
+html[data-preset="slate"] {
+    --mnc-outer-bg: #aeb7c0;
+    --mnc-outer-grad: linear-gradient(180deg, #98a3ae 0%, #bfc7cf 50%, #a5afb9 100%);
+    --mnc-header-bg: linear-gradient(180deg, #525d69 0%, #3d4650 70%, #2d343c 100%);
+    --mnc-nav-bg: #323942;
+    --mnc-footer-bg: #3c444e;
+    --mnc-side-bg: #f1f3f5;
+    --mnc-main-bg: #ffffff;
+    --mnc-surface: #ffffff;
+    --mnc-surface-alt: #f6f7f9;
+    --mnc-bar-bg: #e7eaee;
+    --mnc-news-bg: #f5f6f8;
+    --mnc-border: #d5dae0;
+    --mnc-text: #1f242b;
+    --mnc-muted: #5d6671;
+    --mnc-primary: #475569;
+    --mnc-primary-hover: #334155;
+    --mnc-primary-soft: #e8ecf1;
+}
+
+/* 11. Schwarz */
+html[data-preset="black"],
+html[data-preset="dark"] {
+    --mnc-outer-bg: #0b0e11;
+    --mnc-outer-grad: linear-gradient(180deg, #07090b 0%, #12161b 50%, #090c0f 100%);
+    --mnc-header-bg: linear-gradient(180deg, #1f262e 0%, #14191f 70%, #0c1014 100%);
+    --mnc-nav-bg: #11151a;
+    --mnc-footer-bg: #12161c;
+    --mnc-side-bg: #161b22;
+    --mnc-main-bg: #1c222b;
+    --mnc-surface: #1c222b;
+    --mnc-surface-alt: #222933;
+    --mnc-bar-bg: #252d38;
+    --mnc-news-bg: #202731;
+    --mnc-border: #303a47;
+    --mnc-text: #e6edf3;
+    --mnc-muted: #98a6b5;
+    --mnc-primary: #38bdf8;
+    --mnc-primary-hover: #7dd3fc;
+    --mnc-primary-soft: rgba(56, 189, 248, 0.16);
+}
+
+body.mnc-classic-body {
+    margin: 0;
+    background: var(--mnc-outer-bg);
+    background-image: var(--mnc-outer-grad);
+    background-attachment: fixed;
+    color: var(--mnc-text);
+    font-size: 13.5px;
+    line-height: 1.48;
+}
+
+/* Zentrierter klassischer Portal-Rahmen (1000px Standardbreite – schmaler als mynextgamingV3 1280px) */
+.mnc-classic-shell {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--mnc-main-bg);
+    box-shadow: 0 0 28px rgba(0, 0, 0, 0.36);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Layout-Hook-Container (leer unsichtbar, für 1-Klick-Addons) */
+.mnc-hook-zone:empty { display: none; }
+
+/* Header-Banner (großzügige, präsente Portal-Kopfzeile für alle 11 Farbdesigns) */
+.mnc-classic-header {
+    background: var(--mnc-header-bg);
+    color: #ffffff;
+    min-height: 128px;
+    padding: 1.15rem 1.55rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.mnc-classic-brand {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 0.85rem;
+    color: #ffffff;
+    text-decoration: none;
+}
+.mnc-classic-brand:hover { text-decoration: none; }
+.mnc-classic-brand-logo {
+    max-height: 68px;
+    max-width: 220px;
+    border-radius: 5px;
+}
+.mnc-classic-title {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.mnc-classic-slogan {
+    display: block;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin-top: 0.22rem;
+}
+.mnc-classic-date {
+    font-size: 0.79rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.55rem;
+}
+.mnc-classic-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+.mnc-classic-date-text {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.84);
+}
+
+/* Kompakte Top-Navigationsleiste direkt unter dem Header */
+.mnc-classic-topnav {
+    background: var(--mnc-nav-bg);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+    padding: 0 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+}
+.mnc-classic-topnav .mnc-dropdown-bar {
+    justify-content: center;
+    gap: 0.12rem;
+}
+.mnc-classic-topnav .mnc-dropdown-bar > .mnc-dropdown-item > a {
+    color: #eef5f6;
+    font-size: 0.81rem;
+    font-weight: 600;
+    padding: 0.45rem 0.78rem;
+    border-radius: 0;
+}
+.mnc-classic-topnav .mnc-dropdown-bar > .mnc-dropdown-item > a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.mnc-classic-topnav .mnc-submenu {
+    background: var(--mnc-nav-bg);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0 0 4px 4px;
+}
+.mnc-classic-topnav .mnc-submenu a {
+    color: #e6f0f1;
+    font-size: 0.8rem;
+}
+.mnc-classic-topnav .mnc-submenu a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+/* 3-Spalten-Portal-Körper: Links | Mitte | Rechts */
+.mnc-classic-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 182px minmax(0, 1fr) 188px;
+    align-items: stretch;
+}
+.mnc-classic-col-left {
+    background: var(--mnc-side-bg);
+    border-right: 1px solid var(--mnc-border);
+    padding: 0.8rem 0.72rem;
+}
+.mnc-classic-col-right {
+    background: var(--mnc-side-bg);
+    border-left: 1px solid var(--mnc-border);
+    padding: 0.8rem 0.72rem;
+}
+.mnc-classic-col-main {
+    background: var(--mnc-main-bg);
+    padding: 0.9rem 1.15rem 1.4rem;
+    min-width: 0;
+}
+
+/* Kompakte, moderne Grundpaket-Seitenboxen */
+.mnc-side-block {
+    margin-bottom: 0.95rem;
+    font-size: 0.81rem;
+}
+.mnc-side-block:last-child { margin-bottom: 0; }
+.mnc-side-block > h3 {
+    margin: 0 0 0.4rem;
+    padding: 0.25rem 0.42rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--mnc-primary);
+    background: var(--mnc-bar-bg);
+    border-left: 3px solid var(--mnc-primary);
+    border-radius: 3px;
+}
+.mnc-side-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.mnc-side-links li {
+    margin: 0;
+    line-height: 1.5;
+}
+.mnc-side-links a {
+    color: var(--mnc-text);
+    text-decoration: none;
+    display: block;
+    padding: 0.1rem 0.15rem;
+    border-radius: 3px;
+}
+.mnc-side-links a:hover {
+    color: var(--mnc-primary);
+    background: var(--mnc-primary-soft);
+    text-decoration: none;
+}
+
+.mnc-newsflash-title a {
+    font-weight: 700;
+    color: var(--mnc-primary);
+    text-decoration: none;
+}
+.mnc-newsflash-title a:hover { text-decoration: underline; }
+.mnc-newsflash-more {
+    font-weight: 700;
+    font-size: 0.79rem;
+    color: var(--mnc-text);
+}
+
+.mnc-design-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.mnc-design-form select {
+    width: 100%;
+    padding: 0.28rem 0.35rem;
+    font-size: 0.79rem;
+    border: 1px solid var(--mnc-border);
+    border-radius: 4px;
+    background: var(--mnc-main-bg);
+    color: var(--mnc-text);
+}
+.mnc-design-form button {
+    align-self: flex-start;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.78rem;
+}
+
+.mnc-side-block .mnc-form input[type="text"],
+.mnc-side-block .mnc-form input[type="password"] {
+    padding: 0.28rem 0.42rem;
+    font-size: 0.8rem;
+    border-radius: 4px;
+}
+
+/* Klassische Startseiten-Blöcke: 2-Spalten-News + Artikel mit Sektionsbalken */
+.mnc-classic-sec-title {
+    margin: 0 0 0.65rem;
+    padding-bottom: 0.25rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--mnc-primary);
+    border-bottom: 2px solid var(--mnc-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.mnc-classic-sec-title a {
+    font-size: 0.79rem;
+    font-weight: 600;
+}
+
+.mnc-classic-news-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1.1rem;
+}
+.mnc-classic-news-tile {
+    background: var(--mnc-news-bg);
+    border: 1px solid var(--mnc-border);
+    border-radius: 5px;
+    padding: 0.65rem 0.78rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.mnc-classic-news-tile h3 {
+    margin: 0 0 0.32rem;
+    font-size: 0.92rem;
+    line-height: 1.3;
+}
+.mnc-classic-news-tile h3 a {
+    color: var(--mnc-primary);
+    text-decoration: none;
+}
+.mnc-classic-news-tile h3 a:hover { text-decoration: underline; }
+.mnc-classic-news-tile p {
+    margin: 0 0 0.5rem;
+    font-size: 0.81rem;
+    color: var(--mnc-text);
+}
+.mnc-classic-news-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: var(--mnc-muted);
+}
+.mnc-classic-news-foot a {
+    font-weight: 700;
+    color: var(--mnc-primary);
+}
+
+.mnc-classic-article {
+    margin-bottom: 1.1rem;
+}
+.mnc-classic-bar {
+    background: var(--mnc-bar-bg);
+    border-left: 3px solid var(--mnc-primary);
+    border-radius: 3px;
+    padding: 0.38rem 0.68rem;
+    margin: 0 0 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+.mnc-classic-bar h1,
+.mnc-classic-bar h2 {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--mnc-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.mnc-classic-bar h2 a {
+    color: var(--mnc-primary);
+    text-decoration: none;
+}
+.mnc-classic-bar h2 a:hover { text-decoration: underline; }
+.mnc-classic-bar-meta {
+    font-size: 0.77rem;
+    color: var(--mnc-muted);
+    white-space: nowrap;
+}
+.mnc-classic-article-body {
+    padding: 0 0.2rem;
+    font-size: 0.86rem;
+    line-height: 1.56;
+}
+
+/* Moderner, kompakter Look für alle Grundpaket-Unterseiten (Forum, News, Downloads, Mitglieder, FAQ, Kontakt) */
+.mnc-classic-col-main .mnc-card {
+    box-shadow: none;
+    border-radius: 5px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+    background: var(--mnc-main-bg);
+    border: 1px solid var(--mnc-border);
+}
+.mnc-classic-col-main .mnc-card > h1 {
+    font-size: 1.15rem;
+    margin: 0 0 0.6rem;
+    color: var(--mnc-primary);
+}
+.mnc-classic-col-main .mnc-card > h2 {
+    font-size: 0.96rem;
+    margin: 0 0 0.55rem;
+    color: var(--mnc-primary);
+}
+.mnc-classic-col-main .mnc-table {
+    font-size: 12.8px;
+}
+.mnc-classic-col-main .mnc-table th,
+.mnc-classic-col-main .mnc-table td {
+    padding: 0.42rem 0.58rem;
+}
+.mnc-classic-col-main .mnc-btn {
+    padding: 0.38rem 0.78rem;
+    font-size: 12.8px;
+    border-radius: 5px;
+}
+.mnc-classic-col-main .mnc-btn-sm {
+    padding: 0.24rem 0.55rem;
+    font-size: 12px;
+}
+.mnc-classic-col-main .mnc-field input[type="text"],
+.mnc-classic-col-main .mnc-field input[type="email"],
+.mnc-classic-col-main .mnc-field input[type="password"],
+.mnc-classic-col-main .mnc-field input[type="url"],
+.mnc-classic-col-main .mnc-field input[type="date"],
+.mnc-classic-col-main .mnc-field input[type="number"],
+.mnc-classic-col-main .mnc-field select,
+.mnc-classic-col-main .mnc-field textarea {
+    padding: 0.42rem 0.6rem;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+/* Schwarz / Dunkel-Preset Kontrast */
+html[data-preset="black"] input[type="text"],
+html[data-preset="black"] input[type="email"],
+html[data-preset="black"] input[type="password"],
+html[data-preset="black"] input[type="url"],
+html[data-preset="black"] input[type="search"],
+html[data-preset="black"] input[type="date"],
+html[data-preset="black"] input[type="number"],
+html[data-preset="black"] select,
+html[data-preset="black"] textarea,
+html[data-preset="dark"] input[type="text"],
+html[data-preset="dark"] input[type="email"],
+html[data-preset="dark"] input[type="password"],
+html[data-preset="dark"] input[type="url"],
+html[data-preset="dark"] input[type="search"],
+html[data-preset="dark"] input[type="date"],
+html[data-preset="dark"] input[type="number"],
+html[data-preset="dark"] select,
+html[data-preset="dark"] textarea {
+    background: #11151b;
+    color: var(--mnc-text);
+    border-color: var(--mnc-border);
+}
+html[data-preset="black"] .mnc-btn,
+html[data-preset="dark"] .mnc-btn {
+    background: #242c37;
+    color: var(--mnc-text);
+    border-color: var(--mnc-border);
+}
+html[data-preset="black"] .mnc-btn-primary,
+html[data-preset="dark"] .mnc-btn-primary {
+    background: var(--mnc-primary);
+    color: #091521;
+    border-color: var(--mnc-primary);
+}
+html[data-preset="black"] .mnc-table th,
+html[data-preset="dark"] .mnc-table th {
+    background: #232b36;
+    color: #c2cedb;
+}
+
+/* Klassischer dunkler Footer */
+.mnc-classic-footer {
+    background: var(--mnc-footer-bg);
+    color: #d0dfe1;
+    font-size: 0.77rem;
+    padding: 0.65rem 1.2rem 0.85rem;
+    border-top: 2px solid var(--mnc-primary);
+}
+.mnc-classic-footer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.42rem;
+    font-size: 0.74rem;
+    color: #b4c8cb;
+}
+.mnc-classic-footer a {
+    color: #e2eff1;
+    text-decoration: none;
+}
+.mnc-classic-footer a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+.mnc-classic-footer-center {
+    text-align: center;
+    color: #c1d4d7;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 960px) {
+    .mnc-classic-grid {
+        grid-template-columns: 180px minmax(0, 1fr);
+    }
+    .mnc-classic-col-right {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--mnc-border);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 0.85rem;
+    }
+}
+@media (max-width: 720px) {
+    .mnc-classic-header {
+        min-height: auto;
+        padding: 1rem 1rem 0.85rem;
+    }
+    .mnc-classic-title {
+        font-size: 1.55rem;
+    }
+    .mnc-classic-date {
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+    }
+    .mnc-classic-header-actions {
+        justify-content: flex-start;
+    }
+    .mnc-classic-grid {
+        grid-template-columns: 1fr;
+    }
+    .mnc-classic-col-main { order: 1; }
+    .mnc-classic-col-left { order: 2; border-right: 0; border-top: 1px solid var(--mnc-border); }
+    .mnc-classic-col-right { order: 3; }
+    .mnc-classic-news-grid { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+   Schritt 114 – Moderne 1-Spalten-Newsübersicht (für alle 11 Farbdesigns)
+   ===================================================================== */
+.mnc-news-hero {
+    background: var(--mnc-header-bg);
+    border: 1px solid var(--mnc-primary);
+    border-radius: 7px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.mnc-news-hero-kicker {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    font-weight: 700;
+}
+.mnc-news-hero h1 {
+    margin: 2px 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+.mnc-news-hero-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.mnc-news-hpill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+.mnc-news-hpill:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+.mnc-news-hpill.is-cta {
+    background: var(--mnc-primary);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+.mnc-classic-news-grid.mnc-news-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.mnc-news-card {
+    background: var(--mnc-surface);
+    border: 1px solid var(--mnc-border);
+    border-radius: 6px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+.mnc-news-top {
+    background: var(--mnc-bar-bg);
+    padding: 6px 11px;
+    border-bottom: 1px solid var(--mnc-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.mnc-news-top-meta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--mnc-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.mnc-news-sub {
+    padding: 10px 12px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+.mnc-news-sub h2 {
+    margin: 0 0 2px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--mnc-text);
+}
+.mnc-news-sub h2 a {
+    color: var(--mnc-text);
+    text-decoration: none;
+}
+.mnc-news-sub h2 a:hover {
+    color: var(--mnc-primary);
+}
+.mnc-news-byline {
+    font-size: 0.72rem;
+    color: var(--mnc-muted);
+}
+.mnc-news-cat-icon {
+    margin-top: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    border: 1px solid var(--mnc-border);
+    background: var(--mnc-surface-alt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 2px;
+}
+.mnc-news-cat-icon img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.mnc-news-badge {
+    background: var(--mnc-nav-bg);
+    color: #ffffff;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.mnc-news-body {
+    padding: 4px 12px 12px;
+    font-size: 0.82rem;
+    line-height: 1.56;
+}
+.mnc-news-media {
+    text-align: center;
+    margin: 6px auto 12px;
+}
+.mnc-news-media img {
+    max-width: 100%;
+    max-height: 360px;
+    height: auto;
+    border-radius: 4px;
+    border: 1px solid var(--mnc-border);
+}
+.mnc-news-foot {
+    background: var(--mnc-surface-alt);
+    border-top: 1px solid var(--mnc-border);
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.mnc-news-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+}
+.mnc-news-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
+    padding-top: 2px;
+    margin-bottom: 14px;
+    border-top: 0;
+    color: var(--mnc-text);
+}
+
+
+/* =====================================================================
+   Schritt 245 – 100 % Preset-Farbharmonie für alle 11 Standardstyles
+   (Hero-Banner, Forum, Statistik, Suche, Favoriten, News, Profil & Buttons)
+   ===================================================================== */
+
+/* 1. Petrol */
+:root,
+html[data-preset="petrol"] {
+    --mnc-hero-grad: linear-gradient(135deg, #135d61 0%, #0d4548 65%, #093538 100%);
+    --mnc-tint-head: linear-gradient(180deg, #e2f1f2 0%, #cfe5e7 100%);
+    --mnc-tint-th: linear-gradient(180deg, #eaf5f6 0%, #d9ebed 100%);
+    --mnc-tint-row: #d9eaec;
+    --mnc-tint-row-alt: #e4f1f2;
+    --mnc-tint-hover: #cde3e6;
+    --mnc-tint-soft: #e0f2f3;
+    --mnc-tint-border: #b8d3d6;
+    --mnc-tint-accent: #0f6b70;
+    --mnc-tint-ink: #0b4a4e;
+    --mnc-btn-grad: linear-gradient(180deg, #168086 0%, #0d5e63 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #1a9299 0%, #0f6b70 100%);
+    --mnc-btn-border: #09474b;
+}
+
+/* 2. Blau */
+html[data-preset="blue"],
+html[data-preset="ocean"] {
+    --mnc-hero-grad: linear-gradient(135deg, #16598f 0%, #10426b 65%, #0b304f 100%);
+    --mnc-tint-head: linear-gradient(180deg, #e2eef9 0%, #cfe2f4 100%);
+    --mnc-tint-th: linear-gradient(180deg, #ebf3fb 0%, #dae9f7 100%);
+    --mnc-tint-row: #dae7f4;
+    --mnc-tint-row-alt: #e5eff9;
+    --mnc-tint-hover: #cde0f2;
+    --mnc-tint-soft: #e0eefc;
+    --mnc-tint-border: #b6cde3;
+    --mnc-tint-accent: #1864ab;
+    --mnc-tint-ink: #10426b;
+    --mnc-btn-grad: linear-gradient(180deg, #2276c3 0%, #145391 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #2784d8 0%, #1864ab 100%);
+    --mnc-btn-border: #0e3d6b;
+}
+
+/* 3. Grün (Smaragd) */
+html[data-preset="green"],
+html[data-preset="emerald"] {
+    --mnc-hero-grad: linear-gradient(135deg, #1f5e31 0%, #174524 65%, #11351b 100%);
+    --mnc-tint-head: linear-gradient(180deg, #e3f1e7 0%, #d2e5d7 100%);
+    --mnc-tint-th: linear-gradient(180deg, #eaf3ec 0%, #dceae0 100%);
+    --mnc-tint-row: #d8e5dc;
+    --mnc-tint-row-alt: #e2ede5;
+    --mnc-tint-hover: #cde0d2;
+    --mnc-tint-soft: #dff0e3;
+    --mnc-tint-border: #b9d2bf;
+    --mnc-tint-accent: #2b8a3e;
+    --mnc-tint-ink: #14532d;
+    --mnc-btn-grad: linear-gradient(180deg, #279440 0%, #17722c 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #2ca347 0%, #1b8133 100%);
+    --mnc-btn-border: #145321;
+}
+
+/* 4. Orange */
+html[data-preset="orange"],
+html[data-preset="amber"] {
+    --mnc-hero-grad: linear-gradient(135deg, #b8530b 0%, #8e3e07 65%, #6c2d05 100%);
+    --mnc-tint-head: linear-gradient(180deg, #fbece0 0%, #f4dcc8 100%);
+    --mnc-tint-th: linear-gradient(180deg, #fdf3ea 0%, #f6e4d4 100%);
+    --mnc-tint-row: #f4e2d3;
+    --mnc-tint-row-alt: #f9ece1;
+    --mnc-tint-hover: #efd6c2;
+    --mnc-tint-soft: #fdeee0;
+    --mnc-tint-border: #dfc0a6;
+    --mnc-tint-accent: #c2570a;
+    --mnc-tint-ink: #8a3a05;
+    --mnc-btn-grad: linear-gradient(180deg, #d66514 0%, #a84807 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #e5711d 0%, #bf5309 100%);
+    --mnc-btn-border: #7c3304;
+}
+
+/* 5. Rot */
+html[data-preset="red"],
+html[data-preset="crimson"] {
+    --mnc-hero-grad: linear-gradient(135deg, #982032 0%, #741726 65%, #55101b 100%);
+    --mnc-tint-head: linear-gradient(180deg, #fae5e8 0%, #f2cfd5 100%);
+    --mnc-tint-th: linear-gradient(180deg, #fceded 0%, #f5dbdf 100%);
+    --mnc-tint-row: #f2d9dd;
+    --mnc-tint-row-alt: #f8e6e9;
+    --mnc-tint-hover: #eccbd1;
+    --mnc-tint-soft: #fce6ea;
+    --mnc-tint-border: #ddb6bd;
+    --mnc-tint-accent: #9e1c30;
+    --mnc-tint-ink: #741726;
+    --mnc-btn-grad: linear-gradient(180deg, #ba263d 0%, #8c1729 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #cb2d46 0%, #9e1c30 100%);
+    --mnc-btn-border: #68101e;
+}
+
+/* 6. Violett */
+html[data-preset="violet"] {
+    --mnc-hero-grad: linear-gradient(135deg, #583898 0%, #422876 65%, #311c59 100%);
+    --mnc-tint-head: linear-gradient(180deg, #ede7f9 0%, #dfd5f3 100%);
+    --mnc-tint-th: linear-gradient(180deg, #f3effb 0%, #e6dff6 100%);
+    --mnc-tint-row: #e4dcf4;
+    --mnc-tint-row-alt: #eee8f9;
+    --mnc-tint-hover: #d9ceef;
+    --mnc-tint-soft: #ede7fa;
+    --mnc-tint-border: #c5b8df;
+    --mnc-tint-accent: #5b3ca1;
+    --mnc-tint-ink: #3f2673;
+    --mnc-btn-grad: linear-gradient(180deg, #6f4bc0 0%, #4f3191 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #7e59d1 0%, #5b3ca1 100%);
+    --mnc-btn-border: #3a226d;
+}
+
+/* 7. Pink */
+html[data-preset="pink"] {
+    --mnc-hero-grad: linear-gradient(135deg, #b81d62 0%, #90144c 65%, #6d0e39 100%);
+    --mnc-tint-head: linear-gradient(180deg, #fbe6f0 0%, #f4cfe1 100%);
+    --mnc-tint-th: linear-gradient(180deg, #fdeef5 0%, #f7dce9 100%);
+    --mnc-tint-row: #f4d8e6;
+    --mnc-tint-row-alt: #f9e6ef;
+    --mnc-tint-hover: #efc8dc;
+    --mnc-tint-soft: #fce7f3;
+    --mnc-tint-border: #dfb7cb;
+    --mnc-tint-accent: #be185d;
+    --mnc-tint-ink: #861143;
+    --mnc-btn-grad: linear-gradient(180deg, #d4246f 0%, #a21350 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #e4317d 0%, #be185d 100%);
+    --mnc-btn-border: #780d3a;
+}
+
+/* 8. Braun */
+html[data-preset="brown"] {
+    --mnc-hero-grad: linear-gradient(135deg, #6f4527 0%, #55341c 65%, #3f2614 100%);
+    --mnc-tint-head: linear-gradient(180deg, #f2eae2 0%, #e4d6c8 100%);
+    --mnc-tint-th: linear-gradient(180deg, #f6f0ea 0%, #ebe0d6 100%);
+    --mnc-tint-row: #e8ddd3;
+    --mnc-tint-row-alt: #f1e8e0;
+    --mnc-tint-hover: #dfd0c2;
+    --mnc-tint-soft: #f3eae2;
+    --mnc-tint-border: #cdbca9;
+    --mnc-tint-accent: #6f4527;
+    --mnc-tint-ink: #4f2f18;
+    --mnc-btn-grad: linear-gradient(180deg, #865532 0%, #613a1f 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #98623b 0%, #6f4527 100%);
+    --mnc-btn-border: #482b16;
+}
+
+/* 9. Sand */
+html[data-preset="sand"] {
+    --mnc-hero-grad: linear-gradient(135deg, #8e6f45 0%, #725835 65%, #594428 100%);
+    --mnc-tint-head: linear-gradient(180deg, #f5eee2 0%, #e9decb 100%);
+    --mnc-tint-th: linear-gradient(180deg, #f9f3ea 0%, #efe6d7 100%);
+    --mnc-tint-row: #ece3d3;
+    --mnc-tint-row-alt: #f4ede1;
+    --mnc-tint-hover: #e3d6c1;
+    --mnc-tint-soft: #f5ecdc;
+    --mnc-tint-border: #d2c2a7;
+    --mnc-tint-accent: #8a6a3d;
+    --mnc-tint-ink: #5f4725;
+    --mnc-btn-grad: linear-gradient(180deg, #a27e4c 0%, #7a5d34 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #b28c57 0%, #8a6a3d 100%);
+    --mnc-btn-border: #5e4726;
+}
+
+/* 10. Silber */
+html[data-preset="silver"],
+html[data-preset="slate"] {
+    --mnc-hero-grad: linear-gradient(135deg, #525d69 0%, #3d4650 65%, #2d343c 100%);
+    --mnc-tint-head: linear-gradient(180deg, #eaedf1 0%, #dce1e7 100%);
+    --mnc-tint-th: linear-gradient(180deg, #f1f3f6 0%, #e4e8ed 100%);
+    --mnc-tint-row: #e1e5ea;
+    --mnc-tint-row-alt: #eceff3;
+    --mnc-tint-hover: #d5dbe2;
+    --mnc-tint-soft: #e8ecf1;
+    --mnc-tint-border: #c1c9d3;
+    --mnc-tint-accent: #475569;
+    --mnc-tint-ink: #334155;
+    --mnc-btn-grad: linear-gradient(180deg, #5c6b7e 0%, #3f4b5a 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #6b7c92 0%, #475569 100%);
+    --mnc-btn-border: #2e3742;
+}
+
+/* 11. Schwarz */
+html[data-preset="black"],
+html[data-preset="dark"] {
+    --mnc-hero-grad: linear-gradient(135deg, #252f3a 0%, #192028 65%, #11161c 100%);
+    --mnc-tint-head: linear-gradient(180deg, #27313d 0%, #1e2630 100%);
+    --mnc-tint-th: linear-gradient(180deg, #242d38 0%, #1c242d 100%);
+    --mnc-tint-row: #1f2731;
+    --mnc-tint-row-alt: #242d38;
+    --mnc-tint-hover: #2c3745;
+    --mnc-tint-soft: rgba(56, 189, 248, 0.16);
+    --mnc-tint-border: #334152;
+    --mnc-tint-accent: #38bdf8;
+    --mnc-tint-ink: #7dd3fc;
+    --mnc-btn-grad: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    --mnc-btn-grad-hover: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    --mnc-btn-border: #075985;
+}
+
+/* Einheitliche Farb-Bindung aller modernen Komponenten im Default-Portal (body.mnc-classic-body) */
+body.mnc-classic-body .mnc-f3-hero,
+body.mnc-classic-body .mnc-p2-hero,
+body.mnc-classic-body .mnc-uc-hero,
+body.mnc-classic-body .mnc-prof-hero,
+body.mnc-classic-body .mnc-legal-hero,
+body.mnc-classic-body .mnc-svc-hero {
+    background: var(--mnc-hero-grad);
+    border-bottom-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-f3-toolbar,
+body.mnc-classic-body .mnc-f3-crumb,
+body.mnc-classic-body .mnc-f3-cat-head,
+body.mnc-classic-body .mnc-f3-listcard-head,
+body.mnc-classic-body .mnc-f3-compose-head,
+body.mnc-classic-body .mnc-f3-info-head,
+body.mnc-classic-body .mnc-f3-jump,
+body.mnc-classic-body .mnc-f3-board-bar,
+body.mnc-classic-body .mnc-f3-prevnext,
+body.mnc-classic-body .mnc-f3-topic-subbar,
+body.mnc-classic-body .mnc-f3-addpoll-bar,
+body.mnc-classic-body .mnc-f3-posts-head,
+body.mnc-classic-body .mnc-f3-quickreply-head,
+body.mnc-classic-body .mnc-f3-notice-head,
+body.mnc-classic-body .mnc-f3-pager-bar,
+body.mnc-classic-body .mnc-fs-subhead,
+body.mnc-classic-body .mnc-f3-fav-table thead th,
+body.mnc-classic-body .mnc-uc-bar,
+body.mnc-classic-body .mnc-uc-subhead {
+    background: var(--mnc-tint-head);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-topic-subbar {
+    background: var(--mnc-tint-th);
+    color: var(--mnc-text);
+}
+body.mnc-classic-body .mnc-f3-posts-head-l {
+    border-right-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-cat-head,
+body.mnc-classic-body .mnc-f3-listcard-head,
+body.mnc-classic-body .mnc-f3-compose-head,
+body.mnc-classic-body .mnc-f3-fav-table thead th {
+    border-top-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-f3-cat-title,
+body.mnc-classic-body .mnc-f3-cat-stats,
+body.mnc-classic-body .mnc-f3-listcard-title,
+body.mnc-classic-body .mnc-f3-listcard-meta a,
+body.mnc-classic-body .mnc-f3-compose-title,
+body.mnc-classic-body .mnc-f3-info-title,
+body.mnc-classic-body .mnc-f3-quickreply-title,
+body.mnc-classic-body .mnc-f3-lt-sub a,
+body.mnc-classic-body .mnc-f3-act-pill,
+body.mnc-classic-body .mnc-f3-toggle {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-table th,
+body.mnc-classic-body .mnc-f3-listtable thead th,
+body.mnc-classic-body .mnc-f3-topusers-table thead th,
+body.mnc-classic-body .mnc-f3-similar-table th {
+    background: var(--mnc-tint-th);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-listtable tbody td,
+body.mnc-classic-body .mnc-f3-similar-table td {
+    background: var(--mnc-tint-row);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-listtable tbody tr:nth-child(even) td,
+body.mnc-classic-body .mnc-f3-similar-table tbody tr:nth-child(even) td {
+    background: var(--mnc-tint-row-alt);
+}
+body.mnc-classic-body .mnc-f3-listtable tbody tr:hover td,
+body.mnc-classic-body .mnc-f3-table tbody tr:hover td,
+body.mnc-classic-body .mnc-f3-fav-table tbody tr:hover td,
+body.mnc-classic-body .mnc-f3-topusers-table tbody tr:hover td,
+body.mnc-classic-body .mnc-f3-similar-table tbody tr:hover td {
+    background: var(--mnc-tint-hover);
+}
+body.mnc-classic-body .mnc-f3-stat-tab {
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-stat-tab:hover {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-f3-stat-tab.is-active {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-accent);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-submit-btn,
+body.mnc-classic-body .mnc-f3-mod-go,
+body.mnc-classic-body .mnc-f3-hpill.is-cta,
+body.mnc-classic-body .mnc-f3-board-bar .mnc-f3-newtopic-pill,
+body.mnc-classic-body .mnc-f3-board-bar .mnc-btn,
+body.mnc-classic-body .mnc-f3-tag.is-new,
+body.mnc-classic-body .mnc-btn-primary {
+    background: var(--mnc-btn-grad);
+    border-color: var(--mnc-btn-border);
+    color: #ffffff;
+}
+body.mnc-classic-body .mnc-f3-submit-btn:hover,
+body.mnc-classic-body .mnc-f3-mod-go:hover,
+body.mnc-classic-body .mnc-f3-hpill.is-cta:hover,
+body.mnc-classic-body .mnc-f3-board-bar .mnc-f3-newtopic-pill:hover,
+body.mnc-classic-body .mnc-f3-board-bar .mnc-btn:hover,
+body.mnc-classic-body .mnc-btn-primary:hover {
+    background: var(--mnc-btn-grad-hover);
+    color: #ffffff;
+}
+body.mnc-classic-body .mnc-f3-act-pill {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-act-pill:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-hover);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-head-pill {
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-head-pill:hover {
+    border-color: var(--mnc-tint-accent);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-act-silver.is-postnr strong {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-chip-poll {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-listcard,
+body.mnc-classic-body .mnc-f3-compose,
+body.mnc-classic-body .mnc-f3-info-card,
+body.mnc-classic-body .mnc-f3-cat-body,
+body.mnc-classic-body .mnc-f3-addpoll,
+body.mnc-classic-body .mnc-f3-posts-frame,
+body.mnc-classic-body .mnc-f3-footstats {
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-addpoll,
+body.mnc-classic-body .mnc-f3-footstats {
+    background: var(--mnc-surface);
+}
+body.mnc-classic-body .mnc-f3-addpoll-body,
+body.mnc-classic-body .mnc-f3-footstats-block,
+body.mnc-classic-body .mnc-f3-legend-roles,
+body.mnc-classic-body .mnc-f3-footstats-bar,
+body.mnc-classic-body .mnc-f3-post-foot {
+    border-top-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-post-topbar {
+    background: var(--mnc-surface-alt);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-post-foot {
+    background: var(--mnc-surface-alt);
+}
+body.mnc-classic-body .mnc-f3-post-foot-date {
+    border-right-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-jump select,
+body.mnc-classic-body .mnc-f3-board-bar select {
+    border-color: var(--mnc-tint-border);
+}
+
+/* BBCode-Editor & Forum-Compose-/Antwort-/Umfrage-Formulare vollständig an aktives Farbpreset binden */
+body.mnc-classic-body .mnc-f3-compose,
+body.mnc-classic-body .mnc-f3-compose-editor,
+body.mnc-classic-body .mnc-f3-compose-table td,
+body.mnc-classic-body .mnc-f3-editreason-row {
+    background: var(--mnc-surface);
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-compose-table th {
+    background: var(--mnc-tint-soft);
+    border-bottom-color: var(--mnc-tint-border);
+    border-right-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-compose-table td {
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-compose-foot {
+    background: var(--mnc-tint-head);
+    border-top-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-title-input,
+body.mnc-classic-body .mnc-f3-prefix-sel,
+body.mnc-classic-body .mnc-f3-poll-qinput,
+body.mnc-classic-body .mnc-f3-poll-opt-line input[type="text"],
+body.mnc-classic-body .mnc-f3-poll-select,
+body.mnc-classic-body .mnc-f3-editreason-input {
+    border-color: var(--mnc-tint-border);
+    background: var(--mnc-surface);
+    color: var(--mnc-text);
+}
+body.mnc-classic-body .mnc-f3-title-input:focus,
+body.mnc-classic-body .mnc-f3-poll-qinput:focus,
+body.mnc-classic-body .mnc-f3-editreason-input:focus {
+    border-color: var(--mnc-tint-accent);
+    box-shadow: 0 0 0 2px var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-f3-poll-table {
+    border-color: var(--mnc-tint-border);
+    background: var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-f3-poll-table th {
+    background: var(--mnc-surface);
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-poll-table td {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-poll-addbtn {
+    background: var(--mnc-tint-head);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-poll-addbtn:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-hover);
+}
+body.mnc-classic-body .mnc-f3-editbox {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-text);
+}
+body.mnc-classic-body .mnc-ed-shell {
+    border-color: var(--mnc-tint-border);
+    background: var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-ed-head {
+    background: var(--mnc-tint-head);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-row-media {
+    border-top-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-btn,
+body.mnc-classic-body .mnc-ed-media-btn,
+body.mnc-classic-body .mnc-ed-select,
+body.mnc-classic-body .mnc-ed-swatches {
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-btn:hover,
+body.mnc-classic-body .mnc-ed-media-btn:hover,
+body.mnc-classic-body .mnc-ed-mini-btn:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-ed-btn.is-active {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-hover);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-ed-textarea-wrap,
+body.mnc-classic-body textarea.mnc-ed-textarea {
+    background: var(--mnc-surface);
+    color: var(--mnc-text);
+}
+body.mnc-classic-body .mnc-ed-smilies-panel {
+    background: var(--mnc-surface-alt);
+    border-top-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-smilies-tabbar {
+    background: var(--mnc-tint-head);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-smilies-tab {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-ed-smilies-tab.is-active {
+    background: var(--mnc-surface-alt);
+    border-top: 2px solid var(--mnc-tint-accent);
+    border-bottom-color: var(--mnc-surface-alt);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-ed-smilies-extra,
+body.mnc-classic-body .mnc-ed-smilie-search,
+body.mnc-classic-body .mnc-ed-mini-btn {
+    border-color: var(--mnc-tint-border);
+    background: var(--mnc-surface);
+    color: var(--mnc-text);
+}
+body.mnc-classic-body .mnc-ed-smilies-foot {
+    border-top-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-ed-help-link {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-topic-footbar,
+body.mnc-classic-body .mnc-f3-info-card {
+    background: var(--mnc-surface);
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-active-label {
+    background: var(--mnc-surface);
+    border-right-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-active-users {
+    background: var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-f3-tree-table {
+    background: var(--mnc-surface);
+}
+body.mnc-classic-body .mnc-f3-tree-table td {
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-f3-tree-table tr:hover td {
+    background: var(--mnc-tint-soft);
+}
+body.mnc-classic-body .mnc-f3-tree-table tr.is-selected td {
+    background: var(--mnc-tint-hover);
+}
+body.mnc-classic-body .mnc-f3-tree-branch {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-f3-fav-table tbody td:nth-child(even),
+body.mnc-classic-body .mnc-f3-topics-table td:nth-child(2),
+body.mnc-classic-body .mnc-f3-topics-table td:nth-child(4) {
+    background: var(--mnc-surface-alt);
+}
+body.mnc-classic-body .mnc-f3-fav-table tbody td:nth-child(odd),
+body.mnc-classic-body .mnc-f3-topics-table td:nth-child(1),
+body.mnc-classic-body .mnc-f3-topics-table td:nth-child(3) {
+    background: var(--mnc-surface);
+}
+body.mnc-classic-body .mnc-rss-card {
+    border-color: var(--mnc-tint-border);
+    border-left-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-rss-btn-web {
+    border-color: var(--mnc-tint-border);
+    background: var(--mnc-surface-alt);
+    color: var(--mnc-text) !important;
+}
+body.mnc-classic-body .mnc-rss-btn-web:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-soft);
+    color: var(--mnc-tint-ink) !important;
+}
+body.mnc-classic-body .mnc-rss-btn-sub {
+    background: var(--mnc-btn-grad);
+    border-color: var(--mnc-tint-accent);
+    color: #ffffff !important;
+}
+body.mnc-classic-body .mnc-sm-card {
+    border-color: var(--mnc-tint-border);
+    border-top-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-sm-head {
+    background: var(--mnc-tint-head);
+    border-bottom-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-sm-head a {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-rss-social-pill {
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-rss-social-pill:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-soft);
+}
+
+/* Schritt 248 – FAQ 1:1 Preset-Farbharmonie für alle 11 Standardstyles */
+body.mnc-classic-body .mnc-faq-card,
+body.mnc-classic-body .mnc-faq-answer-card {
+    border-color: var(--mnc-tint-border);
+    border-top-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-faq-card-head,
+body.mnc-classic-body .mnc-faq-answer-head {
+    background: var(--mnc-tint-head);
+    border-bottom-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-faq-card-title,
+body.mnc-classic-body .mnc-faq-answer-cat,
+body.mnc-classic-body .mnc-faq-chev {
+    color: var(--mnc-tint-ink) !important;
+}
+body.mnc-classic-body .mnc-faq-pill:hover,
+body.mnc-classic-body .mnc-faq-close-btn:hover {
+    border-color: var(--mnc-tint-accent);
+    background: var(--mnc-tint-soft);
+    color: var(--mnc-tint-ink) !important;
+}
+body.mnc-classic-body .mnc-faq-pill.is-active,
+body.mnc-classic-body .mnc-faq-cur-tag {
+    background: var(--mnc-btn-grad);
+    border-color: var(--mnc-btn-border);
+    color: #ffffff !important;
+}
+body.mnc-classic-body .mnc-faq-pill-cnt {
+    background: var(--mnc-tint-soft);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-faq-pill.is-active .mnc-faq-pill-cnt {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+body.mnc-classic-body .mnc-faq-card-badge,
+body.mnc-classic-body .mnc-faq-close-btn {
+    border-color: var(--mnc-tint-border);
+}
+body.mnc-classic-body .mnc-faq-row:hover,
+body.mnc-classic-body .mnc-faq-row.is-active {
+    background: var(--mnc-tint-soft);
+    color: var(--mnc-tint-ink) !important;
+}
+body.mnc-classic-body .mnc-bbfaq-section-head,
+body.mnc-classic-body .mnc-bbfaq-subbar {
+    background: var(--mnc-tint-head);
+    border-color: var(--mnc-tint-border);
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-bbfaq-demo-quote {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    border-left-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-bbfaq-demo-link {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-faq-lead-box {
+    background: var(--mnc-tint-soft);
+    border-color: var(--mnc-tint-border);
+    border-left-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-faq-lead-box.is-text {
+    color: var(--mnc-tint-ink);
+}
+body.mnc-classic-body .mnc-p2-pill.is-cta {
+    background: var(--mnc-btn-grad);
+    border-color: var(--mnc-btn-border);
+    color: #ffffff !important;
+}
+body.mnc-classic-body .mnc-p2-pill.is-cta:hover {
+    background: var(--mnc-btn-grad-hover);
+}
+body.mnc-classic-body .mnc-p2-dl-box {
+    border-left-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-uc-welcome {
+    background: var(--mnc-hero-grad);
+}
+body.mnc-classic-body .mnc-lightbox-close {
+    border-color: var(--mnc-tint-accent);
+}
+body.mnc-classic-body .mnc-lightbox-close:hover {
+    background: var(--mnc-tint-accent);
+    color: #ffffff;
+}

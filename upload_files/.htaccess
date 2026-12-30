@@ -1,0 +1,19 @@
+# MyNextCMS 1.0 – Apache 2.4 Sicherheits- & Rewrite-Regeln
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<FilesMatch "(^\.ht|error_log|composer\.json|package\.json|README\.md|PROJEKTSTATUS\.md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([a-zA-Z0-9_\-/\.]+)$ index.php?mnc_path=$1 [QSA,L]
+</IfModule>

@@ -1,0 +1,7 @@
+{
+  "name": "Geburtstagskalender & Bots 2.0",
+  "version": "2.0.0",
+  "description": "1:1 Geburtstagskalender inkl. Sternzeichen-SVG-Icons, Birthday Bot (Forum, PGB, PN & E-Mail), Welcome Bot (Forum & PN) sowie Online Bot (Präsenz & Wortfilter-Verwarnung) als entkoppeltes 1-Klick-AddOn (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\BirthdayBots\\Plugin"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Warplaner & Clankasse",
+  "version": "2.0.0",
+  "description": "1:1 Clanwar-Planer (Match-Center, Runden/Maps/Screenshots, Lineup, Statistik, FightUs, JoinUs, Kartenpool, Squads, Profil-Tab, Kalender-Anbindung & Navbox) sowie transparente Cent-genaue Clankasse mit Jahresbilanz & Einzahlungsmeldung (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\ClanWarsTreasury\\Plugin"
+}

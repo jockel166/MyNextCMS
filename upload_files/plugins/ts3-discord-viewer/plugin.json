@@ -1,0 +1,7 @@
+{
+  "name": "TeamSpeak 3 Viewer 2.0 & Discord",
+  "version": "1.1.0",
+  "description": "DSGVO-konformer TeamSpeak 3 Live-Viewer 2.0 & Discord-Viewer ohne Tracking-Iframes: ServerQuery-Live-Baum, AJAX-Refresh, Navbox, 85+ Serverinfo-Felder, komplettes 4-Tab-ACP inkl. ServerQuery-Webinterface & 110+ Befehls-Vorlagen (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\Ts3DiscordViewer\\Plugin"
+}

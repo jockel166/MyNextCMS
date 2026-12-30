@@ -1,0 +1,9 @@
+# MyNextCMS 1.0 – ACP Pretty-URL Rewrite-Regeln (Apache 2.4)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([a-zA-Z0-9_\-/]+)$ index.php?mnc_path=$1 [QSA,L]
+</IfModule>

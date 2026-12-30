@@ -1,0 +1,10 @@
+# Script-Ausführung im Upload-Verzeichnis vollständig unterbinden (Apache 2.4)
+Options -Indexes
+
+<FilesMatch "\.(php|phtml|php\d|phar|cgi|pl|py|sh|exe|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -1,0 +1,7 @@
+{
+  "name": "Erweiterte Status-Navbox 2.0",
+  "version": "2.0.0",
+  "description": "Klappbare Status- & Statistik-Seitenbox mit Online-Benutzern nach Rollen, Zuletzt Online (Heute/Gestern), Besucher- & Rekordzähler, Seitenzugriffen, Content-Stats (Forum, Videos, Artikel, News, Links, Downloads, Gästebuch) sowie eigener Detail-Statistikseite (?route=status-details).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\ExtendedStatus\\Plugin"
+}

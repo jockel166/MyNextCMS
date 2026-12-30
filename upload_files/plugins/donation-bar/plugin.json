@@ -1,0 +1,7 @@
+{
+  "name": "Spenden & Clankasse",
+  "version": "2.0.0",
+  "description": "Spendenliste, monatliches Spendenbarometer mit Fixkosten & PayPal-/Bank-Anzeige, Jahres-/Monatsverlauf, Clankasse-Integration sowie 4-Tab-ACP & Widget (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\DonationBar\\Plugin"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Shoutbox (Laberecke)",
+  "version": "1.1.0",
+  "description": "Vollständige Laberecke / Shoutbox 2.1 mit 1:1-Seitenbox (Klappkopf, Info-Popover, AJAX-Live-Refresh, Auto-Scroll), Archiv mit Suche & Inline-Edit, Statistik (Top-15-Chatter & Top-12-Smilies), 28+ Smilies & 3-Tab-ACP (alle 7 Einstellungsblöcke).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\Shoutbox\\Plugin"
+}

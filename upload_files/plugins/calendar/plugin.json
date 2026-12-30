@@ -1,0 +1,7 @@
+{
+  "name": "Eventkalender",
+  "version": "1.1.0",
+  "description": "Vollständiger Event- & Terminkalender 2.0 mit interaktivem Mini-Monatskalender-Widget, Monatsübersicht, Alle Termine, Tagesansicht inkl. Zusage-/Vielleicht-/Absage-System, Geburtstagen, Clanwar-/Turnier-Integration & 3-Tab-ACP.",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\Calendar\\Plugin"
+}

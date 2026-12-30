@@ -1,0 +1,7 @@
+{
+  "name": "Dynamische Signatur (DynSig 2.0)",
+  "version": "2.0.0",
+  "description": "Dynamische PNG-Signaturgrafiken (GD) mit Live-Editor im ACP (Texte, X/Y-Positionen, Ränge & Farben, Banner-Upload, Schriftarten, Systemcheck), Profil-Tab & BBCode/HTML-Kopierbox (0 Core-Patches).",
+  "author": "MyNextCMS",
+  "entry": "MyNextCMS\\Plugins\\Dynsig\\Plugin"
+}
