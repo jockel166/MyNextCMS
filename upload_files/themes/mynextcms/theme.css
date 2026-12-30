@@ -424,21 +424,23 @@ body.mnc-mod-body a:hover {
     gap: 14px;
 }
 
-/* Moderne Widget-Karten in Seitenleisten */
-.mnc-mod-widget {
+/* Moderne Widget-Karten in Seitenleisten (überschreibt .mnc-widget-box Padding/Margin aus base.css) */
+body.mnc-mod-body .mnc-mod-widget {
     background: var(--mnc-surface);
     border: 1px solid var(--mnc-border);
     border-radius: var(--mnc-radius);
     box-shadow: var(--mnc-shadow);
     overflow: hidden;
+    padding: 0;
+    margin-bottom: 0;
 }
 
-.mnc-mod-widget-head {
+body.mnc-mod-body .mnc-mod-widget .mnc-mod-widget-head {
     margin: 0;
-    padding: 10px 13px;
+    padding: 10px 14px;
     background: var(--mnc-mod-card-head);
     border-bottom: 1px solid var(--mnc-border);
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--mnc-text);
     display: flex;
@@ -446,7 +448,7 @@ body.mnc-mod-body a:hover {
     gap: 7px;
 }
 
-.mnc-mod-widget-head::before {
+body.mnc-mod-body .mnc-mod-widget .mnc-mod-widget-head::before {
     content: "";
     width: 4px;
     height: 14px;
@@ -455,8 +457,8 @@ body.mnc-mod-body a:hover {
     flex-shrink: 0;
 }
 
-.mnc-mod-widget-body {
-    padding: 11px 13px;
+body.mnc-mod-body .mnc-mod-widget .mnc-mod-widget-body {
+    padding: 12px 14px;
     font-size: 0.83rem;
     line-height: 1.48;
     overflow-wrap: anywhere;
@@ -1126,23 +1128,30 @@ html[data-mode="dark"] body.mnc-mod-body .mnc-dl-list-head {
     }
     .mnc-mod-nav {
         display: none;
+        flex: 1 0 100%;
         width: 100%;
+        max-width: 100%;
         order: 10;
         padding: 8px 0 10px;
         border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
     .mnc-mod-nav.is-open {
         display: block;
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
     }
     .mnc-mod-nav .mnc-dropdown-bar {
         flex-direction: column;
         align-items: stretch;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 2px;
+        width: 100%;
     }
     .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
         width: 100%;
         justify-content: space-between;
+        padding: 9px 10px;
+        font-size: 0.9rem;
     }
     .mnc-mod-nav .mnc-submenu,
     .mnc-mod-nav .mnc-submenu .mnc-submenu {

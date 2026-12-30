@@ -15802,6 +15802,22 @@ $test('210. Mobile Startseiten-Blöcke: Forentabelle (Card-Stack), Neueste-Downl
     $_SESSION = [];
 });
 
+// 211. Schritt 372 – MyNextCMS Modern: Mobiles Menü (flex: 1 0 100% Umbruch) & bündige Widget-Karten (padding: 0)
+$test('211. MyNextCMS Modern Mobile-Menü (Volle Breite unter Header) & bündige Seitenbox-Header', function () use ($assert): void {
+    $modCss = (string)@file_get_contents(MNC_ROOT . '/themes/mynextcms/theme.css');
+    $assert(
+        str_contains($modCss, 'flex: 1 0 100%;')
+        && str_contains($modCss, 'max-height: calc(100vh - 64px);'),
+        '211.1 Mobiles Menü erzwingt Zeilenumbruch (flex: 1 0 100%) unterhalb des Headers und bleibt scrollbar'
+    );
+    $assert(
+        str_contains($modCss, 'body.mnc-mod-body .mnc-mod-widget')
+        && str_contains($modCss, "padding: 0;\n    margin-bottom: 0;")
+        && str_contains($modCss, 'body.mnc-mod-body .mnc-mod-widget .mnc-mod-widget-head'),
+        '211.2 Widget-Karten überschreiben .mnc-widget-box Padding/Margin aus base.css für bündige Box-Header'
+    );
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {
