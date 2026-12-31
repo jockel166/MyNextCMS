@@ -5079,7 +5079,7 @@ $test('Schritt 033 – 7 eigenständige 1-Klick-Addons (top-login-bar, dropdown-
     // 1. Alle 25 Plugins im plugins/-Ordner entdeckt
     $manifests = $app->plugins()->discover();
     $assert(count($manifests) === 25, 'Erwartet exakt 25 eigenständige Plugins, gefunden: ' . count($manifests));
-    foreach (['top-login-bar', 'dropdown-menu', 'site-ticker', 'link-us', 'shoutbox', 'gallery', 'calendar', 'teaser-slider', 'forum-thanks', 'popup-generator', 'birthday-bots', 'dynsig', 'forum-fusion-split', 'games-kniffel', 'extended-status'] as $slug) {
+    foreach (['top-login-bar', 'dropdown-menu', 'site-ticker', 'link-us', 'shoutbox', 'gallery', 'calendar', 'teaser-slider', 'forum-thanks', 'popup-generator', 'birthday-bots', 'dynsig', 'forum-fusion-split', 'games-dicepoker', 'extended-status'] as $slug) {
         $assert(isset($manifests[$slug]), "Plugin '{$slug}' nicht entdeckt");
     }
 
@@ -14829,54 +14829,54 @@ $test('179. AddOn #23 forum-fusion-split v2.0.0: Themen teilen (Split), Themen z
     $_SESSION = [];
 });
 
-// 180. Schritt 296 – AddOn #24 games-kniffel v2.0.0 (Kniffel-Engine, Zusatz-Kniffel, 13-Runden-Spiel, Highscores, Navbox & 3-Tab-ACP)
-$test('180. AddOn #24 games-kniffel v2.0.0: Kniffel-Regel-Engine, Zusatz-Kniffel, JSON-Wurf, Highscores, Navbox, Profil-Tab & 3-Tab-ACP', function () use ($createTestDb, $assert): void {
+// 180. Schritt 296 – AddOn #24 games-dicepoker v2.0.0 (Würfelpoker-Engine, Zusatz-5er-Pasch, 13-Runden-Spiel, Highscores, Navbox & 3-Tab-ACP)
+$test('180. AddOn #24 games-dicepoker v2.0.0: Würfelpoker-Regel-Engine, Zusatz-5er-Pasch, JSON-Wurf, Highscores, Navbox, Profil-Tab & 3-Tab-ACP', function () use ($createTestDb, $assert): void {
     $_SESSION = [];
     $db = $createTestDb();
     $cfg = new Config();
-    $cfg->set('site_name', 'MyNextCMS Kniffel180');
+    $cfg->set('site_name', 'MyNextCMS Würfelpoker180');
     $app = new App($cfg, $db);
 
     $adminId = $app->users()->create([
         'email' => 'adm180@example.org',
-        'username' => 'KniffelAdmin180',
+        'username' => 'WürfelpokerAdmin180',
         'password_hash' => Security::hashPassword('SecPass1234!'),
         'role_slug' => 'mainadmin',
         'is_main_admin' => 1,
         'status' => User::STATUS_ACTIVE,
     ]);
 
-    // 1) AddOn games-kniffel aktivieren
+    // 1) AddOn games-dicepoker aktivieren
     $_SESSION[Auth::SESSION_USER_KEY] = $adminId;
     $adm = new AdminApp(new App($cfg, $db));
     $csrf = Security::csrfToken();
     $rAct = $adm->handle(new Request(
         ['route' => 'plugins'],
-        [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-kniffel'],
+        [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-dicepoker'],
         ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []
     ));
-    $assert($rAct->status() === 302, '180.1 Aktivierung games-kniffel');
+    $assert($rAct->status() === 302, '180.1 Aktivierung games-dicepoker');
 
-    // 2) Regel-Engine (Full House, Kleine/Große Straße, Kniffel, Zusatz-Kniffel +100 & Joker)
-    $kCfg = \MyNextCMS\Plugins\GamesKniffel\KniffelService::defaultConfig();
-    $evFH = \MyNextCMS\Plugins\GamesKniffel\KniffelService::evaluateRoll([3, 3, 5, 5, 5], [], $kCfg);
+    // 2) Regel-Engine (Full House, Kleine/Große Straße, Würfelpoker, Zusatz-5er-Pasch +100 & Joker)
+    $kCfg = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::defaultConfig();
+    $evFH = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::evaluateRoll([3, 3, 5, 5, 5], [], $kCfg);
     $assert($evFH['scores']['f_full_house'] === 25 && $evFH['scores']['f_three_kind'] === 21 && $evFH['scores']['f_fives'] === 15, '180.2a Full House & Dreierpasch korrekt');
-    $evStr = \MyNextCMS\Plugins\GamesKniffel\KniffelService::evaluateRoll([2, 3, 4, 5, 6], [], $kCfg);
+    $evStr = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::evaluateRoll([2, 3, 4, 5, 6], [], $kCfg);
     $assert($evStr['scores']['f_small_straight'] === 30 && $evStr['scores']['f_large_straight'] === 40, '180.2b Kleine & Große Straße korrekt');
-    $evKn = \MyNextCMS\Plugins\GamesKniffel\KniffelService::evaluateRoll([6, 6, 6, 6, 6], ['f_kniffel' => 50, 'bonus_kniffel' => 0], $kCfg);
-    $assert($evKn['is_kniffel'] === true && $evKn['bonus_kniffel_award'] === 100 && $evKn['scores']['f_large_straight'] === 40, '180.2c Zusatz-Kniffel +100 & Joker-Regel korrekt');
+    $evKn = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::evaluateRoll([6, 6, 6, 6, 6], ['f_five_kind' => 50, 'bonus_five_kind' => 0], $kCfg);
+    $assert($evKn['is_five_kind'] === true && $evKn['bonus_five_kind_award'] === 100 && $evKn['scores']['f_large_straight'] === 40, '180.2c Zusatz-5er-Pasch +100 & Joker-Regel korrekt');
 
     // 3) Komplette 13-Felder-Runde über Frontend + JSON-API durchspielen
     $appFront = new App($cfg, $db);
     $rNew = $appFront->handleFrontend(new Request(
-        ['route' => 'kniffel'],
+        ['route' => 'dicepoker'],
         [Security::CSRF_FIELD => $csrf, 'kn_action' => 'new_game'],
         ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []
     ));
     $assert($rNew->status() === 302, '180.3a Neue Runde gestartet');
 
     $rApi = $appFront->handleFrontend(new Request(
-        ['route' => 'kniffel-api'],
+        ['route' => 'dicepoker-api'],
         [Security::CSRF_FIELD => $csrf, 'kn_action' => 'roll', 'held' => [0, 0, 0, 0, 0]],
         ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []
     ));
@@ -14884,69 +14884,69 @@ $test('180. AddOn #24 games-kniffel v2.0.0: Kniffel-Regel-Engine, Zusatz-Kniffel
     $assert($rApi->status() === 200 && is_array($apiJson) && !empty($apiJson['ok']) && (int)$apiJson['rolls_used'] === 1 && count($apiJson['dice']) === 5, '180.3b JSON-Wurf liefert 5 Würfel & Punktevorschau');
 
     $finishedGameId = 0;
-    $allFields = array_keys(\MyNextCMS\Plugins\GamesKniffel\KniffelService::FIELDS);
+    $allFields = array_keys(\MyNextCMS\Plugins\GamesDicePoker\DicePokerService::FIELDS);
     foreach ($allFields as $idx => $fk) {
         if ($idx > 0) {
-            \MyNextCMS\Plugins\GamesKniffel\KniffelService::rollDice($db, $adminId, [0, 0, 0, 0, 0]);
+            \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::rollDice($db, $adminId, [0, 0, 0, 0, 0]);
         }
         if ($idx === 12) {
             $rFinApi = $appFront->handleFrontend(new Request(
-                ['route' => 'kniffel-api'],
+                ['route' => 'dicepoker-api'],
                 [Security::CSRF_FIELD => $csrf, 'kn_action' => 'score', 'field' => $fk],
                 ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []
             ));
             $finJson = json_decode($rFinApi->body(), true);
             $assert($rFinApi->status() === 200 && is_array($finJson) && !empty($finJson['finished']) && (int)$finJson['total_score'] > 0 && (int)$finJson['rolls_total'] === 13, '180.3c 13. Feld schließt Runde per API mit Endpunktzahl & Versuchen ab');
             $sumHtml = (string)($finJson['summary_html'] ?? '');
-            $assert(str_contains($sumHtml, 'Dein Spiel wurde erfolgreich gespeichert.') && str_contains($sumHtml, 'Summe oben') && str_contains($sumHtml, 'Bonus Kniffel') && str_contains($sumHtml, 'Endergebnis') && str_contains($sumHtml, 'Fenster schließen'), '180.3d 1:1 Spiel-speichern-Ergebnisblatt im API-Abschluss enthalten');
+            $assert(str_contains($sumHtml, 'Dein Spiel wurde erfolgreich gespeichert.') && str_contains($sumHtml, 'Summe oben') && str_contains($sumHtml, 'Bonus Würfelpoker') && str_contains($sumHtml, 'Endergebnis') && str_contains($sumHtml, 'Fenster schließen'), '180.3d 1:1 Spiel-speichern-Ergebnisblatt im API-Abschluss enthalten');
             $finishedGameId = (int)($finJson['game_id'] ?? 0);
         } else {
-            \MyNextCMS\Plugins\GamesKniffel\KniffelService::scoreField($db, $adminId, $fk, $kCfg);
+            \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::scoreField($db, $adminId, $fk, $kCfg);
         }
     }
-    $rSaved = $appFront->handleFrontend(new Request(['route' => 'kniffel-popup', 'saved' => (string)$finishedGameId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rSaved->status() === 200 && str_contains($rSaved->body(), 'Kniffel - Spiel speichern') && str_contains($rSaved->body(), 'Versuche: 13') && str_contains($rSaved->body(), 'Fenster schließen'), '180.3e Direktaufruf ?route=kniffel-popup&saved=ID rendert 1:1 Ergebnisblatt');
+    $rSaved = $appFront->handleFrontend(new Request(['route' => 'dicepoker-popup', 'saved' => (string)$finishedGameId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rSaved->status() === 200 && str_contains($rSaved->body(), 'Würfelpoker - Spiel speichern') && str_contains($rSaved->body(), 'Versuche: 13') && str_contains($rSaved->body(), 'Fenster schließen'), '180.3e Direktaufruf ?route=dicepoker-popup&saved=ID rendert 1:1 Ergebnisblatt');
 
     // 4) Highscores, Tagespunkte, Statistik, Kommentare, Widget & Profil-Tab
-    $rOv = $appFront->handleFrontend(new Request(['route' => 'kniffel'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rOv->status() === 200 && str_contains($rOv->body(), 'Deine bisherige Anzahl an Spielen des heutigen Tages') && str_contains($rOv->body(), 'Zur Tagesübersicht') && str_contains($rOv->body(), 'Monatliche Tagessieger') && str_contains($rOv->body(), 'Zur Konfiguration') && str_contains($rOv->body(), 'route=kniffel-popup'), '180.4a0 1:1 Kniffel-Lobby-Übersicht inkl. Popup-Link');
+    $rOv = $appFront->handleFrontend(new Request(['route' => 'dicepoker'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rOv->status() === 200 && str_contains($rOv->body(), 'Deine bisherige Anzahl an Spielen des heutigen Tages') && str_contains($rOv->body(), 'Zur Tagesübersicht') && str_contains($rOv->body(), 'Monatliche Tagessieger') && str_contains($rOv->body(), 'Zur Konfiguration') && str_contains($rOv->body(), 'route=dicepoker-popup'), '180.4a0 1:1 Würfelpoker-Lobby-Übersicht inkl. Popup-Link');
 
-    $rPop = $appFront->handleFrontend(new Request(['route' => 'kniffel-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rPop->status() === 200 && str_contains($rPop->body(), 'Linker Bereich') && str_contains($rPop->body(), 'Rechter Bereich') && str_contains($rPop->body(), 'Ergebnisse von heute') && str_contains($rPop->body(), 'Gesamtergebnis') && str_contains($rPop->body(), 'playRollSound'), '180.4a1 1:1 Kniffel-Popup-Fenster inkl. WebAudio-Sound');
-    $cntBeforeReload = \MyNextCMS\Plugins\GamesKniffel\KniffelService::countUserGamesToday($db, $adminId);
-    $rPop2 = $appFront->handleFrontend(new Request(['route' => 'kniffel-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $cntAfterReload = \MyNextCMS\Plugins\GamesKniffel\KniffelService::countUserGamesToday($db, $adminId);
+    $rPop = $appFront->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rPop->status() === 200 && str_contains($rPop->body(), 'Linker Bereich') && str_contains($rPop->body(), 'Rechter Bereich') && str_contains($rPop->body(), 'Ergebnisse von heute') && str_contains($rPop->body(), 'Gesamtergebnis') && str_contains($rPop->body(), 'playRollSound'), '180.4a1 1:1 Würfelpoker-Popup-Fenster inkl. WebAudio-Sound');
+    $cntBeforeReload = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::countUserGamesToday($db, $adminId);
+    $rPop2 = $appFront->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $cntAfterReload = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::countUserGamesToday($db, $adminId);
     $assert($rPop2->status() === 200 && $cntAfterReload === $cntBeforeReload + 1, '180.4a1b Seite neu laden startet neues Spiel & zählt Tages-Spiele hoch');
 
-    $rHs = $appFront->handleFrontend(new Request(['route' => 'kniffel', 'tab' => 'highscores', 'period' => 'all'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rHs->status() === 200 && str_contains($rHs->body(), 'KniffelAdmin180') && str_contains($rHs->body(), 'Spielzettel') && str_contains($rHs->body(), 'route=kniffel&amp;tab=config'), '180.4a Highscore-Tabelle & Frontend-Konfig-Link');
+    $rHs = $appFront->handleFrontend(new Request(['route' => 'dicepoker', 'tab' => 'highscores', 'period' => 'all'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rHs->status() === 200 && str_contains($rHs->body(), 'WürfelpokerAdmin180') && str_contains($rHs->body(), 'Spielzettel') && str_contains($rHs->body(), 'route=dicepoker&amp;tab=config'), '180.4a Highscore-Tabelle & Frontend-Konfig-Link');
 
-    $rCfgTab = $appFront->handleFrontend(new Request(['route' => 'kniffel', 'tab' => 'config'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rCfgTab = $appFront->handleFrontend(new Request(['route' => 'dicepoker', 'tab' => 'config'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
     $assert($rCfgTab->status() === 200 && str_contains($rCfgTab->body(), 'Template Spielblatt') && str_contains($rCfgTab->body(), 'Eintragsbestätigung') && str_contains($rCfgTab->body(), 'Tagespunkte der ersten zehn'), '180.4a2 1:1 Frontend-Konfigurationsseite');
 
-    $rDp = $appFront->handleFrontend(new Request(['route' => 'kniffel', 'tab' => 'highscores', 'period' => 'daypoints'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rDp = $appFront->handleFrontend(new Request(['route' => 'dicepoker', 'tab' => 'highscores', 'period' => 'daypoints'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
     $assert($rDp->status() === 200 && str_contains($rDp->body(), '10 Pkt.'), '180.4b Tagespunkte-Wertung (Platz 1 = 10 Pkt.)');
 
     $rCom = $appFront->handleFrontend(new Request(
-        ['route' => 'kniffel', 'tab' => 'comments'],
+        ['route' => 'dicepoker', 'tab' => 'comments'],
         [Security::CSRF_FIELD => $csrf, 'kn_action' => 'add_comment', 'title' => 'Klasse', 'body' => 'Macht riesig Spaß!'],
         ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []
     ));
     $assert($rCom->status() === 302, '180.4c Kommentar erstellt');
 
-    $wCb = $appFront->plugins()->widgets()['kniffel_box']['callback'] ?? null;
-    $assert(is_callable($wCb) && str_contains((string)$wCb([], 'left', $appFront), 'Jetzt spielen'), '180.4d Widget kniffel_box rendert');
+    $wCb = $appFront->plugins()->widgets()['dicepoker_box']['callback'] ?? null;
+    $assert(is_callable($wCb) && str_contains((string)$wCb([], 'left', $appFront), 'Jetzt spielen'), '180.4d Widget dicepoker_box rendert');
 
-    $rProf = $appFront->handleFrontend(new Request(['route' => 'profile', 'id' => (string)$adminId, 'tab' => 'kniffel'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rProf->status() === 200 && str_contains($rProf->body(), 'Spielzettel'), '180.4e Profil-Tab Kniffel rendert echte Spieler-Bilanz');
+    $rProf = $appFront->handleFrontend(new Request(['route' => 'profile', 'id' => (string)$adminId, 'tab' => 'dicepoker'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rProf->status() === 200 && str_contains($rProf->body(), 'Spielzettel'), '180.4e Profil-Tab Würfelpoker rendert echte Spieler-Bilanz');
 
-    // 5) 3-Tab-ACP unter eigener Gruppe Kniffel
+    // 5) 3-Tab-ACP unter eigener Gruppe Würfelpoker
     $adm2 = new AdminApp(new App($cfg, $db));
-    $rAcp1 = $adm2->handle(new Request(['route' => 'kniffel-admin', 'tab' => 'settings'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $rAcp2 = $adm2->handle(new Request(['route' => 'kniffel-admin', 'tab' => 'games'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $rAcp3 = $adm2->handle(new Request(['route' => 'kniffel-admin', 'tab' => 'comments'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rAcp1 = $adm2->handle(new Request(['route' => 'dicepoker-admin', 'tab' => 'settings'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rAcp2 = $adm2->handle(new Request(['route' => 'dicepoker-admin', 'tab' => 'games'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rAcp3 = $adm2->handle(new Request(['route' => 'dicepoker-admin', 'tab' => 'comments'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
     $assert($rAcp1->status() === 200 && str_contains($rAcp1->body(), 'Tagespunkte-Wertung'), '180.5a ACP Einstellungen');
-    $assert($rAcp2->status() === 200 && str_contains($rAcp2->body(), 'KniffelAdmin180'), '180.5b ACP Spiele & Highscores');
+    $assert($rAcp2->status() === 200 && str_contains($rAcp2->body(), 'WürfelpokerAdmin180'), '180.5b ACP Spiele & Highscores');
     $assert($rAcp3->status() === 200 && str_contains($rAcp3->body(), 'Macht riesig Spaß!'), '180.5c ACP Kommentare');
     $_SESSION = [];
 });
@@ -15503,9 +15503,9 @@ $test('200. Mobile-Audit-Fixes: Popup visualViewport, mynextgaming Menü/Boxen-B
     $assert(str_contains($sbSrc, '@media(max-width:1024px){.mnc-lb-box,.mnc-lb-form-wrap,.mnc-lb-field,.mnc-lb-sm-box,.mnc-lb-list{max-width:100% !important;width:100% !important;') && str_contains($sbSrc, 'title="Verbleibende Zeichen">\' . $textLimit . \' Zeichen</span>'), '200.5 Laberecke-Felder & Liste nutzen mobil 100 % Breite inkl. klarem Restzeichen-Label');
 });
 
-// 201. Schritt 351 – Kniffel-Popup Mobil-Layout: 2-Spalten-Spielbrett, 5 skalierbare Würfel + Würfeln-Button & prozentuale Spaltenbreiten
-$test('201. Kniffel-Popup mobil: 2-Spalten-Spielbrett, 5 Würfel + Roll-Button & Prozent-Colgroups', function () use ($assert): void {
-    $knSrc = (string)file_get_contents(MNC_ROOT . '/plugins/games-kniffel/KniffelRenderer.php');
+// 201. Schritt 351 – Würfelpoker-Popup Mobil-Layout: 2-Spalten-Spielbrett, 5 skalierbare Würfel + Würfeln-Button & prozentuale Spaltenbreiten
+$test('201. Würfelpoker-Popup mobil: 2-Spalten-Spielbrett, 5 Würfel + Roll-Button & Prozent-Colgroups', function () use ($assert): void {
+    $knSrc = (string)file_get_contents(MNC_ROOT . '/plugins/games-dicepoker/DicePokerRenderer.php');
     $assert(!str_contains($knSrc, '@media(max-width:600px){.mnc-kp-sheets{grid-template-columns:1fr;}}'), '201.1 Keine 1-Spalten-Stapelung mehr auf Smartphones');
     $assert(str_contains($knSrc, '.mnc-kp-sheets{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;}'), '201.2 Linker & Rechter Bereich bleiben mobil 2-spaltig nebeneinander');
     $assert(str_contains($knSrc, '.mnc-kp-die svg{width:100%;height:100%;display:block;}') && str_contains($knSrc, '.mnc-kp-die{width:38px;height:38px;border-radius:7px;}'), '201.3 Alle 5 Würfel skalieren sauber in die mobile Filz-Leiste');
@@ -15573,8 +15573,8 @@ $test('203. Visuelles 6-Punkte-Audit-Paket: Downloads, Kalender, Forum, Turniere
     $assert(str_contains($defLay, 'mb_strtolower($rawPageTitle) !== mb_strtolower($siteName)') && str_contains($mngLay, 'mb_strtolower($rawPageTitle) !== mb_strtolower($siteName)'), '203.6 Kein doppelter Seitentitel (X – X) mehr auf der Startseite');
 });
 
-// 204. Schritt 361 – Kniffel-Spielfeld-Popup passt Farben dynamisch an Theme (Hell/Dunkel), alle 11 Farb-Presets & ACP Style-Studio an
-$test('204. Kniffel-Popup dynamisches Theme-/Preset-Theming (Dark-Mode & 11 Farbdesigns)', function () use ($createTestDb, $assert): void {
+// 204. Schritt 361 – Würfelpoker-Spielfeld-Popup passt Farben dynamisch an Theme (Hell/Dunkel), alle 11 Farb-Presets & ACP Style-Studio an
+$test('204. Würfelpoker-Popup dynamisches Theme-/Preset-Theming (Dark-Mode & 11 Farbdesigns)', function () use ($createTestDb, $assert): void {
     $_SESSION = [];
     $db = $createTestDb();
     $cfg = new Config();
@@ -15592,19 +15592,19 @@ $test('204. Kniffel-Popup dynamisches Theme-/Preset-Theming (Dark-Mode & 11 Farb
     ]);
     $_SESSION[Auth::SESSION_USER_KEY] = $adminId;
     $csrf = Security::csrfToken();
-    $adm->handle(new Request(['route' => 'plugins'], [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-kniffel'], ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $adm->handle(new Request(['route' => 'plugins'], [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-dicepoker'], ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
 
     $appPlay = new App($cfg, $db);
-    $rDark = $appPlay->handleFrontend(new Request(['route' => 'kniffel-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rDark->status() === 200 && str_contains($rDark->body(), 'html,body{background:#0b100d;color:#e6f0e9;}') && str_contains($rDark->body(), 'class="mnc-kp-gtot"'), '204.1 Kniffel-Popup nutzt im mynextgamingV3 Dunkel-Modus automatisch dunkles Smaragd-Theme');
+    $rDark = $appPlay->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rDark->status() === 200 && str_contains($rDark->body(), 'html,body{background:#0b100d;color:#e6f0e9;}') && str_contains($rDark->body(), 'class="mnc-kp-gtot"'), '204.1 Würfelpoker-Popup nutzt im mynextgamingV3 Dunkel-Modus automatisch dunkles Smaragd-Theme');
 
     $_SESSION['_mnc_theme_choice'] = 'default:blue';
-    $rBlue = $appPlay->handleFrontend(new Request(['route' => 'kniffel-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rBlue->status() === 200 && str_contains($rBlue->body(), '--kp-pri:var(--mnc-primary,#1d4ed8)') && !str_contains($rBlue->body(), 'html,body{background:#0b100d;'), '204.2 Kniffel-Popup übernimmt Blau-Preset im Hellmodus');
+    $rBlue = $appPlay->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rBlue->status() === 200 && str_contains($rBlue->body(), '--kp-pri:var(--mnc-primary,#1d4ed8)') && !str_contains($rBlue->body(), 'html,body{background:#0b100d;'), '204.2 Würfelpoker-Popup übernimmt Blau-Preset im Hellmodus');
 
     $_SESSION['_mnc_theme_choice'] = 'default:black';
-    $rBlack = $appPlay->handleFrontend(new Request(['route' => 'kniffel-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-    $assert($rBlack->status() === 200 && str_contains($rBlack->body(), 'html,body{background:#0f172a;color:#e6f0e9;}'), '204.3 Kniffel-Popup nutzt im Schwarz-Preset automatischen Dark-Mode');
+    $rBlack = $appPlay->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rBlack->status() === 200 && str_contains($rBlack->body(), 'html,body{background:#0f172a;color:#e6f0e9;}'), '204.3 Würfelpoker-Popup nutzt im Schwarz-Preset automatischen Dark-Mode');
     $_SESSION = [];
 });
 
@@ -15628,8 +15628,8 @@ $test('205. TS3-Navbox dynamisches Style- & Dark-Mode-Theming (mynextgamingV3 He
     );
 });
 
-// 206. Schritt 363 – Kniffel-Popup: Aktive Spieler nebeneinander (kommagetrennt) & rechte Gesamt-Zeile im Dunkelmodus lesbar
-$test('206. Kniffel-Popup: Aktive Spieler nebeneinander & rechte Gesamt-Zeile themefähig', function () use ($createTestDb, $assert): void {
+// 206. Schritt 363 – Würfelpoker-Popup: Aktive Spieler nebeneinander (kommagetrennt) & rechte Gesamt-Zeile im Dunkelmodus lesbar
+$test('206. Würfelpoker-Popup: Aktive Spieler nebeneinander & rechte Gesamt-Zeile themefähig', function () use ($createTestDb, $assert): void {
     $_SESSION = [];
     $db = $createTestDb();
     $cfg = new Config();
@@ -15639,15 +15639,15 @@ $test('206. Kniffel-Popup: Aktive Spieler nebeneinander & rechte Gesamt-Zeile th
     $u2 = $app->users()->create(['email' => 'knp2@example.org', 'username' => 'PaulTest', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'user', 'status' => User::STATUS_ACTIVE]);
     $_SESSION[Auth::SESSION_USER_KEY] = $u1;
     $csrf = Security::csrfToken();
-    $adm->handle(new Request(['route' => 'plugins'], [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-kniffel'], ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $adm->handle(new Request(['route' => 'plugins'], [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'games-dicepoker'], ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
 
     $appPlay = new App($cfg, $db);
-    $knCfg = \MyNextCMS\Plugins\GamesKniffel\KniffelService::defaultConfig();
-    \MyNextCMS\Plugins\GamesKniffel\KniffelService::startFreshGame($db, $u1, 'JockelTest', $knCfg);
-    \MyNextCMS\Plugins\GamesKniffel\KniffelService::startFreshGame($db, $u2, 'PaulTest', $knCfg);
-    $sideHtml = \MyNextCMS\Plugins\GamesKniffel\KniffelRenderer::renderPopupSidebarInner($appPlay);
-    $assert(str_contains($sideHtml, 'mnc-kp-players') && !str_contains($sideHtml, 'flex-direction:column') && str_contains($sideHtml, '</a>, <a'), '206.1 Aktive Spieler im Kniffel-Popup werden kommagetrennt nebeneinander dargestellt');
-    $knSrc = (string)file_get_contents(MNC_ROOT . '/plugins/games-kniffel/KniffelRenderer.php');
+    $knCfg = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::defaultConfig();
+    \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::startFreshGame($db, $u1, 'JockelTest', $knCfg);
+    \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::startFreshGame($db, $u2, 'PaulTest', $knCfg);
+    $sideHtml = \MyNextCMS\Plugins\GamesDicePoker\DicePokerRenderer::renderPopupSidebarInner($appPlay);
+    $assert(str_contains($sideHtml, 'mnc-kp-players') && !str_contains($sideHtml, 'flex-direction:column') && str_contains($sideHtml, '</a>, <a'), '206.1 Aktive Spieler im Würfelpoker-Popup werden kommagetrennt nebeneinander dargestellt');
+    $knSrc = (string)file_get_contents(MNC_ROOT . '/plugins/games-dicepoker/DicePokerRenderer.php');
     $assert(!str_contains($knSrc, '<strong style="color:#14532d;">Gesamt</strong>'), '206.2 Rechte Gesamt-Zeile nutzt .mnc-kp-gtot statt hartem Dunkelgrün');
     $_SESSION = [];
 });
@@ -16355,6 +16355,39 @@ $test('218. Core Read-Only Live-Demo-Modus (Demo-User & Demo-Admin, Frontend/ACP
         }
         $_SESSION = [];
     }
+});
+
+$test('219. Würfelpoker (games-dicepoker): 0 geschützte Würfelspiel-Marken in upload_files/ & reine WebAudio-Sound-Engine ohne MP3s', function () use ($assert): void {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(MNC_ROOT, FilesystemIterator::SKIP_DOTS));
+    $trademarkHits = [];
+    foreach ($it as $f) {
+        if (!$f->isFile()) {
+            continue;
+        }
+        $ext = strtolower($f->getExtension());
+        if (!in_array($ext, ['php', 'js', 'css', 'json', 'html', 'htm', 'txt', 'md', 'svg'], true)) {
+            continue;
+        }
+        $c = (string)file_get_contents($f->getPathname());
+        // Markenprüfung über dynamisch zusammengesetzte Begriffe
+        $m1 = 'kni' . 'ffel';
+        $m2 = 'yah' . 'tzee';
+        if (stripos($c, $m1) !== false || stripos($c, $m2) !== false) {
+            $trademarkHits[] = $f->getPathname();
+        }
+    }
+    $assert($trademarkHits === [], '219.1 Keine geschützten Würfelspiel-Markennamen in upload_files/ (' . count($trademarkHits) . ')');
+    $assert(!is_dir(MNC_PLUGINS . '/games-' . 'kni' . 'ffel') && is_dir(MNC_PLUGINS . '/games-dicepoker'), '219.2 Plugin liegt sauber unter plugins/games-dicepoker/');
+
+    $dpRen = (string)file_get_contents(MNC_PLUGINS . '/games-dicepoker/DicePokerRenderer.php');
+    $dpSvc = (string)file_get_contents(MNC_PLUGINS . '/games-dicepoker/DicePokerService.php');
+    $assert(
+        str_contains($dpSvc, "'f_five_kind'")
+        && str_contains($dpSvc, "'5er-Pasch'")
+        && str_contains($dpRen, 'createBiquadFilter')
+        && !str_contains($dpRen, '.mp3'),
+        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale WebAudio-Synthese ohne externe MP3-Dateien'
+    );
 });
 
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";

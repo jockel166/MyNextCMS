@@ -33,7 +33,7 @@ final class PluginsController
         'gameserver-control' => 'Gaming / Clan',
         'ts3-discord-viewer' => 'Gaming / Clan',
         'donation-bar' => 'Gaming / Clan',
-        'games-kniffel' => 'Gaming / Clan',
+        'games-dicepoker' => 'Gaming / Clan',
         'video-library' => 'Medien',
         'top-login-bar' => 'Layout / UI',
         'dropdown-menu' => 'Layout / UI',

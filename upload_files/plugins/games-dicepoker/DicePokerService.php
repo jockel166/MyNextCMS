@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace MyNextCMS\Plugins\GamesKniffel;
+namespace MyNextCMS\Plugins\GamesDicePoker;
 
 use InvalidArgumentException;
 use MyNextCMS\Core\Config;
@@ -9,16 +9,16 @@ use MyNextCMS\Core\Database;
 use PDO;
 
 /**
- * Clean-Room Kniffel-Spiel-Engine, Highscore-, Tagespunkte-, Statistik- & Kommentar-Service.
+ * Clean-Room Würfelpoker-Spiel-Engine, Highscore-, Tagespunkte-, Statistik- & Kommentar-Service.
  *
  * Alle Würfelwürfe und Wertungen laufen strikt serverseitig (manipulationssicher, PHP 8.5,
  * 100 % Prepared Statements, SQLite- & MySQL/MariaDB-kompatibel).
  */
-final class KniffelService
+final class DicePokerService
 {
-    public const string GAMES_TABLE = 'plug_kniffel_games';
-    public const string COMMENTS_TABLE = 'plug_kniffel_comments';
-    public const string CFG_KEY = 'kniffel_settings';
+    public const string GAMES_TABLE = 'plug_dicepoker_games';
+    public const string COMMENTS_TABLE = 'plug_dicepoker_comments';
+    public const string CFG_KEY = 'dicepoker_settings';
 
     /** @var array<string, array{label: string, block: string, hint: string}> */
     public const array FIELDS = [
@@ -33,7 +33,7 @@ final class KniffelService
         'f_full_house'     => ['label' => 'Full House',         'block' => 'bottom', 'hint' => '3 gleiche + 2 gleiche → 25 Pkt.'],
         'f_small_straight' => ['label' => 'Kleine Straße',      'block' => 'bottom', 'hint' => '4 aufeinanderfolgende → 30 Pkt.'],
         'f_large_straight' => ['label' => 'Große Straße',       'block' => 'bottom', 'hint' => '5 aufeinanderfolgende → 40 Pkt.'],
-        'f_kniffel'        => ['label' => 'Kniffel',            'block' => 'bottom', 'hint' => '5 gleiche Würfel → 50 Pkt.'],
+        'f_five_kind'        => ['label' => '5er-Pasch',            'block' => 'bottom', 'hint' => '5 gleiche Würfel → 50 Pkt.'],
         'f_chance'         => ['label' => 'Chance / Krempel',   'block' => 'bottom', 'hint' => 'Summe aller 5 Würfel'],
     ];
 
@@ -64,9 +64,9 @@ final class KniffelService
                 f_full_house INTEGER NULL,
                 f_small_straight INTEGER NULL,
                 f_large_straight INTEGER NULL,
-                f_kniffel INTEGER NULL,
+                f_five_kind INTEGER NULL,
                 f_chance INTEGER NULL,
-                bonus_kniffel INTEGER NOT NULL DEFAULT 0,
+                bonus_five_kind INTEGER NOT NULL DEFAULT 0,
                 sum_bottom INTEGER NOT NULL DEFAULT 0,
                 total_score INTEGER NOT NULL DEFAULT 0,
                 dice_json TEXT NOT NULL DEFAULT '[]',
@@ -117,9 +117,9 @@ final class KniffelService
                 `f_full_house` SMALLINT NULL DEFAULT NULL,
                 `f_small_straight` SMALLINT NULL DEFAULT NULL,
                 `f_large_straight` SMALLINT NULL DEFAULT NULL,
-                `f_kniffel` SMALLINT NULL DEFAULT NULL,
+                `f_five_kind` SMALLINT NULL DEFAULT NULL,
                 `f_chance` SMALLINT NULL DEFAULT NULL,
-                `bonus_kniffel` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+                `bonus_five_kind` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
                 `sum_bottom` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
                 `total_score` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
                 `dice_json` VARCHAR(64) NOT NULL DEFAULT '[]',
@@ -162,7 +162,7 @@ final class KniffelService
             'play_min_role' => 'user',
             'config_min_role' => 'admin',
             'games_per_day' => 0,
-            'bonus_kniffel_max' => 900,
+            'bonus_five_kind_max' => 900,
             'allow_comments' => true,
             'day_points_table' => [1 => 10, 2 => 9, 3 => 8, 4 => 7, 5 => 6, 6 => 5, 7 => 4, 8 => 3, 9 => 2, 10 => 1],
         ];
@@ -194,7 +194,7 @@ final class KniffelService
         $cm = (string)($merged['confirm_mode'] ?? 'buttons');
         $merged['confirm_mode'] = in_array($cm, ['buttons', 'dialog'], true) ? $cm : 'buttons';
         $merged['games_per_day'] = max(0, min(500, (int)$merged['games_per_day']));
-        $merged['bonus_kniffel_max'] = max(0, min(2000, (int)$merged['bonus_kniffel_max']));
+        $merged['bonus_five_kind_max'] = max(0, min(2000, (int)$merged['bonus_five_kind_max']));
         $merged['allow_comments'] = !empty($merged['allow_comments']);
         $merged['play_min_role'] = trim((string)($merged['play_min_role'] ?? 'user')) ?: 'user';
         $merged['config_min_role'] = trim((string)($merged['config_min_role'] ?? 'admin')) ?: 'admin';
@@ -206,16 +206,16 @@ final class KniffelService
     {
         $cur = self::loadConfig($config);
         $next = array_merge($cur, $data);
-        $config->save($db, self::CFG_KEY, $next, 'kniffel');
+        $config->save($db, self::CFG_KEY, $next, 'dicepoker');
     }
 
     /**
-     * Berechnet alle möglichen Punkte für einen 5-Würfel-Wurf inkl. Zusatz-Kniffel & Joker-Regel.
+     * Berechnet alle möglichen Punkte für einen 5-Würfel-Wurf inkl. Zusatz-5er-Pasch & Joker-Regel.
      *
      * @param list<int> $dice
      * @param array<string, mixed> $game
      * @param array<string, mixed> $cfg
-     * @return array{scores: array<string, int>, is_kniffel: bool, bonus_kniffel_award: int}
+     * @return array{scores: array<string, int>, is_five_kind: bool, bonus_five_kind_award: int}
      */
     public static function evaluateRoll(array $dice, array $game, array $cfg): array
     {
@@ -227,7 +227,7 @@ final class KniffelService
             }
         }
         if (count($clean) !== 5) {
-            return ['scores' => [], 'is_kniffel' => false, 'bonus_kniffel_award' => 0];
+            return ['scores' => [], 'is_five_kind' => false, 'bonus_five_kind_award' => 0];
         }
 
         $counts = array_count_values($clean);
@@ -236,14 +236,14 @@ final class KniffelService
         $uniqueSorted = array_keys($counts);
         sort($uniqueSorted);
 
-        $isKniffel = ($maxCount === 5);
-        $hasKniffel50 = isset($game['f_kniffel']) && (int)$game['f_kniffel'] === 50;
-        $curBonus = (int)($game['bonus_kniffel'] ?? 0);
-        $maxBonus = max(0, (int)($cfg['bonus_kniffel_max'] ?? 900));
-        $bonusAward = ($isKniffel && $hasKniffel50 && ($curBonus + 100) <= $maxBonus) ? 100 : 0;
+        $isWürfelpoker = ($maxCount === 5);
+        $hasWürfelpoker50 = isset($game['f_five_kind']) && (int)$game['f_five_kind'] === 50;
+        $curBonus = (int)($game['bonus_five_kind'] ?? 0);
+        $maxBonus = max(0, (int)($cfg['bonus_five_kind_max'] ?? 900));
+        $bonusAward = ($isWürfelpoker && $hasWürfelpoker50 && ($curBonus + 100) <= $maxBonus) ? 100 : 0;
 
-        // Joker-Regel: bei Zusatz-Kniffel dürfen Full House, Kleine/Große Straße voll gewertet werden
-        $isJoker = $isKniffel && $hasKniffel50;
+        // Joker-Regel: bei Zusatz-5er-Pasch dürfen Full House, Kleine/Große Straße voll gewertet werden
+        $isJoker = $isWürfelpoker && $hasWürfelpoker50;
 
         $isFullHouse = $isJoker || (count($counts) === 2 && in_array(3, $counts, true) && in_array(2, $counts, true));
         $uStr = implode('', $uniqueSorted);
@@ -265,14 +265,14 @@ final class KniffelService
             'f_full_house'     => $isFullHouse ? 25 : 0,
             'f_small_straight' => $isSmallStraight ? 30 : 0,
             'f_large_straight' => $isLargeStraight ? 40 : 0,
-            'f_kniffel'        => $isKniffel ? 50 : 0,
+            'f_five_kind'        => $isWürfelpoker ? 50 : 0,
             'f_chance'         => $sum,
         ];
 
         return [
             'scores' => $scores,
-            'is_kniffel' => $isKniffel,
-            'bonus_kniffel_award' => $bonusAward,
+            'is_five_kind' => $isWürfelpoker,
+            'bonus_five_kind_award' => $bonusAward,
         ];
     }
 
@@ -373,7 +373,7 @@ final class KniffelService
         return $db->fetchAll(
             "SELECT g.id, g.user_id, COALESCE(u.username, g.user_name) AS display_name,
                     COALESCE(u.role_slug, 'user') AS role_slug, COALESCE(u.is_main_admin, 0) AS is_main_admin,
-                    g.total_score, g.f_kniffel, g.bonus_kniffel, g.top_bonus, g.day_points, g.finished_at
+                    g.total_score, g.f_five_kind, g.bonus_five_kind, g.top_bonus, g.day_points, g.finished_at
              FROM {$tbl} g
              LEFT JOIN {$u} u ON u.id = g.user_id
              WHERE g.user_id = ? AND g.is_active = 0 AND g.is_deleted = 0 AND g.total_score > 0 AND g.finished_at >= ?
@@ -483,7 +483,7 @@ final class KniffelService
      * Trägt den aktuellen Wurf verbindlich in ein freies Wertungsfeld ein.
      *
      * @param array<string, mixed> $cfg
-     * @return array{game: array<string, mixed>, finished: bool, awarded: int, bonus_kniffel_award: int}
+     * @return array{game: array<string, mixed>, finished: bool, awarded: int, bonus_five_kind_award: int}
      */
     public static function scoreField(Database $db, int $userId, string $field, array $cfg): array
     {
@@ -508,10 +508,10 @@ final class KniffelService
 
         $eval = self::evaluateRoll($dice, $game, $cfg);
         $awarded = (int)($eval['scores'][$field] ?? 0);
-        $bonusAward = (int)$eval['bonus_kniffel_award'];
+        $bonusAward = (int)$eval['bonus_five_kind_award'];
 
         $game[$field] = $awarded;
-        $bonusTotal = (int)($game['bonus_kniffel'] ?? 0) + $bonusAward;
+        $bonusTotal = (int)($game['bonus_five_kind'] ?? 0) + $bonusAward;
 
         $sumTop = 0;
         $sumBottom = 0;
@@ -538,7 +538,7 @@ final class KniffelService
             'sum_top' => $sumTop,
             'top_bonus' => $topBonus,
             'top_total' => $topTotal,
-            'bonus_kniffel' => $bonusTotal,
+            'bonus_five_kind' => $bonusTotal,
             'sum_bottom' => $sumBottomWithBonus,
             'total_score' => $totalScore,
             'dice_json' => '[]',
@@ -562,7 +562,7 @@ final class KniffelService
             'game' => $fresh,
             'finished' => $isFinished,
             'awarded' => $awarded,
-            'bonus_kniffel_award' => $bonusAward,
+            'bonus_five_kind_award' => $bonusAward,
         ];
     }
 
@@ -655,7 +655,7 @@ final class KniffelService
         return $db->fetchAll(
             "SELECT g.id, g.user_id, COALESCE(u.username, g.user_name) AS display_name,
                     COALESCE(u.role_slug, 'user') AS role_slug, COALESCE(u.is_main_admin, 0) AS is_main_admin,
-                    g.total_score, g.f_kniffel, g.bonus_kniffel, g.top_bonus, g.day_points, g.finished_at
+                    g.total_score, g.f_five_kind, g.bonus_five_kind, g.top_bonus, g.day_points, g.finished_at
              FROM {$tbl} g
              LEFT JOIN {$u} u ON u.id = g.user_id
              WHERE {$sqlWhere}
@@ -714,7 +714,7 @@ final class KniffelService
                     COUNT(DISTINCT user_id) AS total_players,
                     COALESCE(MAX(total_score), 0) AS max_score,
                     COALESCE(ROUND(AVG(total_score), 1), 0) AS avg_score,
-                    SUM(CASE WHEN f_kniffel = 50 THEN 1 ELSE 0 END) AS total_kniffels
+                    SUM(CASE WHEN f_five_kind = 50 THEN 1 ELSE 0 END) AS total_five_kinds
              FROM {$tbl}
              WHERE is_active = 0 AND is_deleted = 0 AND total_score > 0"
         ) ?? [];
@@ -726,8 +726,8 @@ final class KniffelService
             "SELECT g.user_id, COALESCE(u.username, MAX(g.user_name)) AS display_name,
                     COALESCE(u.role_slug, 'user') AS role_slug, COALESCE(u.is_main_admin, 0) AS is_main_admin,
                     COUNT(*) AS games_cnt, MAX(g.total_score) AS best_score, ROUND(AVG(g.total_score), 1) AS avg_score,
-                    SUM(CASE WHEN g.f_kniffel = 50 THEN 1 ELSE 0 END) AS kniffel_cnt,
-                    SUM(g.bonus_kniffel) AS bonus_sum
+                    SUM(CASE WHEN g.f_five_kind = 50 THEN 1 ELSE 0 END) AS dicepoker_cnt,
+                    SUM(g.bonus_five_kind) AS bonus_sum
              FROM {$tbl} g
              LEFT JOIN {$u} u ON u.id = g.user_id
              WHERE g.is_active = 0 AND g.is_deleted = 0 AND g.total_score > 0
@@ -754,7 +754,7 @@ final class KniffelService
             'total_players' => (int)($summary['total_players'] ?? 0),
             'max_score' => (int)($summary['max_score'] ?? 0),
             'avg_score' => (float)($summary['avg_score'] ?? 0.0),
-            'total_kniffels' => (int)($summary['total_kniffels'] ?? 0),
+            'total_five_kinds' => (int)($summary['total_five_kinds'] ?? 0),
             'all_time_top' => $allTimeTop,
             'month_top' => $monthTop,
             'most_games' => $mostGames,
@@ -767,14 +767,14 @@ final class KniffelService
     {
         self::ensureSchema($db);
         if ($userId <= 0) {
-            return ['games' => 0, 'best' => 0, 'avg' => 0.0, 'kniffels' => 0, 'day_points' => 0, 'recent' => []];
+            return ['games' => 0, 'best' => 0, 'avg' => 0.0, 'five_kinds' => 0, 'day_points' => 0, 'recent' => []];
         }
         $tbl = $db->table(self::GAMES_TABLE);
         $s = $db->fetchOne(
             "SELECT COUNT(*) AS games,
                     COALESCE(MAX(total_score), 0) AS best,
                     COALESCE(ROUND(AVG(total_score), 1), 0) AS avg_s,
-                    SUM(CASE WHEN f_kniffel = 50 THEN 1 ELSE 0 END) AS kniffels,
+                    SUM(CASE WHEN f_five_kind = 50 THEN 1 ELSE 0 END) AS five_kinds,
                     COALESCE(SUM(day_points), 0) AS day_points
              FROM {$tbl}
              WHERE user_id = ? AND is_active = 0 AND is_deleted = 0 AND total_score > 0",
@@ -782,7 +782,7 @@ final class KniffelService
         ) ?? [];
 
         $recent = $db->fetchAll(
-            "SELECT id, total_score, f_kniffel, bonus_kniffel, top_bonus, day_points, finished_at
+            "SELECT id, total_score, f_five_kind, bonus_five_kind, top_bonus, day_points, finished_at
              FROM {$tbl}
              WHERE user_id = ? AND is_active = 0 AND is_deleted = 0 AND total_score > 0
              ORDER BY finished_at DESC, id DESC
@@ -794,7 +794,7 @@ final class KniffelService
             'games' => (int)($s['games'] ?? 0),
             'best' => (int)($s['best'] ?? 0),
             'avg' => (float)($s['avg_s'] ?? 0.0),
-            'kniffels' => (int)($s['kniffels'] ?? 0),
+            'five_kinds' => (int)($s['five_kinds'] ?? 0),
             'day_points' => (int)($s['day_points'] ?? 0),
             'recent' => $recent,
         ];

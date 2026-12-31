@@ -520,7 +520,7 @@ final class StatusRenderer
             . $chk('cs_downloads', 'Downloads', !empty($cfg['cs_downloads']))
             . $chk('cs_guestbook', 'Gästebuch', !empty($cfg['cs_guestbook']))
             . $chk('cs_gallery', 'Bildergalerie', !empty($cfg['cs_gallery']))
-            . $chk('cs_games', 'Spiele (Kniffel)', !empty($cfg['cs_games']))
+            . $chk('cs_games', 'Spiele (Würfelpoker)', !empty($cfg['cs_games']))
             . '</div></div></div>'
             . '<div class="mnc-card" style="padding:14px;margin-bottom:12px;">'
             . '<h3 style="margin:0 0 8px;font-size:14px;">Historische Basis-Zähler (Migration / Übergang)</h3>'

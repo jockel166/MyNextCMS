@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace MyNextCMS\Plugins\GamesKniffel;
+namespace MyNextCMS\Plugins\GamesDicePoker;
 
 use MyNextCMS\Core\App;
 use MyNextCMS\Core\Security;
@@ -9,9 +9,9 @@ use MyNextCMS\Services\Bbcode;
 use MyNextCMS\Services\Icons;
 
 /**
- * Clean-Room Frontend-, Widget- & Profil-Tab-Renderer für AddOn #24 „Kniffel“ (0 Fremdgrafiken, 0 CDNs).
+ * Clean-Room Frontend-, Widget- & Profil-Tab-Renderer für AddOn #24 „5er-Pasch“ (0 Fremdgrafiken, 0 CDNs).
  */
-final class KniffelRenderer
+final class DicePokerRenderer
 {
     /**
      * Erzeugt einen gestochen scharfen 3D-Elfenbein-SVG-Würfel (Wert 0 = Fragezeichen / 1–6 = Augen).
@@ -78,7 +78,7 @@ final class KniffelRenderer
     }
 
     /**
-     * Rendert die komplette Frontend-Seite `?route=kniffel`.
+     * Rendert die komplette Frontend-Seite `?route=dicepoker`.
      *
      * @param array<string, mixed> $cfg
      * @param array<string, mixed>|null $activeGame
@@ -101,8 +101,8 @@ final class KniffelRenderer
         $sc = $app->statusColors();
         $user = $app->auth()->user();
         $uid = $user !== null ? (int)$user['id'] : 0;
-        $gStats = KniffelService::getGlobalStats($db);
-        $uStats = $uid > 0 ? KniffelService::getUserStats($db, $uid) : null;
+        $gStats = DicePokerService::getGlobalStats($db);
+        $uStats = $uid > 0 ? DicePokerService::getUserStats($db, $uid) : null;
         $csrf = Security::csrfToken();
         $csrfField = '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">';
 
@@ -114,20 +114,20 @@ final class KniffelRenderer
             'rules' => 'Spielregeln',
             'comments' => 'Kommentare',
         ];
-        $popupOnClick = "window.open('index.php?route=kniffel-popup','mncKniffelPopup','width=980,height=770,resizable=yes,scrollbars=yes');return false;";
+        $popupOnClick = "window.open('index.php?route=dicepoker-popup','mncWürfelpokerPopup','width=980,height=770,resizable=yes,scrollbars=yes');return false;";
         $tabHtml = '<div class="mnc-kn-tabs">';
         foreach ($tabs as $tk => $tLbl) {
             $cls = $tab === $tk ? 'mnc-kn-tab is-active' : 'mnc-kn-tab';
             if ($tk === 'play') {
-                $tabHtml .= '<a href="index.php?route=kniffel-popup" target="_blank" rel="noopener" onclick="' . $popupOnClick . '" class="' . $cls . '">' . $e($tLbl) . '</a>';
+                $tabHtml .= '<a href="index.php?route=dicepoker-popup" target="_blank" rel="noopener" onclick="' . $popupOnClick . '" class="' . $cls . '">' . $e($tLbl) . '</a>';
             } else {
-                $tabHtml .= '<a href="index.php?route=kniffel&amp;tab=' . $tk . '" class="' . $cls . '">' . $e($tLbl) . '</a>';
+                $tabHtml .= '<a href="index.php?route=dicepoker&amp;tab=' . $tk . '" class="' . $cls . '">' . $e($tLbl) . '</a>';
             }
         }
-        $canConfig = $user !== null && ($app->auth()->can('plugin.games_kniffel') || $app->auth()->hasMinRole((string)$cfg['config_min_role']));
+        $canConfig = $user !== null && ($app->auth()->can('plugin.games_dicepoker') || $app->auth()->hasMinRole((string)$cfg['config_min_role']));
         if ($canConfig) {
             $cfgCls = $tab === 'config' ? 'mnc-kn-tab is-active' : 'mnc-kn-tab';
-            $tabHtml .= '<a href="index.php?route=kniffel&amp;tab=config" class="' . $cfgCls . '" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;">'
+            $tabHtml .= '<a href="index.php?route=dicepoker&amp;tab=config" class="' . $cfgCls . '" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;">'
                 . Icons::svg('settings', 13) . ' Konfiguration</a>';
         }
         $tabHtml .= '</div>';
@@ -160,8 +160,8 @@ final class KniffelRenderer
 
         $siteName = $app->config()->getString('site_name', 'MyNextCMS');
         $crumb = $tab === 'config'
-            ? '<div class="mnc-kn-crumb">' . $e($siteName) . ' &raquo; <a href="index.php?route=kniffel" style="color:inherit;">Kniffel</a> &raquo; <strong>Kniffel Einstellungen</strong></div>'
-            : '<div class="mnc-kn-crumb">' . $e($siteName) . ' &raquo; Spiele &raquo; <strong>Kniffel</strong></div>';
+            ? '<div class="mnc-kn-crumb">' . $e($siteName) . ' &raquo; <a href="index.php?route=dicepoker" style="color:inherit;">Würfelpoker</a> &raquo; <strong>Würfelpoker Einstellungen</strong></div>'
+            : '<div class="mnc-kn-crumb">' . $e($siteName) . ' &raquo; Spiele &raquo; <strong>Würfelpoker</strong></div>';
 
         return self::frontendCss()
             . $crumb
@@ -184,10 +184,10 @@ final class KniffelRenderer
         $isClosed = !empty($cfg['closed']);
         $tpl = (string)($cfg['template'] ?? 'modern');
         $cm = (string)($cfg['confirm_mode'] ?? 'buttons');
-        $bonusMax = (int)($cfg['bonus_kniffel_max'] ?? 900);
+        $bonusMax = (int)($cfg['bonus_five_kind_max'] ?? 900);
         $playRole = (string)($cfg['play_min_role'] ?? 'user');
         $cfgRole = (string)($cfg['config_min_role'] ?? 'admin');
-        $dpt = is_array($cfg['day_points_table'] ?? null) ? $cfg['day_points_table'] : KniffelService::defaultConfig()['day_points_table'];
+        $dpt = is_array($cfg['day_points_table'] ?? null) ? $cfg['day_points_table'] : DicePokerService::defaultConfig()['day_points_table'];
 
         $bonusOpts = '';
         for ($i = 0; $i <= 9; $i++) {
@@ -209,7 +209,7 @@ final class KniffelRenderer
 
         $plCell = static fn(int $nr): string => '<label class="mnc-kn-pl-item"><span>Platz ' . $nr . ':</span><input type="number" name="pl_' . $nr . '" min="0" max="100" value="' . (int)($dpt[$nr] ?? (11 - $nr)) . '"></label>';
 
-        return '<form method="post" action="index.php?route=kniffel&amp;tab=config" style="margin:0;">'
+        return '<form method="post" action="index.php?route=dicepoker&amp;tab=config" style="margin:0;">'
             . $csrfField
             . '<input type="hidden" name="kn_action" value="save_config">'
             . '<table class="mnc-kn-cfg-tbl">'
@@ -240,8 +240,8 @@ final class KniffelRenderer
             . '<td class="mnc-kn-cfg-r"><input type="number" name="games_per_day" min="0" max="500" value="' . (int)$cfg['games_per_day'] . '" class="mnc-kn-cfg-num"> <span style="font-size:12px;"><strong>0</strong> für keine Begrenzung</span></td>'
             . '</tr>'
             . '<tr>'
-            . '<td class="mnc-kn-cfg-l"><strong>Zusätzliche Kniffel</strong><span>Wie viele zusätzliche Kniffel sollen mit 100 Punkten belohnt werden?</span></td>'
-            . '<td class="mnc-kn-cfg-r"><select name="bonus_kniffel_max" size="5" class="mnc-kn-cfg-lb" style="min-width:255px;">' . $bonusOpts . '</select></td>'
+            . '<td class="mnc-kn-cfg-l"><strong>Zusätzliche Würfelpoker</strong><span>Wie viele zusätzliche Würfelpoker sollen mit 100 Punkten belohnt werden?</span></td>'
+            . '<td class="mnc-kn-cfg-r"><select name="bonus_five_kind_max" size="5" class="mnc-kn-cfg-lb" style="min-width:255px;">' . $bonusOpts . '</select></td>'
             . '</tr>'
             . '<tr>'
             . '<td class="mnc-kn-cfg-l"><strong>Status zum Spielen</strong><span>Welchen Benutzerstatus muss ein Besucher haben um spielen zu dürfen?<br>Gäste werden <strong>nicht</strong> in die Highscores eingetragen!!!!</span></td>'
@@ -262,7 +262,7 @@ final class KniffelRenderer
             . '</tr>'
             . '</table>'
             . '<div class="mnc-kn-cfg-foot">'
-            . '<a href="index.php?route=kniffel" class="mnc-btn mnc-btn-secondary">Abbrechen</a>'
+            . '<a href="index.php?route=dicepoker" class="mnc-btn mnc-btn-secondary">Abbrechen</a>'
             . '<button type="submit" class="mnc-btn mnc-btn-primary">Änderungen speichern</button>'
             . '</div>'
             . '</form>'
@@ -270,25 +270,25 @@ final class KniffelRenderer
     }
 
     /**
-     * Scharfes Clean-Room-SVG-Titelbanner im 1:1-Stil (Würfelbecher + Titel Kniffel + 2 Würfel).
+     * Scharfes Clean-Room-SVG-Titelbanner im 1:1-Stil (Würfelbecher + Titel Würfelpoker + 2 Würfel).
      */
     private static function renderBannerSvg(): string
     {
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 72" width="100%" height="72" preserveAspectRatio="xMidYMid meet" aria-label="Kniffel" style="display:block;max-width:640px;margin:0 auto;">'
-            . '<g transform="translate(155,10) rotate(-14 26 26)">'
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 72" width="100%" height="72" preserveAspectRatio="xMidYMid meet" aria-label="Würfelpoker" style="display:block;max-width:640px;margin:0 auto;">'
+            . '<g transform="translate(115,10) rotate(-14 26 26)">'
             . '<rect x="0" y="6" width="50" height="36" rx="10" fill="#8b4513" stroke="#451a03" stroke-width="2"/>'
             . '<ellipse cx="48" cy="24" rx="8" ry="17" fill="#5c2d0c" stroke="#451a03" stroke-width="1.8"/>'
             . '<ellipse cx="49" cy="24" rx="5" ry="13" fill="#291204"/>'
             . '<rect x="6" y="10" width="32" height="8" rx="4" fill="rgba(255,255,255,0.22)"/>'
             . '</g>'
-            . '<text x="318" y="49" text-anchor="middle" font-size="36" font-weight="900" fill="#ffffff" stroke="#0f3d21" stroke-width="1.6" font-family="Trebuchet MS,Verdana,Arial,sans-serif" letter-spacing="0.5">Kniffel</text>'
-            . '<g transform="translate(420,18) rotate(-12 16 16)">'
+            . '<text x="316" y="49" text-anchor="middle" font-size="36" font-weight="900" fill="#ffffff" stroke="#0f3d21" stroke-width="1.6" font-family="Trebuchet MS,Verdana,Arial,sans-serif" letter-spacing="0.5">Würfelpoker</text>'
+            . '<g transform="translate(454,18) rotate(-12 16 16)">'
             . '<rect x="0" y="0" width="32" height="32" rx="6.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>'
             . '<circle cx="9" cy="9" r="3" fill="#1e293b"/><circle cx="23" cy="9" r="3" fill="#1e293b"/>'
             . '<circle cx="16" cy="16" r="3" fill="#dc2626"/>'
             . '<circle cx="9" cy="23" r="3" fill="#1e293b"/><circle cx="23" cy="23" r="3" fill="#1e293b"/>'
             . '</g>'
-            . '<g transform="translate(458,24) rotate(14 15 15)">'
+            . '<g transform="translate(492,24) rotate(14 15 15)">'
             . '<rect x="0" y="0" width="30" height="30" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>'
             . '<circle cx="8.5" cy="8.5" r="2.7" fill="#1e293b"/><circle cx="21.5" cy="8.5" r="2.7" fill="#1e293b"/>'
             . '<circle cx="8.5" cy="15" r="2.7" fill="#1e293b"/><circle cx="21.5" cy="15" r="2.7" fill="#1e293b"/>'
@@ -311,13 +311,13 @@ final class KniffelRenderer
         $uid = $user !== null ? (int)$user['id'] : 0;
         $uName = $user !== null ? (string)$user['username'] : 'Gast';
 
-        $myToday = KniffelService::countUserGamesToday($db, $uid);
-        $myMonth = KniffelService::countUserGamesThisMonth($db, $uid);
-        $allToday = KniffelService::countAllGamesToday($db);
-        $activeNow = KniffelService::listActivePlayersNow($db);
-        $comCount = KniffelService::countComments($db);
+        $myToday = DicePokerService::countUserGamesToday($db, $uid);
+        $myMonth = DicePokerService::countUserGamesThisMonth($db, $uid);
+        $allToday = DicePokerService::countAllGamesToday($db);
+        $activeNow = DicePokerService::listActivePlayersNow($db);
+        $comCount = DicePokerService::countComments($db);
         $maxPerDay = (int)($cfg['games_per_day'] ?? 0);
-        $bonusMax = (int)($cfg['bonus_kniffel_max'] ?? 900);
+        $bonusMax = (int)($cfg['bonus_five_kind_max'] ?? 900);
 
         $limitLine = $maxPerDay === 0
             ? 'Anhand der Einstellungen des Spieles kannst Du heute <strong>unbegrenzt</strong> spielen.'
@@ -337,7 +337,7 @@ final class KniffelRenderer
             . '<div style="font-weight:700;margin-bottom:8px;">Hallo ' . $e($uName) . '</div>'
             . '<div>Deine bisherige Anzahl an Spielen des heutigen Tages: <strong>' . $myToday . '</strong></div>'
             . '<div>' . $limitLine . '</div>'
-            . '<div>Der Bonus für zusätzliche Kniffels liegt bei maximal <strong>' . $bonusMax . '</strong> Punkten.</div>'
+            . '<div>Der Bonus für zusätzliche 5er-Paschs liegt bei maximal <strong>' . $bonusMax . '</strong> Punkten.</div>'
             . '<div style="margin-top:10px;">Gesamtanzahl an heutigen Spielen: <strong>' . $allToday . '</strong></div>'
             . '<div>Anzahl an Spielern im Moment: ' . $activeNowHtml . '</div>'
             . '</div>';
@@ -351,24 +351,24 @@ final class KniffelRenderer
                 . '</a>';
         };
 
-        $myMonthUrl = $uid > 0 ? 'index.php?route=kniffel&amp;tab=highscores&amp;period=my_month' : 'index.php?route=kniffel&amp;tab=highscores&amp;period=month';
+        $myMonthUrl = $uid > 0 ? 'index.php?route=dicepoker&amp;tab=highscores&amp;period=my_month' : 'index.php?route=dicepoker&amp;tab=highscores&amp;period=month';
         $monthLabel = date('m / Y');
-        $popupJs = "window.open('index.php?route=kniffel-popup','mncKniffelPopup','width=980,height=770,resizable=yes,scrollbars=yes');return false;";
+        $popupJs = "window.open('index.php?route=dicepoker-popup','mncWürfelpokerPopup','width=980,height=770,resizable=yes,scrollbars=yes');return false;";
 
         $grid = '<div class="mnc-kn-lobby-grid">'
-            . $tile('index.php?route=kniffel-popup', self::renderDieSvg(5, false, 30), 'Zum Spiel', 'Öffnet ein neues Fenster', true, 'is-alt', $popupJs)
+            . $tile('index.php?route=dicepoker-popup', self::renderDieSvg(5, false, 30), 'Zum Spiel', 'Öffnet ein neues Fenster', true, 'is-alt', $popupJs)
             . $tile($myMonthUrl, Icons::svg('user', 28), 'Deine Spiele diesen Monat: ' . $myMonth, 'Nur die Spiele von ' . $monthLabel, false, 'is-alt')
-            . $tile('index.php?route=kniffel&amp;tab=stats', Icons::svg('bar-chart', 28), 'Statistiken', 'Ein paar Zahlen zum Spiel')
-            . $tile('index.php?route=kniffel&amp;tab=comments', Icons::svg('message-square', 28), 'Kommentare zum Spiel: ' . $comCount, 'Zu den Kommentaren')
-            . $tile('index.php?route=kniffel&amp;tab=highscores&amp;period=today', Icons::svg('calendar', 28), 'Zur Tagesübersicht', 'Zeigt die besten Ergebnisse jedes Spielers des heutigen Tages', false, 'is-alt')
-            . $tile('index.php?route=kniffel&amp;tab=highscores&amp;period=daypoints_month', Icons::svg('calendar', 28), 'Monatliche Tagessieger', 'Zeigt die Tagessieger der jeweiligen Monate', false, 'is-alt')
-            . $tile('index.php?route=kniffel&amp;tab=rules', Icons::svg('book', 28), 'Spielregeln', 'Wie funktioniert das Spiel eigentlich');
+            . $tile('index.php?route=dicepoker&amp;tab=stats', Icons::svg('bar-chart', 28), 'Statistiken', 'Ein paar Zahlen zum Spiel')
+            . $tile('index.php?route=dicepoker&amp;tab=comments', Icons::svg('message-square', 28), 'Kommentare zum Spiel: ' . $comCount, 'Zu den Kommentaren')
+            . $tile('index.php?route=dicepoker&amp;tab=highscores&amp;period=today', Icons::svg('calendar', 28), 'Zur Tagesübersicht', 'Zeigt die besten Ergebnisse jedes Spielers des heutigen Tages', false, 'is-alt')
+            . $tile('index.php?route=dicepoker&amp;tab=highscores&amp;period=daypoints_month', Icons::svg('calendar', 28), 'Monatliche Tagessieger', 'Zeigt die Tagessieger der jeweiligen Monate', false, 'is-alt')
+            . $tile('index.php?route=dicepoker&amp;tab=rules', Icons::svg('book', 28), 'Spielregeln', 'Wie funktioniert das Spiel eigentlich');
 
-        $canConfig = $user !== null && ($app->auth()->can('plugin.games_kniffel') || $app->auth()->hasMinRole((string)$cfg['config_min_role']));
+        $canConfig = $user !== null && ($app->auth()->can('plugin.games_dicepoker') || $app->auth()->hasMinRole((string)$cfg['config_min_role']));
         if ($canConfig) {
-            $grid .= $tile('index.php?route=kniffel&amp;tab=config', Icons::svg('settings', 28), 'Zur Konfiguration', 'Einstellungen des Spieles');
+            $grid .= $tile('index.php?route=dicepoker&amp;tab=config', Icons::svg('settings', 28), 'Zur Konfiguration', 'Einstellungen des Spieles');
         } else {
-            $grid .= $tile('index.php?route=kniffel&amp;tab=highscores&amp;period=all', Icons::svg('star', 28), 'Ewige Bestenliste', 'Alle All-Time-Rekorde ansehen');
+            $grid .= $tile('index.php?route=dicepoker&amp;tab=highscores&amp;period=all', Icons::svg('star', 28), 'Ewige Bestenliste', 'Alle All-Time-Rekorde ansehen');
         }
         $grid .= '</div>';
 
@@ -393,15 +393,15 @@ final class KniffelRenderer
         $e = static fn(mixed $v): string => Security::escape($v);
 
         if (!empty($cfg['closed'])) {
-            return '<div class="mnc-alert mnc-alert-warning">Kniffel ist derzeit vorübergehend geschlossen. Highscores und Statistiken bleiben weiterhin einsehbar.</div>';
+            return '<div class="mnc-alert mnc-alert-warning">Würfelpoker ist derzeit vorübergehend geschlossen. Highscores und Statistiken bleiben weiterhin einsehbar.</div>';
         }
         if (!$canPlay) {
             return '<div class="mnc-kn-guest-box">'
                 . '<div style="margin-bottom:10px;">' . self::renderWidgetEmblem() . '</div>'
                 . '<h2 style="margin:0 0 6px;font-size:16px;">Anmelden &amp; Mitwürfeln!</h2>'
-                . '<p class="mnc-muted" style="margin:0 0 12px;">Melde dich an, um deine eigenen Kniffel-Runden zu spielen und in die ewige Bestenliste einzutragen.</p>'
+                . '<p class="mnc-muted" style="margin:0 0 12px;">Melde dich an, um deine eigenen Würfelpoker-Runden zu spielen und in die ewige Bestenliste einzutragen.</p>'
                 . '<a href="index.php?route=login" class="mnc-btn mnc-btn-primary">Jetzt anmelden</a> '
-                . '<a href="index.php?route=kniffel&amp;tab=highscores" class="mnc-btn mnc-btn-secondary">Highscores ansehen</a>'
+                . '<a href="index.php?route=dicepoker&amp;tab=highscores" class="mnc-btn mnc-btn-secondary">Highscores ansehen</a>'
                 . '</div>';
         }
 
@@ -415,12 +415,12 @@ final class KniffelRenderer
                 . '<div style="font-size:28px;font-weight:800;color:#15803d;margin:4px 0;">' . $tot . ' Punkte</div>'
                 . '<div style="font-size:12.5px;color:#334155;margin-bottom:10px;">Oben: ' . (int)$lastFinished['top_total']
                 . ' (Bonus: ' . (int)$lastFinished['top_bonus'] . ') · Unten: ' . (int)$lastFinished['sum_bottom']
-                . ((int)$lastFinished['bonus_kniffel'] > 0 ? ' · Zusatz-Kniffel: +' . (int)$lastFinished['bonus_kniffel'] : '') . '</div>'
-                . '<form method="post" action="index.php?route=kniffel" style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;">'
+                . ((int)$lastFinished['bonus_five_kind'] > 0 ? ' · Zusatz-5er-Pasch: +' . (int)$lastFinished['bonus_five_kind'] : '') . '</div>'
+                . '<form method="post" action="index.php?route=dicepoker" style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;">'
                 . '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">'
                 . '<input type="hidden" name="kn_action" value="new_game">'
                 . '<button type="submit" class="mnc-btn mnc-btn-primary">Neue Runde starten</button>'
-                . '<a href="index.php?route=kniffel&amp;tab=highscores&amp;view_game=' . (int)$lastFinished['id'] . '" class="mnc-btn mnc-btn-secondary">Spielzettel ansehen</a>'
+                . '<a href="index.php?route=dicepoker&amp;tab=highscores&amp;view_game=' . (int)$lastFinished['id'] . '" class="mnc-btn mnc-btn-secondary">Spielzettel ansehen</a>'
                 . '</form>'
                 . '</div>';
             return $out;
@@ -429,11 +429,11 @@ final class KniffelRenderer
         if (!is_array($game)) {
             $out .= '<div class="mnc-kn-guest-box">'
                 . '<div style="margin-bottom:10px;">' . self::renderWidgetEmblem() . '</div>'
-                . '<h2 style="margin:0 0 6px;font-size:16px;">Bereit für eine neue Runde Kniffel?</h2>'
+                . '<h2 style="margin:0 0 6px;font-size:16px;">Bereit für eine neue Runde Würfelpoker?</h2>'
                 . ($uStats !== null && (int)$uStats['games'] > 0
                     ? '<p class="mnc-muted" style="margin:0 0 12px;">Deine Bestleistung: <strong>' . (int)$uStats['best'] . ' Punkte</strong> · Gespielt: ' . (int)$uStats['games'] . '× · Schnitt: Ø ' . number_format((float)$uStats['avg'], 1, ',', '.') . '</p>'
                     : '<p class="mnc-muted" style="margin:0 0 12px;">5 Würfel, 3 Würfe pro Zug, 13 Felder – knacke den Community-Rekord!</p>')
-                . '<form method="post" action="index.php?route=kniffel">'
+                . '<form method="post" action="index.php?route=dicepoker">'
                 . '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">'
                 . '<input type="hidden" name="kn_action" value="new_game">'
                 . '<button type="submit" class="mnc-btn mnc-btn-primary" style="font-size:14px;padding:8px 18px;">Neue Runde starten</button>'
@@ -451,11 +451,11 @@ final class KniffelRenderer
             $held = [0, 0, 0, 0, 0];
         }
         $rollsUsed = (int)($game['rolls_used'] ?? 0);
-        $eval = $rollsUsed > 0 ? KniffelService::evaluateRoll($dice, $game, $cfg) : ['scores' => [], 'is_kniffel' => false, 'bonus_kniffel_award' => 0];
+        $eval = $rollsUsed > 0 ? DicePokerService::evaluateRoll($dice, $game, $cfg) : ['scores' => [], 'is_five_kind' => false, 'bonus_five_kind_award' => 0];
         $possible = $eval['scores'];
 
         $filledCount = 0;
-        foreach (KniffelService::FIELDS as $fk => $_) {
+        foreach (DicePokerService::FIELDS as $fk => $_) {
             if ($game[$fk] !== null) {
                 $filledCount++;
             }
@@ -481,13 +481,13 @@ final class KniffelRenderer
                 . '</button>';
         }
 
-        $kniffelBanner = !empty($eval['is_kniffel'])
-            ? '<div class="mnc-kn-yay" id="mncKnYay">KNIFFEL! ' . ((int)$eval['bonus_kniffel_award'] > 0 ? '(+100 Zusatz-Kniffel-Bonus!)' : '(50 Punkte verfügbar!)') . '</div>'
+        $dicepokerBanner = !empty($eval['is_five_kind'])
+            ? '<div class="mnc-kn-yay" id="mncKnYay">5ER-PASCH! ' . ((int)$eval['bonus_five_kind_award'] > 0 ? '(+100 Zusatz-5er-Pasch-Bonus!)' : '(50 Punkte verfügbar!)') . '</div>'
             : '<div class="mnc-kn-yay" id="mncKnYay" style="display:none;"></div>';
 
         $arena = '<div class="mnc-kn-arena">'
-            . $kniffelBanner
-            . '<form id="mncKnRollForm" method="post" action="index.php?route=kniffel">'
+            . $dicepokerBanner
+            . '<form id="mncKnRollForm" method="post" action="index.php?route=dicepoker">'
             . '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">'
             . '<input type="hidden" name="kn_action" value="roll">'
             . '<div class="mnc-kn-dice-row" id="mncKnDiceRow">' . $diceBtns . '</div>'
@@ -512,7 +512,7 @@ final class KniffelRenderer
                 $pot = (int)($possible[$fk] ?? 0);
                 $btnCls = $pot > 0 ? 'mnc-kn-pick-btn is-pos' : 'mnc-kn-pick-btn is-zero';
                 $btnLbl = $pot > 0 ? ('+' . $pot . ' Pkt.') : 'Streichen (0)';
-                $ctrl = '<form method="post" action="index.php?route=kniffel" class="mnc-kn-score-form" data-field="' . $fk . '" style="margin:0;">'
+                $ctrl = '<form method="post" action="index.php?route=dicepoker" class="mnc-kn-score-form" data-field="' . $fk . '" style="margin:0;">'
                     . '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">'
                     . '<input type="hidden" name="kn_action" value="score">'
                     . '<input type="hidden" name="field" value="' . $fk . '">'
@@ -529,7 +529,7 @@ final class KniffelRenderer
 
         $topRows = '';
         $botRows = '';
-        foreach (KniffelService::FIELDS as $fk => $meta) {
+        foreach (DicePokerService::FIELDS as $fk => $meta) {
             if ($meta['block'] === 'top') {
                 $topRows .= $renderRow($fk, $meta);
             } else {
@@ -542,7 +542,7 @@ final class KniffelRenderer
             . '<tr class="mnc-kn-sumrow"><td>Bonus ab 63 <span class="mnc-muted" style="font-weight:400;">(' . ($needForBonus === 0 ? 'erreicht!' : 'noch ' . $needForBonus) . ')</span></td><td style="text-align:right;" id="mncKnTopBonus">' . ((int)$game['top_bonus'] > 0 ? '+35' : '0') . '</td></tr>'
             . '<tr class="mnc-kn-totrow"><td>Gesamt Oben</td><td style="text-align:right;" id="mncKnTopTotal">' . (int)$game['top_total'] . '</td></tr>';
 
-        $botRows .= '<tr class="mnc-kn-sumrow"><td>Zusatz-Kniffel-Bonus <span class="mnc-muted" style="font-weight:400;">(max. ' . (int)$cfg['bonus_kniffel_max'] . ')</span></td><td style="text-align:right;" id="mncKnBonusKn">' . (int)$game['bonus_kniffel'] . '</td></tr>'
+        $botRows .= '<tr class="mnc-kn-sumrow"><td>Zusatz-5er-Pasch-Bonus <span class="mnc-muted" style="font-weight:400;">(max. ' . (int)$cfg['bonus_five_kind_max'] . ')</span></td><td style="text-align:right;" id="mncKnBonusKn">' . (int)$game['bonus_five_kind'] . '</td></tr>'
             . '<tr class="mnc-kn-sumrow"><td>Gesamt Unten</td><td style="text-align:right;" id="mncKnSumBot">' . (int)$game['sum_bottom'] . '</td></tr>'
             . '<tr class="mnc-kn-totrow"><td>GESAMTPUNKTZAHL</td><td style="text-align:right;font-size:15px;" id="mncKnGrandTotal">' . (int)$game['total_score'] . '</td></tr>';
 
@@ -553,7 +553,7 @@ final class KniffelRenderer
 
         $foot = '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">'
             . '<span class="mnc-muted" style="font-size:11.5px;">Spielstand #' . (int)$game['id'] . ' wird automatisch nach jedem Zug gespeichert.</span>'
-            . '<form method="post" action="index.php?route=kniffel" onsubmit="return confirm(\'Laufendes Spiel wirklich abbrechen und neu starten?\');">'
+            . '<form method="post" action="index.php?route=dicepoker" onsubmit="return confirm(\'Laufendes Spiel wirklich abbrechen und neu starten?\');">'
             . '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . $e($csrf) . '">'
             . '<input type="hidden" name="kn_action" value="abort">'
             . '<button type="submit" class="mnc-btn mnc-btn-secondary" style="font-size:11.5px;padding:4px 10px;">Spiel abbrechen &amp; neu starten</button>'
@@ -585,7 +585,7 @@ final class KniffelRenderer
         $pills = '<div class="mnc-kn-pills">';
         foreach ($periods as $pk => $pLbl) {
             $cls = $period === $pk ? 'mnc-kn-ppill is-active' : 'mnc-kn-ppill';
-            $pills .= '<a href="index.php?route=kniffel&amp;tab=highscores&amp;period=' . $pk . '" class="' . $cls . '">' . $e($pLbl) . '</a>';
+            $pills .= '<a href="index.php?route=dicepoker&amp;tab=highscores&amp;period=' . $pk . '" class="' . $cls . '">' . $e($pLbl) . '</a>';
         }
         $pills .= '</div>';
 
@@ -595,7 +595,7 @@ final class KniffelRenderer
         }
 
         if ($period === 'daypoints' || $period === 'daypoints_month') {
-            $rows = KniffelService::getDayPointsRanking($db, $period === 'daypoints_month', 40);
+            $rows = DicePokerService::getDayPointsRanking($db, $period === 'daypoints_month', 40);
             $tr = '';
             foreach ($rows as $idx => $r) {
                 $rk = $idx + 1;
@@ -617,15 +617,15 @@ final class KniffelRenderer
         }
 
         $rows = $period === 'my_month'
-            ? KniffelService::getUserMonthGames($db, $app->auth()->id(), 100)
-            : KniffelService::getHighscores($db, $period, 50);
+            ? DicePokerService::getUserMonthGames($db, $app->auth()->id(), 100)
+            : DicePokerService::getHighscores($db, $period, 50);
         $tr = '';
         foreach ($rows as $idx => $r) {
             $rk = $idx + 1;
             $medal = match ($rk) { 1 => '🥇', 2 => '🥈', 3 => '🥉', default => '#' . $rk };
             $uHtml = $sc->renderUsername((string)$r['display_name'], (string)$r['role_slug'], 'body', 'index.php?route=profile&id=' . (int)$r['user_id'], !empty($r['is_main_admin']));
-            $knInfo = ((int)$r['f_kniffel'] === 50 ? '50' : '0')
-                . ((int)$r['bonus_kniffel'] > 0 ? ' <span style="color:#15803d;font-weight:700;">(+' . (int)$r['bonus_kniffel'] . ')</span>' : '');
+            $knInfo = ((int)$r['f_five_kind'] === 50 ? '50' : '0')
+                . ((int)$r['bonus_five_kind'] > 0 ? ' <span style="color:#15803d;font-weight:700;">(+' . (int)$r['bonus_five_kind'] . ')</span>' : '');
             $tr .= '<tr>'
                 . '<td style="width:52px;font-weight:700;">' . $medal . '</td>'
                 . '<td>' . $uHtml . '</td>'
@@ -633,12 +633,12 @@ final class KniffelRenderer
                 . '<td>' . ((int)$r['top_bonus'] > 0 ? '+35' : '—') . '</td>'
                 . '<td>' . $knInfo . '</td>'
                 . '<td style="white-space:nowrap;">' . ((int)$r['finished_at'] > 0 ? date('d.m.Y H:i', (int)$r['finished_at']) : '—') . '</td>'
-                . '<td style="text-align:right;"><a href="index.php?route=kniffel&amp;tab=highscores&amp;period=' . $e($period) . '&amp;view_game=' . (int)$r['id'] . '" class="mnc-kn-linkbtn">Spielzettel</a></td>'
+                . '<td style="text-align:right;"><a href="index.php?route=dicepoker&amp;tab=highscores&amp;period=' . $e($period) . '&amp;view_game=' . (int)$r['id'] . '" class="mnc-kn-linkbtn">Spielzettel</a></td>'
                 . '</tr>';
         }
 
         $table = '<div style="overflow-x:auto;"><table class="mnc-kn-htable">'
-            . '<thead><tr><th>Platz</th><th>Spieler</th><th>Punkte</th><th>Bonus</th><th>Kniffel</th><th>Datum</th><th></th></tr></thead>'
+            . '<thead><tr><th>Platz</th><th>Spieler</th><th>Punkte</th><th>Bonus</th><th>5er-Pasch</th><th>Datum</th><th></th></tr></thead>'
             . '<tbody>' . ($tr !== '' ? $tr : '<tr><td colspan="7" class="mnc-muted" style="text-align:center;padding:16px;">Noch keine abgeschlossenen Spiele in diesem Zeitraum.</td></tr>') . '</tbody>'
             . '</table></div>';
 
@@ -654,7 +654,7 @@ final class KniffelRenderer
 
         $top = '';
         $bot = '';
-        foreach (KniffelService::FIELDS as $fk => $meta) {
+        foreach (DicePokerService::FIELDS as $fk => $meta) {
             $val = $g[$fk] !== null ? (string)(int)$g[$fk] : '—';
             $row = '<tr><td>' . $e($meta['label']) . '</td><td style="text-align:right;font-weight:700;">' . $val . '</td></tr>';
             if ($meta['block'] === 'top') {
@@ -664,13 +664,13 @@ final class KniffelRenderer
             }
         }
         $top .= '<tr class="mnc-kn-sumrow"><td>Zwischensumme / Bonus</td><td style="text-align:right;">' . (int)$g['sum_top'] . ' + ' . (int)$g['top_bonus'] . ' = <strong>' . (int)$g['top_total'] . '</strong></td></tr>';
-        $bot .= '<tr class="mnc-kn-sumrow"><td>Zusatz-Kniffel</td><td style="text-align:right;">+' . (int)$g['bonus_kniffel'] . '</td></tr>'
+        $bot .= '<tr class="mnc-kn-sumrow"><td>Zusatz-5er-Pasch</td><td style="text-align:right;">+' . (int)$g['bonus_five_kind'] . '</td></tr>'
             . '<tr class="mnc-kn-totrow"><td>Gesamtpunktzahl</td><td style="text-align:right;">' . (int)$g['total_score'] . ' Pkt.</td></tr>';
 
         return '<div class="mnc-kn-detail-card">'
             . '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">'
             . '<div><strong>Spielzettel #' . (int)$g['id'] . '</strong> · ' . $uHtml . ' · <span class="mnc-muted">' . ((int)$g['finished_at'] > 0 ? date('d.m.Y H:i', (int)$g['finished_at']) : '') . '</span></div>'
-            . '<a href="index.php?route=kniffel&amp;tab=highscores&amp;period=' . $e($period) . '" class="mnc-kn-linkbtn">✕ Schließen</a>'
+            . '<a href="index.php?route=dicepoker&amp;tab=highscores&amp;period=' . $e($period) . '" class="mnc-kn-linkbtn">✕ Schließen</a>'
             . '</div>'
             . '<div class="mnc-kn-sheet-grid">'
             . '<table class="mnc-kn-table">' . $top . '</table>'
@@ -691,7 +691,7 @@ final class KniffelRenderer
             . '<div class="mnc-kn-kpi"><span>Aktive Spieler</span><strong>' . (int)$gStats['total_players'] . '</strong></div>'
             . '<div class="mnc-kn-kpi"><span>Höchste Punktzahl</span><strong style="color:#15803d;">' . (int)$gStats['max_score'] . '</strong></div>'
             . '<div class="mnc-kn-kpi"><span>Community-Schnitt</span><strong>Ø ' . number_format((float)$gStats['avg_score'], 1, ',', '.') . '</strong></div>'
-            . '<div class="mnc-kn-kpi"><span>Würfel-Kniffel (50)</span><strong>' . number_format((int)$gStats['total_kniffels'], 0, ',', '.') . '</strong></div>'
+            . '<div class="mnc-kn-kpi"><span>Würfel-Würfelpoker (50)</span><strong>' . number_format((int)$gStats['total_five_kinds'], 0, ',', '.') . '</strong></div>'
             . '</div>';
 
         $myBox = '';
@@ -699,14 +699,14 @@ final class KniffelRenderer
             $myBox = '<div class="mnc-kn-mybox">'
                 . '<strong>Deine persönliche Bilanz:</strong> '
                 . number_format((int)$uStats['games'], 0, ',', '.') . ' Spiele · Bestleistung <strong>' . (int)$uStats['best'] . ' Pkt.</strong> · Schnitt Ø ' . number_format((float)$uStats['avg'], 1, ',', '.')
-                . ' · Kniffel: ' . (int)$uStats['kniffels'] . ' · Tagespunkte: ' . (int)$uStats['day_points']
+                . ' · Würfelpoker: ' . (int)$uStats['five_kinds'] . ' · Tagespunkte: ' . (int)$uStats['day_points']
                 . '</div>';
         }
 
         $mostRows = '';
         foreach ($gStats['most_games'] as $idx => $r) {
             $uHtml = $sc->renderUsername((string)$r['display_name'], (string)$r['role_slug'], 'body', 'index.php?route=profile&id=' . (int)$r['user_id'], !empty($r['is_main_admin']));
-            $mostRows .= '<tr><td>#' . ($idx + 1) . '</td><td>' . $uHtml . '</td><td><strong>' . number_format((int)$r['games_cnt'], 0, ',', '.') . '</strong></td><td>' . (int)$r['best_score'] . '</td><td>Ø ' . number_format((float)$r['avg_score'], 1, ',', '.') . '</td><td>' . (int)$r['kniffel_cnt'] . '</td></tr>';
+            $mostRows .= '<tr><td>#' . ($idx + 1) . '</td><td>' . $uHtml . '</td><td><strong>' . number_format((int)$r['games_cnt'], 0, ',', '.') . '</strong></td><td>' . (int)$r['best_score'] . '</td><td>Ø ' . number_format((float)$r['avg_score'], 1, ',', '.') . '</td><td>' . (int)$r['dicepoker_cnt'] . '</td></tr>';
         }
 
         $avgRows = '';
@@ -718,7 +718,7 @@ final class KniffelRenderer
         return $kpis . $myBox
             . '<div class="mnc-kn-sheet-grid" style="margin-top:12px;">'
             . '<div class="mnc-kn-sheet-col"><div class="mnc-kn-col-head">Meiste abgeschlossene Spiele</div>'
-            . '<table class="mnc-kn-htable"><thead><tr><th>#</th><th>Spieler</th><th>Spiele</th><th>Best</th><th>Schnitt</th><th>Kniffel</th></tr></thead><tbody>'
+            . '<table class="mnc-kn-htable"><thead><tr><th>#</th><th>Spieler</th><th>Spiele</th><th>Best</th><th>Schnitt</th><th>5er-Pasch</th></tr></thead><tbody>'
             . ($mostRows !== '' ? $mostRows : '<tr><td colspan="6" class="mnc-muted">Noch keine Daten.</td></tr>') . '</tbody></table></div>'
             . '<div class="mnc-kn-sheet-col"><div class="mnc-kn-col-head">Bester Punkteschnitt (ab 3 Spielen)</div>'
             . '<table class="mnc-kn-htable"><thead><tr><th>#</th><th>Spieler</th><th>Schnitt</th><th>Best</th><th>Spiele</th></tr></thead><tbody>'
@@ -731,7 +731,7 @@ final class KniffelRenderer
     {
         $e = static fn(mixed $v): string => Security::escape($v);
         $rows = '';
-        foreach (KniffelService::FIELDS as $meta) {
+        foreach (DicePokerService::FIELDS as $meta) {
             $rows .= '<tr><td><strong>' . $e($meta['label']) . '</strong></td><td>' . ($meta['block'] === 'top' ? 'Oberer Block' : 'Unterer Block') . '</td><td>' . $e($meta['hint']) . '</td></tr>';
         }
         $dpt = is_array($cfg['day_points_table'] ?? null) ? $cfg['day_points_table'] : [];
@@ -741,12 +741,12 @@ final class KniffelRenderer
         }
 
         return '<div style="line-height:1.55;font-size:13px;">'
-            . '<h2 style="margin:0 0 8px;font-size:15px;">So wird Kniffel gespielt</h2>'
+            . '<h2 style="margin:0 0 8px;font-size:15px;">So wird Würfelpoker gespielt</h2>'
             . '<ul style="margin:0 0 14px;padding-left:18px;">'
             . '<li>Jede Runde besteht aus <strong>13 Zügen</strong> (für jedes Wertungsfeld genau ein Eintrag).</li>'
             . '<li>Pro Zug darfst du bis zu <strong>3× würfeln</strong>. Nach dem 1. und 2. Wurf kannst du beliebige Würfel per Klick <strong>halten</strong> und nur die restlichen erneut würfeln.</li>'
             . '<li><strong>Oberer Bonus:</strong> Erreichst du im oberen Block (1er bis 6er) mindestens <strong>63 Punkte</strong>, erhältst du automatisch <strong>+35 Bonuspunkte</strong>.</li>'
-            . '<li><strong>Zusatz-Kniffel &amp; Joker:</strong> Hast du bereits einen Kniffel (50 Pkt.) eingetragen und würfelst erneut 5 gleiche Zahlen, bekommst du automatisch <strong>+100 Zusatz-Kniffel-Punkte</strong> (bis max. ' . (int)$cfg['bonus_kniffel_max'] . ' Pkt.) und darfst Full House / Straßen als Joker voll werten.</li>'
+            . '<li><strong>Zusatz-5er-Pasch &amp; Joker:</strong> Hast du bereits einen Würfelpoker (50 Pkt.) eingetragen und würfelst erneut 5 gleiche Zahlen, bekommst du automatisch <strong>+100 Zusatz-5er-Pasch-Punkte</strong> (bis max. ' . (int)$cfg['bonus_five_kind_max'] . ' Pkt.) und darfst Full House / Straßen als Joker voll werten.</li>'
             . '<li><strong>Tagespunkte:</strong> Die besten 10 Spieler jedes Tages erhalten Tagespunkte (' . implode(' · ', $dpStr) . ').</li>'
             . '</ul>'
             . '<table class="mnc-kn-htable"><thead><tr><th>Feld</th><th>Block</th><th>Wertung</th></tr></thead><tbody>' . $rows . '</tbody></table>'
@@ -758,14 +758,14 @@ final class KniffelRenderer
     {
         $e = static fn(mixed $v): string => Security::escape($v);
         $sc = $app->statusColors();
-        $comments = KniffelService::listComments($app->db(), 60);
+        $comments = DicePokerService::listComments($app->db(), 60);
 
         $form = '';
         if (!empty($cfg['allow_comments']) && $app->auth()->check()) {
-            $form = '<form method="post" action="index.php?route=kniffel&amp;tab=comments" class="mnc-kn-cform">'
+            $form = '<form method="post" action="index.php?route=dicepoker&amp;tab=comments" class="mnc-kn-cform">'
                 . $csrfField
                 . '<input type="hidden" name="kn_action" value="add_comment">'
-                . '<div style="font-weight:700;margin-bottom:6px;">Kommentar zu Kniffel schreiben</div>'
+                . '<div style="font-weight:700;margin-bottom:6px;">Kommentar zu Würfelpoker schreiben</div>'
                 . '<input type="text" name="title" maxlength="120" placeholder="Titel (optional)" style="width:100%;max-width:340px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:6px;box-sizing:border-box;">'
                 . '<textarea name="body" rows="3" required maxlength="2000" placeholder="Dein Kommentar…" style="width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box;"></textarea>'
                 . '<div style="margin-top:6px;"><button type="submit" class="mnc-btn mnc-btn-primary">Kommentar abschicken</button></div>'
@@ -789,13 +789,13 @@ final class KniffelRenderer
     }
 
     /**
-     * Rendert die linke Seitenbox „Spiele“ (`kniffel_box`).
+     * Rendert die linke Seitenbox „Spiele“ (`dicepoker_box`).
      */
     public static function renderNavboxWidget(App $app): string
     {
         $e = static fn(mixed $v): string => Security::escape($v);
         $sc = $app->statusColors();
-        $st = KniffelService::getGlobalStats($app->db());
+        $st = DicePokerService::getGlobalStats($app->db());
         $top = $st['all_time_top'];
         $mon = $st['month_top'];
 
@@ -812,27 +812,27 @@ final class KniffelRenderer
             : '';
 
         return '<div style="text-align:center;padding:4px 2px;">'
-            . '<a href="index.php?route=kniffel" title="Kniffel spielen" style="display:inline-block;text-decoration:none;">'
+            . '<a href="index.php?route=dicepoker" title="Würfelpoker spielen" style="display:inline-block;text-decoration:none;">'
             . self::renderWidgetEmblem()
             . '</a>'
-            . '<div style="font-weight:700;font-size:12px;margin-top:5px;"><a href="index.php?route=kniffel">Kniffel</a></div>'
+            . '<div style="font-weight:700;font-size:12px;margin-top:5px;"><a href="index.php?route=dicepoker">Würfelpoker</a></div>'
             . '<div style="font-size:11px;opacity:.82;">Gespielt: ' . number_format((int)$st['total_games'], 0, ',', '.') . '×</div>'
             . $topLine
             . $monLine
-            . '<div style="margin-top:7px;"><a href="index.php?route=kniffel-popup" target="_blank" rel="noopener" onclick="window.open(\'index.php?route=kniffel-popup\',\'mncKniffelPopup\',\'width=980,height=770,resizable=yes,scrollbars=yes\');return false;" class="mnc-btn mnc-btn-primary" style="font-size:11px;padding:3px 10px;display:inline-block;">Jetzt spielen &raquo;</a></div>'
-            . '<div style="margin-top:4px;font-size:11px;"><a href="index.php?route=kniffel">Zur Übersicht</a></div>'
+            . '<div style="margin-top:7px;"><a href="index.php?route=dicepoker-popup" target="_blank" rel="noopener" onclick="window.open(\'index.php?route=dicepoker-popup\',\'mncWürfelpokerPopup\',\'width=980,height=770,resizable=yes,scrollbars=yes\');return false;" class="mnc-btn mnc-btn-primary" style="font-size:11px;padding:3px 10px;display:inline-block;">Jetzt spielen &raquo;</a></div>'
+            . '<div style="margin-top:4px;font-size:11px;"><a href="index.php?route=dicepoker">Zur Übersicht</a></div>'
             . '</div>';
     }
 
     /**
-     * Rendert den Inhalt der rechten Live-Seitenleiste im Kniffel-Popup (1:1 nach Screenshot 14-17-15).
+     * Rendert den Inhalt der rechten Live-Seitenleiste im Würfelpoker-Popup (1:1 nach Screenshot 14-17-15).
      */
     public static function renderPopupSidebarInner(App $app): string
     {
         $db = $app->db();
         $sc = $app->statusColors();
-        $activeNow = KniffelService::listActivePlayersNow($db);
-        $todayRows = KniffelService::getHighscores($db, 'today', 20);
+        $activeNow = DicePokerService::listActivePlayersNow($db);
+        $todayRows = DicePokerService::getHighscores($db, 'today', 20);
 
         $playersHtml = '';
         if ($activeNow === []) {
@@ -882,7 +882,7 @@ final class KniffelRenderer
     }
 
     /**
-     * Rendert das 1:1 „Spiel speichern“-Ergebnisblatt im Kniffel-Popup nach Screenshot 16-03-53.
+     * Rendert das 1:1 „Spiel speichern“-Ergebnisblatt im Würfelpoker-Popup nach Screenshot 16-03-53.
      *
      * @param array<string, mixed> $game
      */
@@ -913,9 +913,9 @@ final class KniffelRenderer
             [$tripleDice(3), (int)($game['f_threes'] ?? 0), 'Full House', (int)($game['f_full_house'] ?? 0), false],
             [$tripleDice(4), (int)($game['f_fours'] ?? 0), 'Kl. Straße', (int)($game['f_small_straight'] ?? 0), false],
             [$tripleDice(5), (int)($game['f_fives'] ?? 0), 'Gr. Straße', (int)($game['f_large_straight'] ?? 0), false],
-            [$tripleDice(6), (int)($game['f_sixes'] ?? 0), 'Kniffel', (int)($game['f_kniffel'] ?? 0), false],
+            [$tripleDice(6), (int)($game['f_sixes'] ?? 0), 'Würfelpoker', (int)($game['f_five_kind'] ?? 0), false],
             ['<strong>Summe oben</strong>', (int)($game['sum_top'] ?? 0), 'Krempel', (int)($game['f_chance'] ?? 0), true],
-            ['<strong>Bonus oben</strong>', (int)($game['top_bonus'] ?? 0), 'Bonus Kniffel', (int)($game['bonus_kniffel'] ?? 0), true],
+            ['<strong>Bonus oben</strong>', (int)($game['top_bonus'] ?? 0), 'Bonus Würfelpoker', (int)($game['bonus_five_kind'] ?? 0), true],
             ['<strong>Gesamt oben</strong>', (int)($game['top_total'] ?? 0), 'Summe unten', (int)($game['sum_bottom'] ?? 0), true],
         ];
 
@@ -932,7 +932,7 @@ final class KniffelRenderer
         }
 
         return '<div class="mnc-kps-wrap">'
-            . '<div class="mnc-kps-crumb">' . $e($siteName) . ' &raquo; Spiele &raquo; Kniffel - Spiel speichern</div>'
+            . '<div class="mnc-kps-crumb">' . $e($siteName) . ' &raquo; Spiele &raquo; Würfelpoker - Spiel speichern</div>'
             . '<div class="mnc-kps-intro">'
             . '<div class="mnc-kps-hello">Hallo ' . $e($uName) . '</div>'
             . '<div>Dein Spiel wurde erfolgreich gespeichert.</div>'
@@ -962,7 +962,7 @@ final class KniffelRenderer
     }
 
     /**
-     * Eigenständiges 1:1 Kniffel-Popup-Fenster exakt nach Screenshot 14-17-15 & 16-03-53 (Clean-Room, 0 CDNs).
+     * Eigenständiges 1:1 Würfelpoker-Popup-Fenster exakt nach Screenshot 14-17-15 & 16-03-53 (Clean-Room, 0 CDNs).
      *
      * @param array<string, mixed> $cfg
      * @param array<string, mixed>|null $game
@@ -977,10 +977,10 @@ final class KniffelRenderer
         $csrf = Security::csrfToken();
         $roleCss = $app->statusColors()->exportCssVariables();
 
-        $gamesToday = KniffelService::countUserGamesToday($db, $uid);
+        $gamesToday = DicePokerService::countUserGamesToday($db, $uid);
         $gamesLimit = (int)($cfg['games_per_day'] ?? 0);
         $limitStr = $gamesLimit > 0 ? (string)$gamesLimit : '∞';
-        $bonusMax = (int)($cfg['bonus_kniffel_max'] ?? 900);
+        $bonusMax = (int)($cfg['bonus_five_kind_max'] ?? 900);
 
         $dice = [1, 2, 3, 4, 5];
         $held = [0, 0, 0, 0, 0];
@@ -990,7 +990,7 @@ final class KniffelRenderer
         $sumTop = 0;
         $topBonus = 0;
         $topTotal = 0;
-        $bonusKniffel = 0;
+        $bonusWürfelpoker = 0;
         $sumBottom = 0;
         $totalScore = 0;
 
@@ -999,14 +999,14 @@ final class KniffelRenderer
             $rawD = json_decode((string)($game['dice_json'] ?? '[]'), true);
             if ($rollsUsed > 0 && is_array($rawD) && count($rawD) === 5) {
                 $dice = array_map('intval', $rawD);
-                $eval = KniffelService::evaluateRoll($dice, $game, $cfg);
+                $eval = DicePokerService::evaluateRoll($dice, $game, $cfg);
                 $possible = $eval['scores'];
             }
             $rawH = json_decode((string)($game['held_json'] ?? '[0,0,0,0,0]'), true);
             if ($rollsUsed > 0 && is_array($rawH) && count($rawH) === 5) {
                 $held = array_map('intval', $rawH);
             }
-            foreach (KniffelService::FIELDS as $fk => $_) {
+            foreach (DicePokerService::FIELDS as $fk => $_) {
                 if (($game[$fk] ?? null) !== null) {
                     $filledCount++;
                 }
@@ -1014,7 +1014,7 @@ final class KniffelRenderer
             $sumTop = (int)($game['sum_top'] ?? 0);
             $topBonus = (int)($game['top_bonus'] ?? 0);
             $topTotal = (int)($game['top_total'] ?? 0);
-            $bonusKniffel = (int)($game['bonus_kniffel'] ?? 0);
+            $bonusWürfelpoker = (int)($game['bonus_five_kind'] ?? 0);
             $sumBottom = (int)($game['sum_bottom'] ?? 0);
             $totalScore = (int)($game['total_score'] ?? 0);
         }
@@ -1035,8 +1035,8 @@ final class KniffelRenderer
             ['f_full_house', 'Full House'],
             ['f_small_straight', 'Kl. Straße'],
             ['f_large_straight', 'Gr. Straße'],
-            ['f_kniffel', 'Kniffel'],
-            ['__bonus_kniffel__', 'Kniffel Bonus'],
+            ['f_five_kind', 'Würfelpoker'],
+            ['__bonus_five_kind__', 'Würfelpoker Bonus'],
             ['f_chance', 'Krempel'],
         ];
 
@@ -1079,9 +1079,9 @@ final class KniffelRenderer
 
         $rightRows = '';
         foreach ($rightDefs as [$fk, $lbl]) {
-            if ($fk === '__bonus_kniffel__') {
+            if ($fk === '__bonus_five_kind__') {
                 $rightRows .= '<tr class="mnc-kp-srow"><td class="mnc-kp-lbl"><strong>' . $e($lbl) . '</strong></td>'
-                    . '<td class="mnc-kp-vcol"><span class="mnc-kp-val" id="kpBonusKniffel">' . $bonusKniffel . '</span></td>'
+                    . '<td class="mnc-kp-vcol"><span class="mnc-kp-val" id="kpBonusWürfelpoker">' . $bonusWürfelpoker . '</span></td>'
                     . '<td class="mnc-kp-bcol"><em class="mnc-kp-note">max ' . $bonusMax . '</em></td></tr>';
             } else {
                 $rightRows .= $renderFieldRow($fk, $lbl, null);
@@ -1110,15 +1110,15 @@ final class KniffelRenderer
 
         $gateHtml = '';
         if (!empty($cfg['closed'])) {
-            $gateHtml = '<div class="mnc-kp-alert">Kniffel ist derzeit geschlossen.</div>';
+            $gateHtml = '<div class="mnc-kp-alert">Würfelpoker ist derzeit geschlossen.</div>';
         } elseif (!$canPlay) {
-            $gateHtml = '<div class="mnc-kp-alert">Bitte melde dich zuerst auf der Webseite an, um Kniffel zu spielen.</div>';
+            $gateHtml = '<div class="mnc-kp-alert">Bitte melde dich zuerst auf der Webseite an, um Würfelpoker zu spielen.</div>';
         } elseif ($error !== '') {
             $gateHtml = '<div class="mnc-kp-alert">' . $e($error) . '</div>';
         }
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            . '<title>Kniffel – ' . $e($siteName) . '</title>'
+            . '<title>Würfelpoker – ' . $e($siteName) . '</title>'
             . \MyNextCMS\Services\Favicon::renderHeadTags($app->config(), '')
             . '<style>'
             . $roleCss
@@ -1290,7 +1290,7 @@ final class KniffelRenderer
             . '<div id="kpPlayView"' . ($isSavedMode ? ' style="display:none;"' : '') . '>'
             . $gateHtml
             . '<div class="mnc-kp-topbar">'
-            . '<div class="mnc-kp-brand">' . self::renderPopupDieSvg(5, false, 18) . ' KNIFFEL <small id="kpGameTag">Spiel ' . ($game !== null ? '#' . (int)$game['id'] : '…') . '</small></div>'
+            . '<div class="mnc-kp-brand">' . self::renderPopupDieSvg(5, false, 18) . ' WÜRFELPOKER <small id="kpGameTag">Spiel ' . ($game !== null ? '#' . (int)$game['id'] : '…') . '</small></div>'
             . '<div class="mnc-kp-ttools">'
             . '<span class="mnc-kp-pill is-games">Spiele: <b id="kpGamesToday">' . $gamesToday . '/' . $e($limitStr) . '</b></span>'
             . '<span class="mnc-kp-pill is-rolls">Würfe: <b id="kpRollsCount">' . $rollsUsed . '</b></span>'
@@ -1328,16 +1328,20 @@ final class KniffelRenderer
             . '</div></div>'
             . '<script>(function(){'
             . 'var csrf=' . $csrfJs . ';var useDialog=' . ($confirmDialog ? 'true' : 'false') . ';'
-            . 'var soundOn=(function(){try{return localStorage.getItem("mnc_kniffel_sound")!=="0";}catch(e){return true;}})();'
+            . 'var soundOn=(function(){try{return localStorage.getItem("mnc_dicepoker_sound")!=="0";}catch(e){return true;}})();'
             . 'var soundEngine=(function(){'
-            . 'var base="uploads/kniffel-sounds/";'
-            . 'var files={click:"click.mp3",move:"move.mp3",dice:"dice.mp3",nopoints:"nopoints.mp3",kniffel:"kniffel.mp3",applause:"applause.mp3"};'
-            . 'var ctx=null,gainNode=null,bufs={},loading={},missing={};'
-            . 'function initCtx(){if(ctx)return ctx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C();var comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;gainNode=ctx.createGain();gainNode.gain.value=2.1;gainNode.connect(comp);comp.connect(ctx.destination);return ctx;}catch(e){return null;}}'
-            . 'function preload(key){if(bufs[key]||loading[key]||missing[key]||!files[key])return;loading[key]=true;fetch(base+files[key]+"?v=20261229",{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("404");return r.arrayBuffer();}).then(function(ab){var c=initCtx();if(!c)return;return c.decodeAudioData(ab);}).then(function(decoded){if(decoded)bufs[key]=decoded;loading[key]=false;}).catch(function(){missing[key]=true;loading[key]=false;});}'
-            . 'function synthFallback(key){var c=initCtx();if(!c)return;try{if(c.state==="suspended")c.resume();var t=c.currentTime;function tone(f,d,v,tp,dl){var o=c.createOscillator();var g=c.createGain();o.type=tp||"triangle";o.frequency.setValueAtTime(f,t+(dl||0));g.gain.setValueAtTime(0.001,t+(dl||0));g.gain.linearRampToValueAtTime(v||0.3,t+(dl||0)+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+(dl||0)+d);o.connect(g);g.connect(c.destination);o.start(t+(dl||0));o.stop(t+(dl||0)+d+0.02);}if(key==="dice"){for(var k=0;k<6;k++){tone(320+k*55,0.05,0.22,"triangle",k*0.09);}}else if(key==="move"){tone(640,0.07,0.28,"sine",0);}else if(key==="nopoints"){tone(230,0.14,0.28,"sawtooth",0);tone(175,0.18,0.25,"sawtooth",0.11);}else if(key==="kniffel"||key==="applause"){tone(523,0.12,0.34,"triangle",0);tone(659,0.12,0.34,"triangle",0.10);tone(784,0.14,0.34,"triangle",0.20);tone(1046,0.28,0.38,"triangle",0.32);}else{tone(520,0.07,0.24,"triangle",0);}}catch(e){}}'
-            . 'function play(key){if(!soundOn)return;var c=initCtx();if(c&&c.state==="suspended")c.resume();if(c&&gainNode&&bufs[key]){try{var s=c.createBufferSource();s.buffer=bufs[key];s.connect(gainNode);s.start(0);return;}catch(e){}}if(!missing[key]&&files[key]){preload(key);try{var a=new Audio(base+files[key]+"?v=20261229");a.volume=1.0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){synthFallback(key);});return;}catch(e){}}synthFallback(key);}'
-            . 'function warmUp(){Object.keys(files).forEach(preload);}'
+            . 'var ctx=null,noiseBuf=null;'
+            . 'function initCtx(){if(ctx)return ctx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C();return ctx;}catch(e){return null;}}'
+            . 'function getNoise(c){if(noiseBuf)return noiseBuf;var len=Math.floor(c.sampleRate*0.08);var buf=c.createBuffer(1,len,c.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.28));}noiseBuf=buf;return buf;}'
+            . 'function clack(c,t,freq,vol){var src=c.createBufferSource();src.buffer=getNoise(c);var flt=c.createBiquadFilter();flt.type="bandpass";flt.frequency.setValueAtTime(freq,t);flt.Q.value=2.4;var g=c.createGain();g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(vol,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.048);src.connect(flt);flt.connect(g);g.connect(c.destination);src.start(t);src.stop(t+0.055);}'
+            . 'function tone(c,t,f1,f2,d,v,tp){var o=c.createOscillator();var g=c.createGain();o.type=tp||"triangle";o.frequency.setValueAtTime(f1,t);if(f2&&f2!==f1){o.frequency.exponentialRampToValueAtTime(f2,t+d);}g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v||0.22,t+0.008);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.02);}'
+            . 'function play(key){if(!soundOn)return;var c=initCtx();if(!c)return;try{if(c.state==="suspended")c.resume();var t=c.currentTime;'
+            . 'if(key==="dice"){var taps=[0,0.065,0.135,0.21,0.295,0.39];for(var k=0;k<taps.length;k++){var dt=t+taps[k]+(Math.random()*0.014);var f=1350+Math.random()*900;clack(c,dt,f,0.34-k*0.03);tone(c,dt,270+k*24,140,0.038,0.12,"triangle");}}'
+            . 'else if(key==="move"){clack(c,t,1900,0.16);tone(c,t,680,540,0.055,0.18,"sine");}'
+            . 'else if(key==="nopoints"){tone(c,t,240,210,0.13,0.18,"sawtooth");tone(c,t+0.11,185,150,0.18,0.16,"sawtooth");}'
+            . 'else if(key==="dicepoker"||key==="fivekind"||key==="applause"){tone(c,t,523.25,523.25,0.11,0.24,"triangle");tone(c,t+0.09,659.25,659.25,0.11,0.24,"triangle");tone(c,t+0.18,783.99,783.99,0.13,0.26,"triangle");tone(c,t+0.28,1046.5,1046.5,0.30,0.30,"triangle");tone(c,t+0.28,1567.98,1567.98,0.26,0.12,"sine");}'
+            . 'else{tone(c,t,540,460,0.05,0.16,"triangle");}}catch(e){}}'
+            . 'function warmUp(){var c=initCtx();if(c&&c.state==="suspended")c.resume();}'
             . 'return {play:play,warmUp:warmUp};'
             . '})();'
             . 'var busy=false;var rollsUsed=' . $rollsUsed . ';var finished=' . ($isSavedMode ? 'true' : 'false') . ';var totalRollsInGame=' . (int)($game['rolls_total'] ?? $rollsUsed) . ';'
@@ -1351,7 +1355,7 @@ final class KniffelRenderer
             . 'var refBtn=document.getElementById("kpRefreshSide");'
             . 'var modalBg=document.getElementById("kpModalBg");var pendingField=null;var modalMode="";'
             . 'var held=[0,0,0,0,0];'
-            . 'var fieldNames={f_ones:"Einer",f_twos:"Zweier",f_threes:"Dreier",f_fours:"Vierer",f_fives:"Fünfer",f_sixes:"Sechser",f_three_kind:"Pasch Drei",f_four_kind:"Pasch Vier",f_full_house:"Full House",f_small_straight:"Kl. Straße",f_large_straight:"Gr. Straße",f_kniffel:"Kniffel",f_chance:"Krempel"};'
+            . 'var fieldNames={f_ones:"Einer",f_twos:"Zweier",f_threes:"Dreier",f_fours:"Vierer",f_fives:"Fünfer",f_sixes:"Sechser",f_three_kind:"Pasch Drei",f_four_kind:"Pasch Vier",f_full_house:"Full House",f_small_straight:"Kl. Straße",f_large_straight:"Gr. Straße",f_five_kind:"5er-Pasch",f_chance:"Krempel"};'
             . 'function playRollSound(){soundEngine.play("dice");}'
             . 'function playHoldSound(isH){soundEngine.play(isH?"move":"click");}'
             . 'function playScoreSound(pts){soundEngine.play(pts>0?"click":"nopoints");}'
@@ -1363,7 +1367,7 @@ final class KniffelRenderer
             . 'function openConfirm(fk,ptsTxt){pendingField=fk;openModal("score",(fieldNames[fk]||fk)+" eintragen?","Möchtest du "+ptsTxt+" Punkte im Feld „"+(fieldNames[fk]||fk)+"“ verbindlich eintragen?","Ja, eintragen","Abbrechen",null);}'
             . 'document.getElementById("kpModalCancel").onclick=function(){pendingField=null;modalMode="";modalBg.classList.remove("is-open");soundEngine.play("click");};'
             . 'document.getElementById("kpModalOk").onclick=function(){var m=modalMode;var fk=pendingField;pendingField=null;modalMode="";modalBg.classList.remove("is-open");if(m==="score"&&fk){doApi("score",{field:fk});}else if(m==="newgame"||m==="gameover"){doApi("new_game");}};'
-            . 'function bindSavedBtns(){var sn=document.getElementById("kpSavedNewBtn");if(sn){sn.onclick=function(){doApi("new_game");};}var sc=document.getElementById("kpSavedCloseBtn");if(sc){sc.onclick=function(){soundEngine.play("click");window.close();setTimeout(function(){if(!window.closed){window.location.href="index.php?route=kniffel";}},150);};}}'
+            . 'function bindSavedBtns(){var sn=document.getElementById("kpSavedNewBtn");if(sn){sn.onclick=function(){doApi("new_game");};}var sc=document.getElementById("kpSavedCloseBtn");if(sc){sc.onclick=function(){soundEngine.play("click");window.close();setTimeout(function(){if(!window.closed){window.location.href="index.php?route=dicepoker";}},150);};}}'
             . 'function showPlayView(){if(boardCard)boardCard.classList.remove("is-saved");if(savedView){savedView.style.display="none";savedView.innerHTML="";}if(playView)playView.style.display="";}'
             . 'function showSavedView(html){if(boardCard)boardCard.classList.add("is-saved");if(playView)playView.style.display="none";if(savedView){savedView.innerHTML=html;savedView.style.display="";}bindSavedBtns();}'
             . 'function bindScoreBtns(){document.querySelectorAll("[data-score-field]").forEach(function(btn){btn.onclick=function(){if(busy||btn.disabled)return;var fk=btn.getAttribute("data-score-field");if(useDialog){openConfirm(fk,btn.textContent);return;}doApi("score",{field:fk});};});}'
@@ -1380,12 +1384,12 @@ final class KniffelRenderer
             . 'document.getElementById("kpTopBonus").textContent=st.sum_top+"/63";'
             . 'var bn=document.getElementById("kpTopBonusNote");if(bn)bn.textContent=st.top_bonus>0?"+35 ✓":"35 bei 63+";'
             . 'document.getElementById("kpTopTotal").textContent=String(st.top_total);'
-            . 'document.getElementById("kpBonusKniffel").textContent=String(st.bonus_kniffel);'
+            . 'document.getElementById("kpBonusWürfelpoker").textContent=String(st.bonus_five_kind);'
             . 'document.getElementById("kpBotTotal").textContent=String(st.sum_bottom);'
             . 'document.getElementById("kpGrandTotal").textContent=String(st.total_score);'
             . 'var yay=document.getElementById("kpYayBanner");'
             . 'if(finished){yay.style.display="none";soundEngine.play("applause");if(st.summary_html){showSavedView(st.summary_html);}else{openModal("gameover","Spiel beendet!","Dein Ergebnis wurde automatisch in der Highscore-Liste gespeichert.","↻ Neues Spiel","Schließen",st.total_score);}}'
-            . 'else if(st.is_kniffel){yay.style.display="block";yay.textContent="KNIFFEL! "+(st.bonus_kniffel_award>0?"(+100 Zusatz-Kniffel-Bonus!)":"(50 Punkte verfügbar!)");soundEngine.play("kniffel");}'
+            . 'else if(st.is_five_kind){yay.style.display="block";yay.textContent="5ER-PASCH! "+(st.bonus_five_kind_award>0?"(+100 Zusatz-5er-Pasch-Bonus!)":"(50 Punkte verfügbar!)");soundEngine.play("dicepoker");}'
             . 'else{yay.style.display="none";if(st.last_score&&typeof st.last_score.awarded==="number"){playScoreSound(st.last_score.awarded);}}'
             . 'document.getElementById("kpStatusLine").textContent=finished?("Spiel beendet · "+st.total_score+" Punkte"):(rollsUsed>0?("Würfel anklicken (1–5) zum Halten (HOLD) · Rechts eintragen · Runde "+Math.min(13,(st.filled_count||0)+1)+"/13"):("Klicke auf „Würfeln“ (oder Leertaste) · Runde "+Math.min(13,(st.filled_count||0)+1)+"/13"));'
             . 'if(st.fields){Object.keys(st.fields).forEach(function(fk){'
@@ -1422,14 +1426,14 @@ final class KniffelRenderer
             . 'if(action==="roll"){totalRollsInGame++;for(var i=0;i<5;i++){fd.append("held["+i+"]",held[i]?"1":"0");}diceRow.querySelectorAll(".mnc-kp-die:not(.is-held)").forEach(function(el){el.classList.add("is-rolling");});playRollSound();}'
             . 'if(action==="new_game"){totalRollsInGame=0;held=[0,0,0,0,0];soundEngine.play("click");}'
             . 'if(extra){Object.keys(extra).forEach(function(k){fd.append(k,extra[k]);});}'
-            . 'fetch("index.php?route=kniffel-api",{method:"POST",body:fd,credentials:"same-origin"})'
+            . 'fetch("index.php?route=dicepoker-api",{method:"POST",body:fd,credentials:"same-origin"})'
             . '.then(function(r){return r.json();})'
             . '.then(function(res){if(!res||!res.ok){busy=false;diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});alert(res&&res.error?res.error:"Aktion fehlgeschlagen.");return;}if(action==="sidebar"){busy=false;if(res.sidebar_html)document.getElementById("kpSideInner").innerHTML=res.sidebar_html;return;}if(action==="roll"){runRollAnim(res);return;}busy=false;applyState(res);})'
             . '.catch(function(){busy=false;diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});});'
             . '}'
             . 'if(rollBtn)rollBtn.addEventListener("click",function(){if(!rollBtn.disabled)doApi("roll");});'
             . 'if(newBtn)newBtn.addEventListener("click",function(){if(!finished){soundEngine.play("click");openModal("newgame","Neues Spiel starten?","Das aktuelle Spiel wird abgebrochen und eine neue Runde gestartet.","Ja, neu starten","Abbrechen",null);return;}doApi("new_game");});'
-            . 'if(sndBtn)sndBtn.addEventListener("click",function(){soundOn=!soundOn;try{localStorage.setItem("mnc_kniffel_sound",soundOn?"1":"0");}catch(e){}updateSoundUi();if(soundOn)soundEngine.play("click");});'
+            . 'if(sndBtn)sndBtn.addEventListener("click",function(){soundOn=!soundOn;try{localStorage.setItem("mnc_dicepoker_sound",soundOn?"1":"0");}catch(e){}updateSoundUi();if(soundOn)soundEngine.play("click");});'
             . 'if(refBtn)refBtn.addEventListener("click",function(){doApi("sidebar");});'
             . 'document.addEventListener("keydown",function(ev){if(busy||pendingField||document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="TEXTAREA")return;if(ev.code==="Space"&&rollBtn&&!rollBtn.disabled){ev.preventDefault();doApi("roll");}else if(rollsUsed>0&&!finished&&ev.key>="1"&&ev.key<="5"){var idx=parseInt(ev.key,10)-1;var b=diceRow.querySelector(".mnc-kp-die[data-idx=\'"+idx+"\']");if(b&&!b.disabled){ev.preventDefault();b.click();}}});'
             . 'bindScoreBtns();bindSavedBtns();'
@@ -1474,33 +1478,33 @@ final class KniffelRenderer
     }
 
     /**
-     * Profil-Tab „Kniffel“ im Benutzerprofil.
+     * Profil-Tab „5er-Pasch“ im Benutzerprofil.
      *
      * @param array<string, mixed> $profileUser
      */
     public static function renderProfileTab(array $profileUser, App $app): string
     {
         $uid = (int)($profileUser['id'] ?? 0);
-        $st = KniffelService::getUserStats($app->db(), $uid);
+        $st = DicePokerService::getUserStats($app->db(), $uid);
         if ((int)$st['games'] === 0) {
-            return '<p class="mnc-muted" style="margin:0;">Dieses Mitglied hat noch keine Kniffel-Runde abgeschlossen. <a href="index.php?route=kniffel">Jetzt spielen &raquo;</a></p>';
+            return '<p class="mnc-muted" style="margin:0;">Dieses Mitglied hat noch keine Würfelpoker-Runde abgeschlossen. <a href="index.php?route=dicepoker">Jetzt spielen &raquo;</a></p>';
         }
         $rows = '';
         foreach ($st['recent'] as $r) {
             $rows .= '<tr>'
                 . '<td><strong style="color:#15803d;">' . (int)$r['total_score'] . ' Pkt.</strong></td>'
-                . '<td>' . ((int)$r['f_kniffel'] === 50 ? '50' : '0') . ((int)$r['bonus_kniffel'] > 0 ? ' (+' . (int)$r['bonus_kniffel'] . ')' : '') . '</td>'
+                . '<td>' . ((int)$r['f_five_kind'] === 50 ? '50' : '0') . ((int)$r['bonus_five_kind'] > 0 ? ' (+' . (int)$r['bonus_five_kind'] . ')' : '') . '</td>'
                 . '<td>' . ((int)$r['finished_at'] > 0 ? date('d.m.Y H:i', (int)$r['finished_at']) : '—') . '</td>'
-                . '<td><a href="index.php?route=kniffel&amp;tab=highscores&amp;view_game=' . (int)$r['id'] . '">Spielzettel</a></td>'
+                . '<td><a href="index.php?route=dicepoker&amp;tab=highscores&amp;view_game=' . (int)$r['id'] . '">Spielzettel</a></td>'
                 . '</tr>';
         }
         return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px;">'
             . '<div style="background:var(--mnc-surface-alt,#f8fafc);border:1px solid var(--mnc-border,#cbd5e1);border-radius:6px;padding:8px;text-align:center;"><div class="mnc-muted" style="font-size:11px;">Spiele</div><strong style="font-size:16px;">' . number_format((int)$st['games'], 0, ',', '.') . '</strong></div>'
             . '<div style="background:var(--mnc-surface-alt,#f8fafc);border:1px solid var(--mnc-border,#cbd5e1);border-radius:6px;padding:8px;text-align:center;"><div class="mnc-muted" style="font-size:11px;">Rekord</div><strong style="font-size:16px;color:#15803d;">' . (int)$st['best'] . '</strong></div>'
             . '<div style="background:var(--mnc-surface-alt,#f8fafc);border:1px solid var(--mnc-border,#cbd5e1);border-radius:6px;padding:8px;text-align:center;"><div class="mnc-muted" style="font-size:11px;">Schnitt</div><strong style="font-size:16px;">Ø ' . number_format((float)$st['avg'], 1, ',', '.') . '</strong></div>'
-            . '<div style="background:var(--mnc-surface-alt,#f8fafc);border:1px solid var(--mnc-border,#cbd5e1);border-radius:6px;padding:8px;text-align:center;"><div class="mnc-muted" style="font-size:11px;">Kniffel</div><strong style="font-size:16px;">' . (int)$st['kniffels'] . '</strong></div>'
+            . '<div style="background:var(--mnc-surface-alt,#f8fafc);border:1px solid var(--mnc-border,#cbd5e1);border-radius:6px;padding:8px;text-align:center;"><div class="mnc-muted" style="font-size:11px;">Würfelpoker</div><strong style="font-size:16px;">' . (int)$st['five_kinds'] . '</strong></div>'
             . '</div>'
-            . '<table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="border-bottom:1px solid #cbd5e1;text-align:left;"><th>Punkte</th><th>Kniffel</th><th>Datum</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table>';
+            . '<table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="border-bottom:1px solid #cbd5e1;text-align:left;"><th>Punkte</th><th>5er-Pasch</th><th>Datum</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table>';
     }
 
     private static function playScript(string $csrf): string
@@ -1538,7 +1542,7 @@ final class KniffelRenderer
             . 'diceRow.querySelectorAll(".mnc-kn-die-btn:not(.is-held)").forEach(function(d){d.classList.add("is-rolling");});'
             . 'playBeep(260,0.08);setTimeout(function(){playBeep(340,0.07);},70);'
             . 'var fd=new FormData(rollForm);'
-            . 'fetch("index.php?route=kniffel-api",{method:"POST",body:fd,credentials:"same-origin"})'
+            . 'fetch("index.php?route=dicepoker-api",{method:"POST",body:fd,credentials:"same-origin"})'
             . '.then(function(r){return r.json();})'
             . '.then(function(res){'
             . 'if(!res||!res.ok){alert(res&&res.error?res.error:"Fehler beim Würfeln.");window.location.reload();return;}'
@@ -1548,7 +1552,7 @@ final class KniffelRenderer
             . 'var hint=document.getElementById("mncKnRollHint");'
             . 'if(hint)hint.textContent=res.rolls_used<3?"Klicke Würfel an, um sie zu halten – oder trage direkt unten Punkte ein.":"Wähle jetzt ein freies Feld im Spielzettel aus.";'
             . 'var yay=document.getElementById("mncKnYay");'
-            . 'if(yay){if(res.is_kniffel){yay.style.display="block";yay.textContent="KNIFFEL! "+(res.bonus_kniffel_award>0?"(+100 Zusatz-Kniffel-Bonus!)":"(50 Punkte verfügbar!)");playBeep(780,0.18);}else{yay.style.display="none";}}'
+            . 'if(yay){if(res.is_five_kind){yay.style.display="block";yay.textContent="5ER-PASCH! "+(res.bonus_five_kind_award>0?"(+100 Zusatz-5er-Pasch-Bonus!)":"(50 Punkte verfügbar!)");playBeep(780,0.18);}else{yay.style.display="none";}}'
             . 'if(res.possible){'
             . 'Object.keys(res.possible).forEach(function(fk){'
             . 'var row=document.querySelector("tr[data-field-row="+fk+"].is-open");'
@@ -1558,7 +1562,7 @@ final class KniffelRenderer
             . 'var pts=res.possible[fk];'
             . 'var cls=pts>0?"mnc-kn-pick-btn is-pos":"mnc-kn-pick-btn is-zero";'
             . 'var lbl=pts>0?("+"+pts+" Pkt."):"Streichen (0)";'
-            . 'td.innerHTML=\'<form method="post" action="index.php?route=kniffel" class="mnc-kn-score-form" style="margin:0;"><input type="hidden" name="' . Security::CSRF_FIELD . '" value="\'+csrf+\'"><input type="hidden" name="kn_action" value="score"><input type="hidden" name="field" value="\'+fk+\'"><button type="submit" class="\'+cls+\'">\'+lbl+\'</button></form>\';'
+            . 'td.innerHTML=\'<form method="post" action="index.php?route=dicepoker" class="mnc-kn-score-form" style="margin:0;"><input type="hidden" name="' . Security::CSRF_FIELD . '" value="\'+csrf+\'"><input type="hidden" name="kn_action" value="score"><input type="hidden" name="field" value="\'+fk+\'"><button type="submit" class="\'+cls+\'">\'+lbl+\'</button></form>\';'
             . '});'
             . '}'
             . '},180);'
@@ -1662,7 +1666,7 @@ final class KniffelRenderer
     }
 
     /**
-     * Erzeugt das dynamische Farb- & Hell-/Dunkelmodus-CSS für das Kniffel-Spielfeld-Popup,
+     * Erzeugt das dynamische Farb- & Hell-/Dunkelmodus-CSS für das Würfelpoker-Spielfeld-Popup,
      * passend zum aktuell gewählten Theme, Design-Switcher-Preset und ACP Style-Studio.
      */
     private static function buildPopupThemeCss(App $app, string $popupTpl): string

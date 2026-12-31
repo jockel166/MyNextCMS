@@ -488,18 +488,18 @@ final class StatusService
 
         if (!empty($cfg['cs_games'])) {
             try {
-                $kt = $db->table('plug_kniffel_games');
+                $kt = $db->table('plug_dicepoker_games');
                 $kCnt = (int)($db->fetchValue("SELECT COUNT(*) FROM {$kt} WHERE is_active = 0 AND is_deleted = 0 AND total_score > 0") ?? 0);
                 $out[] = [
                     'key' => 'games',
-                    'title' => 'Spiele (Kniffel)',
-                    'url' => 'index.php?route=kniffel',
+                    'title' => 'Spiele (Würfelpoker)',
+                    'url' => 'index.php?route=dicepoker',
                     'rows' => [
                         ['label' => 'Spiele:', 'value' => self::fmt($kCnt)],
                     ],
                 ];
             } catch (Throwable) {
-                // Kniffel nicht installiert
+                // Würfelpoker nicht installiert
             }
         }
 

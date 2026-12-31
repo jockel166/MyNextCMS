@@ -9873,3 +9873,32 @@ Umsetzung des Praxis-Feedbacks (inkl. Smartphone-Querformat-Screenshot) in 4 abg
   - `https://doku.mynextcms.com/`: `HTTP 200`, Build-218-Changelog live.
   - `https://mynextgaming.de/`: `13/13` Core-/Layout-Dateien synchron via cPanel-API aktualisiert, `HTTP 200`, Demo-Mode inaktiv.
   - `https://github.com/jockel166/MyNextCMS`: Neutraler Code-Commit + aktualisierte Release-Assets (`v1.0.0`) gepusht.
+
+
+
+---
+
+## Schritt 384 – 2026-12-31: Markenrechtliche Komplett-Bereinigung – AddOn „Würfelpoker“ (`games-dicepoker`, 5er-Pasch) & 100 % prozedurale WebAudio-Sound-Engine
+
+### Ziel
+Vollständige, rückstandsfreie Entfernung des markenrechtlich geschützten Namens (*Schmidt Spiele GmbH*, Klasse 9/28) aus der gesamten Codebasis, allen Release-ZIPs, der Dokumentation, der Live-Demo, GitHub sowie der Live-Referenz `mynextgaming.de` – bei gleichzeitiger Ablösung jeglicher alter MP3-Verweise durch eine 100 % eigene, realistische HTML5-WebAudio-Synthese und 100 % verlustfreier Übernahme aller bestehenden Highscores.
+
+### Durchgeführte Maßnahmen
+- **Plugin-Umbenennung & Clean-Room-WebAudio (`upload_files/plugins/games-dicepoker/`):**
+  - `plugins/games-kniffel/` vollständig entfernt und durch `plugins/games-dicepoker/` ersetzt (`MyNextCMS\Plugins\GamesDicePoker\`, `DicePokerService`, `DicePokerRenderer`, `DicePokerAdminRenderer`).
+  - Tabellen `mnc_plug_dicepoker_games` (Spalten `f_five_kind`, `bonus_five_kind`) & `mnc_plug_dicepoker_comments`, Routen `dicepoker` / `dicepoker-popup` / `dicepoker-api` / `dicepoker-admin`, Widget `dicepoker_box`, Profil-Tab `dicepoker`, Recht `plugin.games_dicepoker`.
+  - Spieltitel **`Würfelpoker (Spiele-Ecke 2.0)`**, 50-Punkte-Feld **`5er-Pasch`**, Zusatzbonus **`Bonus-5er-Pasch`**.
+  - **100 % prozedurale WebAudio-Sound-Engine** in `DicePokerRenderer.php`: entfernt sämtliche MP3-Abfragen (`uploads/...-sounds/`), erzeugt stattdessen realistische Würfelbecher-Klappergeräusche (Bandpass-gefilterte Rausch-Bursts + Holz-Klicks), Halte-Klicks, 0-Punkte-Ton und 5er-Pasch-Fanfare vollständig mathematisch im Browser (0 KB Fremd-Audio, 0 Urheberrechtsrisiko).
+- **Querverweise, Doku & Tests bereinigt:**
+  - `upload_files/app/Admin/PluginsController.php`, `upload_files/plugins/extended-status/StatusService.php` & `StatusRenderer.php`, `docs/index.html`, `docs/img/demo_dicepoker.png` (`960×540` frisch aus `demo.mynextcms.com/dicepoker`), `INSTALLATIONSANLEITUNG.htm`, `README.md`.
+  - `tests/run_tests.php`: alle AddOn-Tests auf `games-dicepoker` / `Würfelpoker` umgestellt + neuer Test **#219** (dauerhafter Marken- & Pure-WebAudio-Clean-Room-Guard über ganz `upload_files/`).
+- **Verlustfreie Live-Migrationen & Aufräumen aller 5 Instanzen:**
+  - **`https://mynextgaming.de/`:** `21/21` Dateien ins echte Webroot (`/home/trmqwcje/public_html/mynextcms`) ausgerollt, **alle `17.014/17.014` Spiele/Highscores & `6/6` Kommentare 100 % verlustfrei migriert**, alten Plugin-Ordner (`5` Dateien) sowie alte Flash-AddOn-MP3s (`uploads/kniffel-sounds/`, `6` Dateien) rückstandsfrei entfernt.
+  - **`https://demo.mynextcms.com/`:** `7/7` Demo-Spiele & `2/2` Kommentare migriert, alten Plugin-Ordner entfernt, Golden-Snapshot (`/home/kqkzovjx/private_backups/demo_golden_snapshot.sql.gz`, `38,6 KB`) neu erzeugt.
+  - **`https://mynextcms.com/`:** Download `#18` auf `AddOn: Würfelpoker (Spiele-Ecke 2.0) (v1.0.0)` inkl. `MyNextCMS-Addon-games-dicepoker-1.0.0.zip` (`60,1 KB`) & `demo_dicepoker.png` umgestellt, alte ZIP- und Bilddateien gelöscht, Texte bereinigt.
+  - **`https://doku.mynextcms.com/`:** Aktualisierte `index.html` + `img/demo_dicepoker.png` live, altes Bild entfernt.
+  - **`https://github.com/jockel166/MyNextCMS`:** Atomarer Commit (löscht alte Plugin-Dateien & `demo_kniffel.png`, fügt `games-dicepoker/` & `demo_dicepoker.png` hinzu) + Release `v1.0.0` Assets (`MyNextCMS-1.0.0.zip`) aktualisiert.
+
+### Verifikation
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`219/219` Tests bestanden**, **`0` Warnungen/Deprecations**, **`0` geschützte Würfelspiel-Marken in `upload_files/`**.
+- **Live verifiziert (`HTTP 200`, `FATAL=NO`):** `https://demo.mynextcms.com/dicepoker`, `https://mynextgaming.de/dicepoker`, `https://mynextcms.com/downloads/18`, `https://doku.mynextcms.com/img/demo_dicepoker.png`.
