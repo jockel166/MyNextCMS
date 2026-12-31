@@ -109,4 +109,29 @@
         }, { rootMargin: '-18% 0px -70% 0px' });
         sections.forEach(function (s) { if (s.id) { io.observe(s); } });
     }
+
+    // Lokale Klick-Lightbox für Handbuch-Screenshots (0 CDNs)
+    var shotLinks = Array.prototype.slice.call(document.querySelectorAll('[data-d-lightbox="1"]'));
+    if (shotLinks.length) {
+        var lb = document.createElement('div');
+        lb.className = 'd-lightbox';
+        lb.innerHTML = '<button type="button" class="d-lightbox-close" aria-label="Schließen">&times;</button>'
+            + '<div class="d-lightbox-box"><img src="" alt=""><div class="d-lightbox-cap"></div></div>';
+        document.body.appendChild(lb);
+        var lbImg = lb.querySelector('img');
+        var lbCap = lb.querySelector('.d-lightbox-cap');
+        var lbClose = lb.querySelector('.d-lightbox-close');
+        function closeLb() { lb.classList.remove('is-open'); }
+        lb.addEventListener('click', function (ev) { if (ev.target === lb || ev.target === lbClose) { closeLb(); } });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeLb(); } });
+        shotLinks.forEach(function (a) {
+            a.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                lbImg.src = a.getAttribute('href') || '';
+                lbImg.alt = a.getAttribute('title') || '';
+                lbCap.textContent = a.getAttribute('title') || '';
+                lb.classList.add('is-open');
+            });
+        });
+    }
 })();
