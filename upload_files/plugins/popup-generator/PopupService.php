@@ -27,19 +27,19 @@ final class PopupService
     public static function soundPresets(): array
     {
         return [
-            'uploads/popup/Ring.mp3' => 'Standard: Ring.mp3',
-            'uploads/popup/1.mp3'    => '1. "Hallo, Sie haben Post" (Kaya Yanar)',
-            'uploads/popup/2.mp3'    => '2. "Sie haben Post" (AOL-Stimme)',
-            'uploads/popup/3.mp3'    => '3. "Neue Nachricht"',
-            'uploads/popup/4.mp3'    => '4. "Neue Nachrichten liegen auf dem Server"',
-            'uploads/popup/5.mp3'    => '5. "There is one message..."',
-            'uploads/popup/6.mp3'    => '6. "Brücke an Captain. Es kommt eine Nachricht herein"',
-            'uploads/popup/7.mp3'    => '7. "Hey, du hest Post kregen"',
-            'uploads/popup/8.mp3'    => '8. "I got mail"',
-            'uploads/popup/9.mp3'    => '9. "You\'ve got mail"',
-            'uploads/popup/10.mp3'   => '10. "Master, I have mail for you"',
-            'uploads/popup/11.mp3'   => '11. "Post ist daar"',
-            'uploads/popup/12.mp3'   => '12. "Achtung! SMS von der Ostfront"',
+            'uploads/popup/Ring.mp3' => 'Standard: Hinweiston (Ring.mp3)',
+            'uploads/popup/1.mp3'    => '1. Benachrichtigungston 1 (1.mp3)',
+            'uploads/popup/2.mp3'    => '2. Benachrichtigungston 2 (2.mp3)',
+            'uploads/popup/3.mp3'    => '3. Neue Nachricht (3.mp3)',
+            'uploads/popup/4.mp3'    => '4. Sanfter Zweiklang (4.mp3)',
+            'uploads/popup/5.mp3'    => '5. Heller Glockenton (5.mp3)',
+            'uploads/popup/6.mp3'    => '6. Kurzer Signalton (6.mp3)',
+            'uploads/popup/7.mp3'    => '7. Posteingang-Ton (7.mp3)',
+            'uploads/popup/8.mp3'    => '8. Dezenter Ping (8.mp3)',
+            'uploads/popup/9.mp3'    => '9. Klassischer Meldeton (9.mp3)',
+            'uploads/popup/10.mp3'   => '10. Dreiklang-Hinweis (10.mp3)',
+            'uploads/popup/11.mp3'   => '11. Kompakter Klickton (11.mp3)',
+            'uploads/popup/12.mp3'   => '12. Eigener Hinweiston (12.mp3)',
         ];
     }
 

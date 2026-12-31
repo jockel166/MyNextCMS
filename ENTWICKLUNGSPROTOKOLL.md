@@ -9921,3 +9921,28 @@ Behebung der im Smartphone-Hochformat-Screenshot gemeldeten Überlappung in der 
 ### Verifikation & Synchron-Deploy
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`220/220` Tests bestanden**, **`0` Warnungen/Deprecations**.
 - **Synchron ausgerollt auf:** `https://mynextcms.com/`, `https://demo.mynextcms.com/`, `https://mynextgaming.de/` & `https://github.com/jockel166/MyNextCMS` (inkl. aktualisierter `MyNextCMS-1.0.0-Core.zip` & `MyNextCMS-1.0.0.zip`).
+
+
+
+---
+
+## Schritt 386 – 2026-12-31: Realistischer 2-Phasen-WebAudio-Würfelton (`Würfelpoker`) & Vollständiges Urheberrechts-/Marken-Audit (`Popup-Generator` bereinigt)
+
+### Ziel
+1. Wiederherstellung eines lauten, klaren, realistischen Würfeltons für **Würfelpoker** (`games-dicepoker`) – 100 % eigenständig per HTML5 Web Audio API ohne fremde MP3-Dateien.
+2. Vollständige Urheberrechts-, Marken- & Lizenzprüfung über sämtliche Dateien, Assets, Icons, Avatare, Plugins, Themes & Dokumentationen in `MyNextCMS`.
+
+### Durchgeführte Maßnahmen & Audit-Ergebnis
+- **Realistische 2-Phasen-Würfel-Sound-Engine (`upload_files/plugins/games-dicepoker/DicePokerRenderer.php`):**
+  - Master-Kompressor (`DynamicsCompressorNode` + `GainNode 1.75`) für kräftige, klare Wiedergabe auf Desktop- & Smartphone-Lautsprechern.
+  - Async-sicheres `c.resume().then(...)`, sodass bereits der allererste Klick zuverlässig abgespielt wird.
+  - **2-Phasen-Würfelwurf (`dice`, ~1,05 s synchron zur Würfel-Animation):** Phase 1 (*Würfelbecher schütteln*: 6 hohle Holz-/Becher-Schläge) → Phase 2 (*5 Würfel fallen & kullern auf dem Spieltisch aus*: 9 realistisch abbremsende, leiser werdende Holz-/Elfenbein-Klicks); plus kräftiger Halte-Ton, 0-Punkte-Ton, 5er-Pasch-Fanfare und Spielende-Applaus.
+  - DOM-ID `kpBonusWürfelpoker` auf ASCII `kpBonusFiveKind` bereinigt.
+- **Vollständiges Urheberrechts- & Marken-Audit über `upload_files/`:**
+  - **Fremdcode / CDNs / Fonts / Icons / Binär-Assets:** `0` PHPKIT-/Fremdcode-Reste, `0` geschützte Würfelspiel-Marken, `0` externe CDNs/Fonts/Icons, alle `36` Avatare & Kategoriebilder sind selbst generierte Clean-Room-SVGs, `0` fremde Audio-/Bilddateien im öffentlichen Paket.
+  - **Gefundener & sofort behobener Altlast-Punkt in `upload_files/plugins/popup-generator/PopupService.php`:** Die 12 historischen Sound-Preset-Bezeichnungen enthielten noch fremde Personen-/Markennamen (*„Kaya Yanar“*, *„AOL-Stimme“*, *„Ostfront“*). Alle 12 Preset-Labels wurden auf 100 % neutrale, eigenständige Bezeichnungen umgestellt (`tests/run_tests.php` Test **#172.3** & **#219.4** angepasst/erweitert).
+  - **Einordnung externer Schnittstellen-Namen:** Kompatibilitätsangaben wie *YouTube*, *Vimeo*, *Twitch*, *TeamSpeak 3*, *Discord*, *OpenStreetMap*, *PayPal* oder Gameserver-Protokolle (*Call of Duty*, *Counter-Strike*, *Battlefield*) sind zulässige beschreibende/nominative Schnittstellen-Hinweise (§ 23 MarkenG), keine eigenen Produkt- oder Markennamen.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`220/220` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Synchron ausgerollt auf:** `https://mynextcms.com/`, `https://demo.mynextcms.com/`, `https://mynextgaming.de/` & `https://github.com/jockel166/MyNextCMS` (inkl. aktualisierter ZIPs `MyNextCMS-1.0.0.zip`, `MyNextCMS-Addon-games-dicepoker-1.0.0.zip` & `MyNextCMS-Addon-popup-generator-1.0.0.zip`).

@@ -14142,7 +14142,7 @@ $test('172. AddOn #20 popup-generator v2.0.0: Gast-, PN- & Foren-Popup, HTML5-Au
     foreach (['', 'pm', 'forum', 'register'] as $pv) {
         $q = $pv !== '' ? ['route' => 'popup-generator', 'preview' => $pv] : ['route' => 'popup-generator'];
         $rAcp = $adminLive->handle(new Request($q, [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
-        $assert($rAcp->status() === 200 && str_contains($rAcp->body(), 'Achtung! SMS von der Ostfront'), '172.3 ACP Seite & Vorschau ' . $pv);
+        $assert($rAcp->status() === 200 && str_contains($rAcp->body(), 'Eigener Hinweiston (12.mp3)'), '172.3 ACP Seite & Vorschau ' . $pv);
     }
 
     // 4) Gast-Registrierungs-Popup (mit langsamem Ausblenden 850ms; nicht auf route=register)
@@ -16385,8 +16385,17 @@ $test('219. Würfelpoker (games-dicepoker): 0 geschützte Würfelspiel-Marken in
         str_contains($dpSvc, "'f_five_kind'")
         && str_contains($dpSvc, "'5er-Pasch'")
         && str_contains($dpRen, 'createBiquadFilter')
+        && str_contains($dpRen, 'dieBounce')
+        && str_contains($dpRen, 'createDynamicsCompressor')
         && !str_contains($dpRen, '.mp3'),
-        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale WebAudio-Synthese ohne externe MP3-Dateien'
+        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale 2-Phasen-WebAudio-Würfel-Synthese ohne externe MP3-Dateien'
+    );
+    $popSvc = (string)file_get_contents(MNC_PLUGINS . '/popup-generator/PopupService.php');
+    $assert(
+        !str_contains($popSvc, 'Kaya Yanar')
+        && !str_contains($popSvc, 'AOL')
+        && !str_contains($popSvc, 'Ostfront'),
+        '219.4 Popup-Generator enthält keinerlei fremde Personen-/Markennamen in den Sound-Presets'
     );
 });
 
