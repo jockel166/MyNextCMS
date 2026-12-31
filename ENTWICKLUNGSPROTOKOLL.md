@@ -9946,3 +9946,22 @@ Behebung der im Smartphone-Hochformat-Screenshot gemeldeten Überlappung in der 
 ### Verifikation & Synchron-Deploy
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`220/220` Tests bestanden**, **`0` Warnungen/Deprecations**.
 - **Synchron ausgerollt auf:** `https://mynextcms.com/`, `https://demo.mynextcms.com/`, `https://mynextgaming.de/` & `https://github.com/jockel166/MyNextCMS` (inkl. aktualisierter ZIPs `MyNextCMS-1.0.0.zip`, `MyNextCMS-Addon-games-dicepoker-1.0.0.zip` & `MyNextCMS-Addon-popup-generator-1.0.0.zip`).
+
+
+
+---
+
+## Schritt 387 – 2026-12-31: Würfelpoker-Audio-Feinschliff – 5 unabhängige Physik-Würfel-Kollisionen statt gleichmäßigem Ticken
+
+### Ziel
+Ersetzen der noch zu regelmäßig abbremsenden Klick-Folge (Glücksrad-Eindruck) durch eine physikalisch modellierte **5-Würfel-Kollisions-Synthese** in `DicePokerRenderer.php` (100 % Clean-Room HTML5 Web Audio API, 0 externe Dateien).
+
+### Umsetzung
+- `upload_files/plugins/games-dicepoker/DicePokerRenderer.php`:
+  - `dieHit()` simuliert ultra-kurze, trockene Acryl-/Elfenbein-Aufprall-Transienten (`8–14 ms` Impulsrauschen + 2 feste Modalfrequenzen `2,1–5,4 kHz` ohne tonales Auf-/Ab-Pitchen + dezenter Tisch-Thud).
+  - Jeder der **5 Würfel** fällt mit eigener Startzeit, eigener Sprunghöhe und eigenem Abprall-Faktor (`0,48–0,66`) inkl. zufälliger Würfel-auf-Würfel-Doppelklicks (`11–20 ms`), sodass ein echtes, lebendiges, chaotisches Würfel-Klappern entsteht (kein regelmäßiges Rad-Ticken mehr).
+- `tests/run_tests.php`: Test **#219.3** auf `dieHit` aktualisiert.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** `267/267` PHP-Dateien fehlerfrei · `220/220` Tests bestanden · `0` Warnungen.
+- **Synchron live ausgerollt auf:** `mynextgaming.de`, `demo.mynextcms.com`, `mynextcms.com` (inkl. ZIPs) & GitHub.

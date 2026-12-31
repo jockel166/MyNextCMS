@@ -16385,10 +16385,10 @@ $test('219. Würfelpoker (games-dicepoker): 0 geschützte Würfelspiel-Marken in
         str_contains($dpSvc, "'f_five_kind'")
         && str_contains($dpSvc, "'5er-Pasch'")
         && str_contains($dpRen, 'createBiquadFilter')
-        && str_contains($dpRen, 'dieBounce')
+        && str_contains($dpRen, 'dieHit')
         && str_contains($dpRen, 'createDynamicsCompressor')
         && !str_contains($dpRen, '.mp3'),
-        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale 2-Phasen-WebAudio-Würfel-Synthese ohne externe MP3-Dateien'
+        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale 5-Würfel-Physik-WebAudio-Synthese ohne externe MP3-Dateien'
     );
     $popSvc = (string)file_get_contents(MNC_PLUGINS . '/popup-generator/PopupService.php');
     $assert(
