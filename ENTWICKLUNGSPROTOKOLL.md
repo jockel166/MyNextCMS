@@ -9902,3 +9902,22 @@ Vollständige, rückstandsfreie Entfernung des markenrechtlich geschützten Name
 ### Verifikation
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`219/219` Tests bestanden**, **`0` Warnungen/Deprecations**, **`0` geschützte Würfelspiel-Marken in `upload_files/`**.
 - **Live verifiziert (`HTTP 200`, `FATAL=NO`):** `https://demo.mynextcms.com/dicepoker`, `https://mynextgaming.de/dicepoker`, `https://mynextcms.com/downloads/18`, `https://doku.mynextcms.com/img/demo_dicepoker.png`.
+
+
+
+---
+
+## Schritt 385 – 2026-12-31: Mobiler ACP-Header ohne Überlappung (`<= 820px`), Außenklick-Drawer & Demo-Dashboard-Feinschliff
+
+### Ziel
+Behebung der im Smartphone-Hochformat-Screenshot gemeldeten Überlappung in der mobilen ACP-Kopfzeile (`.mnc-acp-topbar`: `Demo-Admin`, `Abmelden`, `Private Nachrichten`, `Webseite` schoben sich über den `Menü`-Button und den Seitentitel), Verbesserung des mobilen ACP-Sidebar-Drawers sowie Ausblenden der Backup-Erinnerung im Read-Only-Demo-Modus.
+
+### Geänderte Dateien (4 Dateien)
+- `upload_files/assets/css/acp.css` *(ab `<= 820px` sauberer 2-zeiliger Umbruch der `.mnc-acp-topbar` – Zeile 1: `Menü`-Button + Brand, Zeile 2: Benutzer-Pill & Aktionslinks mit `flex-wrap: wrap`; Sidebar-Drawer auf `top: 0; z-index: 120`, damit er auch unterhalb der Live-Demo-Leiste vollflächig & sauber aufklappt)*
+- `upload_files/assets/js/acp.js` *(mobiler ACP-Sidebar-Drawer schließt nun auch bequem bei Außenklick und `ESC`)*
+- `upload_files/app/Admin/DashboardController.php` *(unterdrückt die gelbe „Backup-Empfehlung“-Warnung im Read-Only-`demo_mode`)*
+- `tests/run_tests.php` *(neuer Test **#220**: `Mobiler ACP-Header (2-zeiliger Umbruch <= 820px ohne Überlappung, Drawer Außenklick & Demo-Backup-Hinweis)`)*
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`220/220` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Synchron ausgerollt auf:** `https://mynextcms.com/`, `https://demo.mynextcms.com/`, `https://mynextgaming.de/` & `https://github.com/jockel166/MyNextCMS` (inkl. aktualisierter `MyNextCMS-1.0.0-Core.zip` & `MyNextCMS-1.0.0.zip`).

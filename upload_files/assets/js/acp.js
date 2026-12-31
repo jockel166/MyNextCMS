@@ -101,13 +101,32 @@
         });
     }
 
-    // Mobiler Sidebar-Drawer
+    // Mobiler Sidebar-Drawer (inkl. Schließen bei Außenklick & ESC)
     var menuToggle = document.getElementById('mncAcpMenuToggle');
     var sidebar = document.getElementById('mncAcpSidebar');
     if (menuToggle && sidebar) {
-        menuToggle.addEventListener('click', function () {
+        function closeSidebar() {
+            sidebar.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        }
+        menuToggle.addEventListener('click', function (ev) {
+            ev.stopPropagation();
             var open = sidebar.classList.toggle('is-open');
             menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (ev) {
+            if (!sidebar.classList.contains('is-open')) {
+                return;
+            }
+            if (ev.target && (sidebar.contains(ev.target) || menuToggle.contains(ev.target))) {
+                return;
+            }
+            closeSidebar();
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                closeSidebar();
+            }
         });
     }
 

@@ -116,7 +116,7 @@ final class DashboardController
             $warnings[] = 'Hinweis: Der globale Wartungsmodus ist derzeit AKTIV (nur Administratoren sehen das Frontend).';
         }
         $backupDays = max(0, min(365, $app->config()->getInt('backup_reminder_days', 14)));
-        if ($backupDays > 0 && ($lastBackup === null || (time() - (int)$lastBackup['created_at']) > $backupDays * 86400)) {
+        if (!$app->isDemoMode() && $backupDays > 0 && ($lastBackup === null || (time() - (int)$lastBackup['created_at']) > $backupDays * 86400)) {
             $warnings[] = 'Backup-Empfehlung: Seit über ' . $backupDays . ' Tagen wurde kein Datenbank-Backup erstellt.';
         }
 

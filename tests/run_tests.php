@@ -16390,6 +16390,21 @@ $test('219. Würfelpoker (games-dicepoker): 0 geschützte Würfelspiel-Marken in
     );
 });
 
+$test('220. Mobiler ACP-Header (2-zeiliger Umbruch <= 820px ohne Überlappung, Drawer Außenklick & Demo-Backup-Hinweis)', function () use ($assert): void {
+    $acpCss = (string)file_get_contents(MNC_ROOT . '/assets/css/acp.css');
+    $acpJs = (string)file_get_contents(MNC_ROOT . '/assets/js/acp.js');
+    $dashSrc = (string)file_get_contents(MNC_ROOT . '/app/Admin/DashboardController.php');
+
+    $assert(
+        str_contains($acpCss, "flex: 1 1 100%;\n        align-items: flex-start;\n        white-space: normal;")
+        && str_contains($acpCss, "width: 100%;\n        flex-wrap: wrap;")
+        && str_contains($acpCss, 'z-index: 120;'),
+        '220.1 ACP-Topbar bricht mobil (<= 820px) sauber 2-zeilig um und Sidebar-Drawer liegt über der Demo-Leiste'
+    );
+    $assert(str_contains($acpJs, 'function closeSidebar()'), '220.2 ACP-Mobil-Drawer schließt sauber bei Außenklick & ESC');
+    $assert(str_contains($dashSrc, '!$app->isDemoMode() && $backupDays > 0'), '220.3 Backup-Erinnerung wird im Read-Only Demo-Modus unterdrückt');
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {
