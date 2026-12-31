@@ -16019,12 +16019,14 @@ $test('215. Strikte Downloadarchiv-Trennung: mynextgaming (1-Spalten-Info-Liste)
     $assert(
         $rMng->status() === 200
         && str_contains($bMng, 'mnc-mng-dl-list')
+        && str_contains($bMng, 'mnc-lnk-card mnc-mng-dl-row')
+        && str_contains($bMng, 'mnc-lnk-head mnc-mng-dl-head')
         && str_contains($bMng, 'mnc-mng-dl-info')
         && str_contains($bMng, 'Benötigter Status')
         && str_contains($bMng, '[Details]')
         && str_contains($bMng, '[Download]')
         && !str_contains($bMng, 'mnc-dl-featured-wrap'),
-        '215.1 Theme mynextgaming rendert die eigene 1-Spalten-Download-Liste mit rechter Info-Spalte'
+        '215.1 Theme mynextgaming rendert die eigene 1-Spalten-Download-Liste mit gerahmten Karten wie bei Verweise & Weblinks'
     );
 
     $cfg->set('site_theme', 'mynextcms');
@@ -16038,6 +16040,142 @@ $test('215. Strikte Downloadarchiv-Trennung: mynextgaming (1-Spalten-Info-Liste)
         '215.2 Theme mynextcms behält unverändert den getrennten 2-Spalten-Download-Hub'
     );
     $_SESSION = [];
+});
+
+// 216. Schritt 380 – Download-Detail-Vorschaubilder unter Downloadserver, ACP-Überblick & referenzsicheres Attachment-Löschen
+$test('216. Download-Bilder unter Downloadserver (Fallback + Deduplizierung), ACP-Überblick & referenzsicheres Löschen', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_name', 'TestPortal380');
+    $cfg->set('site_theme', 'mynextcms');
+    $app = new App($cfg, $db);
+    $app->navigation()->seedDefaults();
+
+    $admId = $app->users()->create([
+        'email' => 'adm380@example.org',
+        'username' => 'Adm380',
+        'password_hash' => Security::hashPassword('AdminPass2026!'),
+        'role_slug' => 'mainadmin',
+        'is_main_admin' => 1,
+        'status' => User::STATUS_ACTIVE,
+    ]);
+
+    // Temporäre große Test-PNG (320x180) und kleine Icon-PNG (48x48) anlegen
+    $tmpDir = MNC_UPLOADS . '/media';
+    if (!is_dir($tmpDir)) {
+        @mkdir($tmpDir, 0755, true);
+    }
+    $bigRel = 'uploads/media/_test380_shot_' . bin2hex(random_bytes(3)) . '.png';
+    $iconRel = 'uploads/media/_test380_small_' . bin2hex(random_bytes(3)) . '.png';
+    $bigFull = MNC_ROOT . '/' . $bigRel;
+    $iconFull = MNC_ROOT . '/' . $iconRel;
+    $gdBig = imagecreatetruecolor(320, 180);
+    imagepng($gdBig, $bigFull);
+    unset($gdBig);
+    $gdIcon = imagecreatetruecolor(48, 48);
+    imagepng($gdIcon, $iconFull);
+    unset($gdIcon);
+
+    try {
+        $now = time();
+        $dlBigId = $db->insert('contents', [
+            'content_type' => 'download',
+            'title' => 'AddOn mit großem Teaser-Shot',
+            'slug' => 'addon-big-shot',
+            'body' => 'Beschreibung',
+            'download_file' => 'uploads/downloads/demo.zip',
+            'download_size' => 10240,
+            'teaser_image' => $bigRel,
+            'status' => 'published',
+            'published_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $dlIconId = $db->insert('contents', [
+            'content_type' => 'download',
+            'title' => 'Download mit kleinem 48px-Icon',
+            'slug' => 'dl-small-icon',
+            'body' => 'Beschreibung',
+            'download_file' => 'uploads/downloads/demo2.zip',
+            'download_size' => 2048,
+            'teaser_image' => $iconRel,
+            'status' => 'published',
+            'published_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        // 1. Großes Teaser-Bild erscheint rechts unter "Bilder zu diesem Download" auch ohne Attachment-Zeile
+        $rBig = $app->handleFrontend(new Request(['route' => 'downloads', 'id' => (string)$dlBigId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $bBig = $rBig->body();
+        $assert(
+            $rBig->status() === 200
+            && str_contains($bBig, 'Bilder zu diesem Download')
+            && str_contains($bBig, $bigRel),
+            '216.1 Großes Download-Teaserbild erscheint unter Downloadserver -> Bilder zu diesem Download'
+        );
+
+        // 2. Kleines 48px-Icon wird NICHT in "Bilder zu diesem Download" oder "Screenshots & Vorschau" hochskaliert
+        $rIcon = $app->handleFrontend(new Request(['route' => 'downloads', 'id' => (string)$dlIconId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $bIcon = $rIcon->body();
+        $assert(
+            $rIcon->status() === 200
+            && !str_contains($bIcon, 'Bilder zu diesem Download')
+            && !str_contains($bIcon, 'mnc-dl-shots-wrap'),
+            '216.2 Kleines 48px-Icon bleibt kompakt im Titel und wird nicht als großes Vorschau-Bild gelistet'
+        );
+
+        // 3. ACP content-edit zeigt großes Teaser-Bild in "Alle Bilder im Überblick"
+        $_SESSION[Auth::SESSION_USER_KEY] = $admId;
+        $admin = new AdminApp(new App($cfg, $db));
+        $rEdit = $admin->handle(new Request(['route' => 'content-edit', 'id' => (string)$dlBigId], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert(
+            $rEdit->status() === 200
+            && str_contains($rEdit->body(), 'Alle Bilder im Überblick')
+            && str_contains($rEdit->body(), $bigRel),
+            '216.3 ACP content-edit zeigt lokales großes Teaser-Bild in Alle Bilder im Überblick'
+        );
+
+        // 4. Referenzsicheres Löschen: geteilte Datei bleibt auf Disk, solange sie noch referenziert wird
+        $att1 = $db->insert('attachments', [
+            'scope' => 'content',
+            'target_id' => $dlBigId,
+            'owner_id' => $admId,
+            'original_name' => 'Shot 1',
+            'stored_name' => $bigRel,
+            'mime_type' => 'image/png',
+            'file_size' => (int)filesize($bigFull),
+            'is_image' => 1,
+            'downloads_count' => 0,
+            'created_at' => $now,
+        ]);
+        $att2 = $db->insert('attachments', [
+            'scope' => 'content',
+            'target_id' => $dlIconId,
+            'owner_id' => $admId,
+            'original_name' => 'Shot 2',
+            'stored_name' => $bigRel,
+            'mime_type' => 'image/png',
+            'file_size' => (int)filesize($bigFull),
+            'is_image' => 1,
+            'downloads_count' => 0,
+            'created_at' => $now,
+        ]);
+        $app->attachments()->deleteAttachment($att2);
+        $assert(is_file($bigFull), '216.4 Geteilte Bilddatei darf beim Löschen einer einzelnen Referenz nicht vom Datenträger gelöscht werden');
+        $db->update('contents', ['teaser_image' => ''], ['id' => $dlBigId]);
+        $app->attachments()->deleteAttachment($att1);
+        $assert(!is_file($bigFull), '216.5 Erst nach Entfernen der letzten Referenz wird die physische Bilddatei gelöscht');
+    } finally {
+        if (is_file($bigFull)) {
+            unlink($bigFull);
+        }
+        if (is_file($iconFull)) {
+            unlink($iconFull);
+        }
+        $_SESSION = [];
+    }
 });
 
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";

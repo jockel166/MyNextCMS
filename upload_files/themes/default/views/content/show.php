@@ -81,6 +81,15 @@ $teaserIsCatIcon = $dlRawTeaser !== '' && (
     || str_contains($dlRawTeaser, '/catimages/')
     || preg_match('/_icon\.(?:jpg|jpeg|png|gif|webp)$/i', basename($dlRawTeaser)) === 1
 );
+if (!$teaserIsCatIcon && $dlRawTeaser !== '' && defined('MNC_ROOT')) {
+    $teaserDisk = MNC_ROOT . '/' . ltrim(str_replace('\\', '/', $dlRawTeaser), '/');
+    if (is_file($teaserDisk)) {
+        $tDim = @getimagesize($teaserDisk);
+        if (is_array($tDim) && (int)($tDim[0] ?? 0) > 0 && (int)$tDim[0] < 240) {
+            $teaserIsCatIcon = true;
+        }
+    }
+}
 $dlLeftIcon = $teaserIsCatIcon ? $dlRawTeaser : $dlCatImg;
 $dlRightIcon = $dlCatImg !== '' ? $dlCatImg : ($teaserIsCatIcon ? $dlRawTeaser : '');
 ?>
@@ -252,10 +261,19 @@ $dlRightIcon = $dlCatImg !== '' ? $dlCatImg : ($teaserIsCatIcon ? $dlRawTeaser :
 
             <?php
             $dlThumbs = [];
+            $seenThumbSrcs = [];
             foreach ($attachments as $att) {
                 if (!empty($att['is_image'])) {
-                    $dlThumbs[] = ['src' => (string)$att['stored_name'], 'title' => (string)$att['original_name']];
+                    $tSrc = (string)$att['stored_name'];
+                    if ($tSrc !== '' && !isset($seenThumbSrcs[$tSrc])) {
+                        $seenThumbSrcs[$tSrc] = true;
+                        $dlThumbs[] = ['src' => $tSrc, 'title' => (string)$att['original_name']];
+                    }
                 }
+            }
+            if ($dlRawTeaser !== '' && !$teaserIsCatIcon && !isset($seenThumbSrcs[$dlRawTeaser])) {
+                $seenThumbSrcs[$dlRawTeaser] = true;
+                $dlThumbs[] = ['src' => $dlRawTeaser, 'title' => (string)$item['title'] . ' – Vorschau'];
             }
             ?>
             <?php if ($dlThumbs !== []): ?>

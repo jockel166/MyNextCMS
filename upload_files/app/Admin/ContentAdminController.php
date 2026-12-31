@@ -514,13 +514,39 @@ final class ContentAdminController
 
         $attachments = $existing !== null ? $app->contents()->listAttachments((int)$existing['id']) : [];
 
-        // Auch im Text referenzierte lokale Content-Teaser-/Medienbilder (z. B. [img]/[IMGLIGHT]/[lightbox]) in „Alle Bilder im Überblick“ anzeigen
-        if ($existing !== null && !empty($existing['body'])) {
+        // Auch lokales Teaser-Vorschaubild (kein Kategorie-Icon) sowie im Text referenzierte Medienbilder in „Alle Bilder im Überblick“ anzeigen
+        if ($existing !== null) {
             $seenPaths = [];
             foreach ($attachments as $at) {
                 $seenPaths[ltrim(str_replace('\\', '/', (string)($at['stored_name'] ?? '')), '/')] = true;
             }
-            if (preg_match_all('/\[(?:img|imgl|imgr|imglight|lightbox)(?:=([^\]]+))?\]([^\[]+)\[\/(?:img|imgl|imgr|imglight|lightbox)\]/i', (string)$existing['body'], $bm, PREG_SET_ORDER)) {
+            $teaserCand = ltrim(str_replace('\\', '/', trim((string)($existing['teaser_image'] ?? ''))), '/');
+            if (
+                $teaserCand !== ''
+                && !str_contains($teaserCand, '..')
+                && !isset($seenPaths[$teaserCand])
+                && str_starts_with($teaserCand, 'uploads/')
+                && !str_starts_with($teaserCand, 'uploads/catimages/')
+                && preg_match('/\.(?:jpe?g|png|gif|webp)$/i', $teaserCand) === 1
+                && preg_match('/_icon\.(?:jpe?g|png|gif|webp)$/i', basename($teaserCand)) !== 1
+            ) {
+                $teaserDisk = MNC_ROOT . '/' . $teaserCand;
+                if (is_file($teaserDisk)) {
+                    $tDim = @getimagesize($teaserDisk);
+                    $isSmallIcon = is_array($tDim) && (int)($tDim[0] ?? 0) > 0 && (int)$tDim[0] < 240;
+                    if (!$isSmallIcon) {
+                        $seenPaths[$teaserCand] = true;
+                        array_unshift($attachments, [
+                            'id' => 0,
+                            'stored_name' => $teaserCand,
+                            'original_name' => basename($teaserCand),
+                            'is_image' => 1,
+                            'is_inline_ref' => 1,
+                        ]);
+                    }
+                }
+            }
+            if (!empty($existing['body']) && preg_match_all('/\[(?:img|imgl|imgr|imglight|lightbox)(?:=([^\]]+))?\]([^\[]+)\[\/(?:img|imgl|imgr|imglight|lightbox)\]/i', (string)$existing['body'], $bm, PREG_SET_ORDER)) {
                 foreach ($bm as $match) {
                     foreach ([(string)($match[2] ?? ''), (string)($match[1] ?? '')] as $candRaw) {
                         $cand = ltrim(str_replace('\\', '/', trim($candRaw)), '/');

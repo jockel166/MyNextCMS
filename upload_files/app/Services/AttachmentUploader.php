@@ -203,11 +203,24 @@ final class AttachmentUploader
         if ($row === null) {
             return false;
         }
-        $full = $this->resolvePath((string)$row['stored_name']);
-        if ($full !== null) {
-            @unlink($full);
-        }
+        $storedName = (string)$row['stored_name'];
         $this->db->delete('attachments', ['id' => $id]);
+
+        // Physische Datei nur entfernen, wenn kein anderer Anhang und kein Inhalt (teaser_image) sie noch nutzt
+        $stillInAtts = (int)$this->db->fetchValue(
+            'SELECT COUNT(*) FROM ' . $this->db->table('attachments') . ' WHERE stored_name = ?',
+            [$storedName]
+        );
+        $stillInTeaser = (int)$this->db->fetchValue(
+            'SELECT COUNT(*) FROM ' . $this->db->table('contents') . ' WHERE teaser_image = ?',
+            [$storedName]
+        );
+        if ($stillInAtts === 0 && $stillInTeaser === 0) {
+            $full = $this->resolvePath($storedName);
+            if ($full !== null) {
+                @unlink($full);
+            }
+        }
         return true;
     }
 }
