@@ -34,6 +34,7 @@ $acpUnreadPm = (int)($unreadPmCount ?? 0);
     <style><?= $roleCssVariables ?></style>
 </head>
 <body class="mnc-acp-body">
+<?= $demoBarHtml ?? '' ?>
 <header class="mnc-acp-topbar">
     <div class="mnc-acp-topbar-left">
         <button type="button" id="mncAcpMenuToggle" class="mnc-acp-menu-toggle" aria-expanded="false" aria-controls="mncAcpSidebar">

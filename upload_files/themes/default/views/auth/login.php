@@ -5,11 +5,48 @@ declare(strict_types=1);
 /** @var string $identifier */
 /** @var bool $rememberMe */
 /** @var bool $registrationEnabled */
+/** @var bool|null $isDemoMode */
+/** @var array<string, array{key: string, label: string, identifier: string, password: string, role_label: string}>|null $demoAccounts */
 /** @var callable $e */
 /** @var callable $t */
 
 $rememberMe = (bool)($rememberMe ?? true);
+$isDemoMode = !empty($isDemoMode);
+$demoAccounts = is_array($demoAccounts ?? null) ? $demoAccounts : [];
 ?>
+<?php if ($isDemoMode && $demoAccounts !== []): ?>
+<section class="mnc-card" style="margin-bottom:1rem;border-left:4px solid #f59e0b;padding:1rem 1.15rem;">
+    <h2 style="margin:0 0 0.45rem;font-size:1.05rem;">Live-Demo Zugänge (Nur-Lesen-Modus)</h2>
+    <p class="mnc-muted" style="margin:0 0 0.85rem;font-size:0.86rem;">
+        Testen Sie MyNextCMS direkt als <strong>Demo-Benutzer</strong> oder werfen Sie als <strong>Demo-Administrator</strong> einen vollständigen Blick ins Admin-CP (ACP). Änderungen, Uploads, E-Mails und Löschvorgänge sind deaktiviert.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.75rem;">
+        <?php foreach ($demoAccounts as $acc): ?>
+            <div style="padding:0.8rem 0.9rem;border:1px solid var(--mnc-border);border-radius:8px;background:var(--mnc-surface-alt);">
+                <div style="font-weight:700;margin-bottom:0.25rem;"><?= $e($acc['label']) ?></div>
+                <?php if ($acc['role_label'] !== ''): ?>
+                    <div class="mnc-muted" style="font-size:0.78rem;margin-bottom:0.45rem;"><?= $e($acc['role_label']) ?></div>
+                <?php endif; ?>
+                <div style="font-size:0.82rem;line-height:1.5;margin-bottom:0.65rem;">
+                    E-Mail: <code><?= $e($acc['identifier']) ?></code><br>
+                    <?php if ($acc['password'] !== ''): ?>
+                        Passwort: <code><?= $e($acc['password']) ?></code>
+                    <?php endif; ?>
+                </div>
+                <form method="post" action="index.php?route=demo-login" style="margin:0;">
+                    <input type="hidden" name="account" value="<?= $e($acc['key']) ?>">
+                    <?php if ($acc['key'] === 'admin'): ?>
+                        <input type="hidden" name="goto" value="acp">
+                    <?php endif; ?>
+                    <button type="submit" class="mnc-btn mnc-btn-primary mnc-btn-sm">
+                        Direkt als <?= $e($acc['label']) ?> anmelden
+                    </button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
 <section class="mnc-reg-shell mnc-auth-login">
     <div class="mnc-reg-head">
         <h1 class="mnc-reg-title mnc-reg-title-accent"><?= $e($t('auth.login_title')) ?></h1>

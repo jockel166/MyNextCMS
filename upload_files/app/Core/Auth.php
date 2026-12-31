@@ -85,7 +85,8 @@ final class Auth
             return ['ok' => false, 'error' => 'Bitte E-Mail-Adresse und Passwort eingeben.'];
         }
 
-        if (!Security::checkRateLimit('auth_login', $clientIp, 10, 900)) {
+        $isDemo = $this->config->isDemoMode();
+        if (!$isDemo && !Security::checkRateLimit('auth_login', $clientIp, 10, 900)) {
             return ['ok' => false, 'error' => 'Zu viele Anmeldeversuche. Bitte warten Sie 15 Minuten.'];
         }
 
@@ -94,7 +95,9 @@ final class Auth
             : $this->users->findByUsername($cleanId);
 
         if ($user === null || !Security::verifyPassword($password, (string)$user['password_hash'])) {
-            $this->audit(0, 'auth.login_failed', ['identifier' => mb_substr($cleanId, 0, 80)], $clientIp);
+            if (!$isDemo) {
+                $this->audit(0, 'auth.login_failed', ['identifier' => mb_substr($cleanId, 0, 80)], $clientIp);
+            }
             return ['ok' => false, 'error' => 'Sie haben einen falschen Benutzernamen oder ein falsches Passwort eingegeben!'];
         }
 
@@ -109,7 +112,7 @@ final class Auth
         $userId = (int)$user['id'];
 
         // Transparenter Passwort-Rehash (z. B. nach Migration von Legacy-MD5 auf Argon2id/Bcrypt)
-        if (Security::needsRehash((string)$user['password_hash'])) {
+        if (!$isDemo && Security::needsRehash((string)$user['password_hash'])) {
             $newHash = Security::hashPassword($password);
             $this->users->updatePasswordHash($userId, $newHash);
             $user['password_hash'] = $newHash;
@@ -119,26 +122,63 @@ final class Auth
         Security::rotateCsrfToken();
         Session::set(self::SESSION_USER_KEY, $userId);
 
-        $this->users->touchActivity($userId, true);
+        if (!$isDemo) {
+            $this->users->touchActivity($userId, true);
+        }
         $this->currentUser = $user;
         $this->resolved = true;
 
-        $this->audit($userId, 'auth.login', ['username' => (string)$user['username']], $clientIp);
-        $this->events->dispatch('auth.logged_in', $user);
+        if (!$isDemo) {
+            $this->audit($userId, 'auth.login', ['username' => (string)$user['username']], $clientIp);
+            $this->events->dispatch('auth.logged_in', $user);
+        }
+
+        return ['ok' => true, 'user' => $user];
+    }
+
+    /**
+     * 1-Klick-Anmeldung für konfigurierte Demo-Konten (ausschließlich im demo_mode aktiv, 0 DB-Schreibvorgänge).
+     *
+     * @return array{ok: bool, error?: string, user?: array<string, mixed>}
+     */
+    public function loginDemoAccount(string $accountKey): array
+    {
+        if (!$this->config->isDemoMode()) {
+            return ['ok' => false, 'error' => 'Demo-Modus ist nicht aktiviert.'];
+        }
+        $accounts = $this->config->demoAccounts();
+        $cleanKey = strtolower(trim($accountKey));
+        if (!isset($accounts[$cleanKey])) {
+            return ['ok' => false, 'error' => 'Unbekanntes Demo-Konto.'];
+        }
+        $id = $accounts[$cleanKey]['identifier'];
+        $user = str_contains($id, '@')
+            ? $this->users->findByEmail($id)
+            : $this->users->findByUsername($id);
+        if ($user === null || (int)$user['status'] !== User::STATUS_ACTIVE) {
+            return ['ok' => false, 'error' => 'Das gewählte Demo-Konto ist derzeit nicht verfügbar.'];
+        }
+
+        Session::regenerate();
+        Security::rotateCsrfToken();
+        Session::set(self::SESSION_USER_KEY, (int)$user['id']);
+        $this->currentUser = $user;
+        $this->resolved = true;
 
         return ['ok' => true, 'user' => $user];
     }
 
     public function logout(string $clientIp = '127.0.0.1'): void
     {
+        $isDemo = $this->config->isDemoMode();
         $user = $this->user();
-        if ($user !== null) {
+        if ($user !== null && !$isDemo) {
             $this->audit((int)$user['id'], 'auth.logout', [], $clientIp);
             $this->events->dispatch('auth.logged_out', $user);
         }
 
         $sid = session_id();
-        if ($sid !== '') {
+        if ($sid !== '' && !$isDemo) {
             $this->db->delete('sessions', ['session_id' => $sid]);
         }
 

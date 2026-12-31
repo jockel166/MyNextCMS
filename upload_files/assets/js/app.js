@@ -326,4 +326,70 @@
         frame.src = frameUrl;
         document.body.appendChild(frame);
     });
+
+    // 5. Touch- & Mobil-Dropdown-Steuerung: 1. Tipp öffnet Untermenü (ohne sofortige Weiterleitung), 2. Tipp öffnet Link
+    (function () {
+        var isCoarsePointer = function () {
+            try {
+                if (window.matchMedia && (window.matchMedia('(hover: none)').matches || window.matchMedia('(pointer: coarse)').matches)) {
+                    return true;
+                }
+            } catch (e) {}
+            return ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
+        };
+
+        var closeSubItems = function (scope, exceptLi) {
+            var root = scope || document;
+            root.querySelectorAll('.mnc-dropdown-item.is-sub-open').forEach(function (item) {
+                if (exceptLi && (item === exceptLi || item.contains(exceptLi))) {
+                    return;
+                }
+                item.classList.remove('is-sub-open');
+                var link = item.querySelector(':scope > a');
+                if (link) {
+                    link.setAttribute('aria-expanded', 'false');
+                }
+            });
+        };
+
+        document.addEventListener('click', function (ev) {
+            var link = ev.target && ev.target.closest ? ev.target.closest('.mnc-dropdown-item.has-sub > a') : null;
+            if (!link) {
+                if (!ev.target || !ev.target.closest || !ev.target.closest('.mnc-dropdown-bar')) {
+                    closeSubItems(document, null);
+                }
+                return;
+            }
+            var li = link.parentElement;
+            if (!li) {
+                return;
+            }
+            var inCollapsedModNav = !!(li.closest('#mncModNav') && window.innerWidth <= 1180);
+            var inCollapsedMngNav = !!(li.closest('#mncMobNav') && window.innerWidth <= 1024);
+            var inTouchMode = isCoarsePointer() || inCollapsedModNav || inCollapsedMngNav;
+            if (!inTouchMode) {
+                return;
+            }
+
+            var rawHref = (link.getAttribute('href') || '').trim();
+            var isDummyHref = rawHref === '' || rawHref === '#' || rawHref.toLowerCase().indexOf('javascript:') === 0;
+
+            if (!li.classList.contains('is-sub-open')) {
+                ev.preventDefault();
+                closeSubItems(li.closest('.mnc-dropdown-bar') || document, li);
+                li.classList.add('is-sub-open');
+                link.setAttribute('aria-expanded', 'true');
+            } else if (isDummyHref) {
+                ev.preventDefault();
+                li.classList.remove('is-sub-open');
+                link.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                closeSubItems(document, null);
+            }
+        });
+    })();
 })();

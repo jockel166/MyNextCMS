@@ -33,6 +33,46 @@ final class Config
         return $this->installed;
     }
 
+    public function isDemoMode(): bool
+    {
+        return (bool)$this->file('demo_mode', false);
+    }
+
+    /**
+     * Liefert optional konfigurierte Read-Only-Demo-Konten (nur aktiv, wenn demo_mode === true).
+     *
+     * @return array<string, array{key: string, label: string, identifier: string, password: string, role_label: string}>
+     */
+    public function demoAccounts(): array
+    {
+        if (!$this->isDemoMode()) {
+            return [];
+        }
+        $raw = $this->file('demo_accounts', []);
+        if (!is_array($raw)) {
+            return [];
+        }
+        $out = [];
+        foreach ($raw as $key => $entry) {
+            if (!is_string($key) || !is_array($entry)) {
+                continue;
+            }
+            $cleanKey = strtolower(trim((string)preg_replace('/[^a-z0-9_\-]/i', '', $key)));
+            $identifier = trim((string)($entry['identifier'] ?? ''));
+            if ($cleanKey === '' || $identifier === '') {
+                continue;
+            }
+            $out[$cleanKey] = [
+                'key' => $cleanKey,
+                'label' => trim((string)($entry['label'] ?? ucfirst($cleanKey))),
+                'identifier' => $identifier,
+                'password' => (string)($entry['password'] ?? ''),
+                'role_label' => trim((string)($entry['role_label'] ?? '')),
+            ];
+        }
+        return $out;
+    }
+
     /**
      * Liest einen Eintrag aus der Basis-Datei (z. B. "db.host").
      */

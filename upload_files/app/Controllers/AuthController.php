@@ -68,7 +68,39 @@ final class AuthController
             'identifier' => $identifier,
             'rememberMe' => $rememberMe,
             'registrationEnabled' => $this->app->config()->getBool('registration_enabled', true),
+            'isDemoMode' => $this->app->isDemoMode(),
+            'demoAccounts' => $this->app->demoAccounts(),
         ]);
+    }
+
+    /**
+     * 1-Klick-Demo-Anmeldung für Demo-User / Demo-Admin (ausschließlich im demo_mode aktiv).
+     */
+    public function demoLogin(Request $request): Response
+    {
+        if (!$this->app->isDemoMode()) {
+            return $this->app->renderError(404, 'Nicht gefunden', 'Diese Route ist nur im Demo-Modus verfügbar.');
+        }
+
+        $accountKey = strtolower($request->postString('account', 'user'));
+        $goto = strtolower($request->postString('goto', ''));
+        $result = $this->app->auth()->loginDemoAccount($accountKey);
+
+        if (!$result['ok']) {
+            Session::flash('danger', (string)($result['error'] ?? 'Demo-Anmeldung fehlgeschlagen.'));
+            return Response::redirect('index.php?route=login');
+        }
+
+        $user = $result['user'];
+        $roleHint = $this->app->auth()->can('acp.access')
+            ? 'Sie können das gesamte Frontend und das Admin-CP im Nur-Lesen-Modus erkunden.'
+            : 'Sie sind als Demo-Benutzer im Nur-Lesen-Modus angemeldet.';
+        Session::flash('success', 'Willkommen, ' . (string)$user['username'] . '! ' . $roleHint);
+
+        if ($goto === 'acp' && $this->app->auth()->can('acp.access')) {
+            return Response::redirect('admin/index.php?route=dashboard');
+        }
+        return Response::redirect('index.php?route=home');
     }
 
     public function logout(Request $request): Response

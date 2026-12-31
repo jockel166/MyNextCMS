@@ -335,8 +335,8 @@ final class MaintenanceController
     {
         $app = $this->admin->app();
 
-        // Sicheres PHP-Info-Popup (?route=sysinfo&phpinfo=1, nur für Admins mit config.manage)
-        if ($request->getInt('phpinfo', 0) === 1 && $app->auth()->can('config.manage')) {
+        // Sicheres PHP-Info-Popup (?route=sysinfo&phpinfo=1, nur für Admins mit config.manage, im Demo-Modus gesperrt)
+        if ($request->getInt('phpinfo', 0) === 1 && $app->auth()->can('config.manage') && !$app->isDemoMode()) {
             ob_start();
             phpinfo();
             $phpInfoHtml = (string)ob_get_clean();
@@ -393,16 +393,17 @@ final class MaintenanceController
             }
         }
 
+        $isDemo = $app->isDemoMode();
         $info = [
             'cms_version' => Version::NAME . ' ' . Version::VERSION . ' (Build ' . Version::BUILD . ')',
             'php_version' => PHP_VERSION,
             'sapi' => PHP_SAPI,
-            'os' => php_uname('s') . ' ' . php_uname('n') . ' ' . php_uname('r') . ' ' . php_uname('m'),
-            'server_software' => (string)($_SERVER['SERVER_SOFTWARE'] ?? 'CLI / Eingebaut'),
+            'os' => $isDemo ? (PHP_OS_FAMILY . ' (Live-Demo-Server)') : (php_uname('s') . ' ' . php_uname('n') . ' ' . php_uname('r') . ' ' . php_uname('m')),
+            'server_software' => $isDemo ? 'Webserver (geschützt)' : (string)($_SERVER['SERVER_SOFTWARE'] ?? 'CLI / Eingebaut'),
             'server_time' => date('d.m.Y - H:i:s'),
             'db_driver' => strtoupper($driver) . ($dbVersion !== '' ? ' ' . $dbVersion : ''),
             'db_version' => $dbVersion !== '' ? $dbVersion : strtoupper($driver),
-            'db_name' => $dbName,
+            'db_name' => $isDemo ? 'demo_database (geschützt)' : $dbName,
             'db_prefix' => $app->db()->prefix(),
             'db_size_text' => self::formatBytes($dbSizeMnc) . ' (MyNextCMS) / ' . self::formatBytes($dbSizeAll) . ' (gesamt)',
             'memory_limit' => (string)ini_get('memory_limit'),
@@ -491,7 +492,7 @@ final class MaintenanceController
             'dirChecks' => $dirChecks,
             'extStatus' => $extStatus,
             'allLoadedExts' => $allLoadedExts,
-            'canPhpInfo' => $app->auth()->can('config.manage'),
+            'canPhpInfo' => !$isDemo && $app->auth()->can('config.manage'),
             'checks' => Installer::systemCheck(MNC_ROOT)['checks'],
             'tableStats' => $this->admin->backup()->tableStats(),
             'onlineUsers' => $onlineUsers,

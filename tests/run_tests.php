@@ -15493,7 +15493,8 @@ $test('200. Mobile-Audit-Fixes: Popup visualViewport, mynextgaming Menü/Boxen-B
     $cssSrc = (string)file_get_contents(MNC_ROOT . '/themes/mynextgaming/theme.css');
     $laySrc = (string)file_get_contents(MNC_ROOT . '/themes/mynextgaming/views/layout.php');
     $assert(str_contains($cssSrc, 'overflow-x: clip;') && str_contains($cssSrc, '.mnc-mng-mobbar') && str_contains($cssSrc, '.mnc-mng-portal.is-boxes-open') && str_contains($cssSrc, 'order: 3;'), '200.2 mynextgaming theme.css liefert 2-Button Menü/Boxen-Drawer & verhindert Überbreite');
-    $assert(str_contains($laySrc, 'id="mncMobMenuBtn"') && str_contains($laySrc, 'id="mncMobBoxesBtn"') && str_contains($laySrc, 'is-sub-open'), '200.2b layout.php bindet Menü- & Boxen-Buttons inkl. Touch-Submenu-Toggle ein');
+    $appJsSrc = (string)file_get_contents(MNC_ROOT . '/assets/js/app.js');
+    $assert(str_contains($laySrc, 'id="mncMobMenuBtn"') && str_contains($laySrc, 'id="mncMobBoxesBtn"') && str_contains($appJsSrc, 'is-sub-open'), '200.2b layout.php bindet Menü- & Boxen-Buttons ein und app.js steuert Touch-Submenu-Toggle');
     $sqSrc = (string)file_get_contents(MNC_ROOT . '/plugins/clan-squads/SquadService.php');
     $assert(str_contains($sqSrc, '.mnc-sq-tbl.is-kv{display:table;width:100%;') && str_contains($sqSrc, 'min-width:20px;flex-shrink:0;object-fit:contain;'), '200.3 Squad-Statistik-Detailtabelle & Spiele-Icons mobil geschützt');
     $tnSrc = (string)file_get_contents(MNC_ROOT . '/plugins/clan-tournaments/TournamentFrontendRenderer.php');
@@ -16173,6 +16174,184 @@ $test('216. Download-Bilder unter Downloadserver (Fallback + Deduplizierung), AC
         }
         if (is_file($iconFull)) {
             unlink($iconFull);
+        }
+        $_SESSION = [];
+    }
+});
+
+$test('217. Responsive Header (0 px Überlauf <= 1180px), Touch-Dropdowns (has-sub / is-sub-open) & Hero Live-Demo', function () use ($assert): void {
+    $modCss = (string)file_get_contents(MNC_THEMES . '/mynextcms/theme.css');
+    $modLayout = (string)file_get_contents(MNC_THEMES . '/mynextcms/views/layout.php');
+    $modHome = (string)file_get_contents(MNC_THEMES . '/mynextcms/views/home.php');
+    $defLayout = (string)file_get_contents(MNC_THEMES . '/default/views/layout.php');
+    $appJs = (string)file_get_contents(MNC_ROOT . '/assets/js/app.js');
+
+    $assert(
+        str_contains($modCss, '@media (max-width: 1180px)')
+        && str_contains($modCss, '.mnc-mod-nav-toggle')
+        && str_contains($modCss, 'flex-wrap: wrap;')
+        && str_contains($modCss, '.mnc-dropdown-item.is-sub-open > .mnc-submenu'),
+        '217.1 MyNextCMS Modern CSS klappt ab 1180px ein, erlaubt Wrap und unterstützt .is-sub-open'
+    );
+    $assert(
+        str_contains($modLayout, 'id="mncModHeaderNavBtn"')
+        && str_contains($modLayout, 'has-sub')
+        && str_contains($defLayout, 'has-sub')
+        && str_contains($appJs, '.mnc-dropdown-item.has-sub > a'),
+        '217.2 Layouts markieren Untermenüs mit has-sub und app.js steuert Touch-Dropdowns ohne Sofort-Weiterleitung'
+    );
+    $assert(
+        str_contains($modHome, 'https://demo.mynextcms.com/')
+        && str_contains($modHome, 'Live-Demo')
+        && !str_contains($modHome, 'Live-Referenz'),
+        '217.3 Startseiten-Hero verlinkt Live-Demo statt Live-Referenz'
+    );
+});
+
+$test('218. Core Read-Only Live-Demo-Modus (Demo-User & Demo-Admin, Frontend/ACP POST-Sperre, Mailer-/phpinfo-/Backup-Schutz)', function () use ($createTestDb, $assert): void {
+    $tmpCfg = sys_get_temp_dir() . '/mnc_demo_cfg_' . bin2hex(random_bytes(4)) . '.php';
+    file_put_contents($tmpCfg, "<?php\nreturn " . var_export([
+        'installed' => true,
+        'demo_mode' => true,
+        'demo_accounts' => [
+            'user' => [
+                'label' => 'Demo-User',
+                'identifier' => 'user@demo.mynextcms.com',
+                'password' => 'DemoUser2026!',
+                'role_label' => 'Mitglied (Frontend)',
+            ],
+            'admin' => [
+                'label' => 'Demo-Admin',
+                'identifier' => 'admin@demo.mynextcms.com',
+                'password' => 'DemoAdmin2026!',
+                'role_label' => 'Administrator (ACP Nur-Lesen)',
+            ],
+        ],
+        'security' => ['app_secret' => 'demo_test_secret'],
+    ], true) . ";\n");
+
+    try {
+        $db = $createTestDb();
+        $cfg = new Config($tmpCfg);
+        $cfg->set('site_name', 'DemoTestPortal');
+        $cfg->set('site_theme', 'mynextcms');
+        $cfg->set('mail_transport', 'memory');
+
+        $app = new App($cfg, $db);
+        $app->navigation()->seedDefaults();
+
+        $app->users()->create([
+            'email' => 'user@demo.mynextcms.com',
+            'username' => 'Demo-User',
+            'password_hash' => Security::hashPassword('DemoUser2026!'),
+            'role_slug' => 'member',
+            'status' => User::STATUS_ACTIVE,
+        ]);
+        $app->users()->create([
+            'email' => 'admin@demo.mynextcms.com',
+            'username' => 'Demo-Admin',
+            'password_hash' => Security::hashPassword('DemoAdmin2026!'),
+            'role_slug' => 'admin',
+            'status' => User::STATUS_ACTIVE,
+        ]);
+
+        // 1. Demo-Bar auf Startseite & Login-Seite sichtbar
+        $_SESSION = [];
+        $rHome = $app->handleFrontend(new Request(['route' => 'home'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert(
+            $rHome->status() === 200
+            && str_contains($rHome->body(), 'mnc-demo-bar')
+            && str_contains($rHome->body(), 'Demo-User testen')
+            && str_contains($rHome->body(), 'Demo-Admin (ACP)'),
+            '218.1 Frontend rendert Live-Demo-Leiste mit Demo-User & Demo-Admin 1-Klick-Buttons'
+        );
+
+        $rLogin = $app->handleFrontend(new Request(['route' => 'login'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert(
+            $rLogin->status() === 200
+            && str_contains($rLogin->body(), 'user@demo.mynextcms.com')
+            && str_contains($rLogin->body(), 'admin@demo.mynextcms.com'),
+            '218.2 Login-Seite zeigt beide Demo-Zugänge an'
+        );
+
+        // 2. Mailer im Demo-Modus vollständig blockiert
+        $mailOk = $app->mailer()->send('victim@example.org', 'Test', 'Body');
+        $assert(!$mailOk && str_contains($app->mailer()->lastError(), 'Demo-Modus'), '218.3 Mailer blockiert im Demo-Modus alle E-Mails');
+
+        // 3. Frontend POST (z. B. Gästebuch) wird blockiert & schreibt nichts in die DB
+        $gbBefore = (int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('guestbook_entries'));
+        $csrf = Security::csrfToken();
+        $rGbPost = $app->handleFrontend(new Request(
+            ['route' => 'guestbook'],
+            [Security::CSRF_FIELD => $csrf, 'author_name' => 'Spammer', 'message' => 'Test-Eintrag'],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $gbAfter = (int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('guestbook_entries'));
+        $assert($rGbPost->status() === 302 && $gbAfter === $gbBefore, '218.4 Frontend-POST wird im Demo-Modus blockiert (0 DB-Änderungen)');
+
+        // 4. 1-Klick Demo-Admin-Login funktioniert & leitet ins ACP
+        $rDemoAdmin = $app->handleFrontend(new Request(
+            ['route' => 'demo-login'],
+            [Security::CSRF_FIELD => $csrf, 'account' => 'admin', 'goto' => 'acp'],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $assert(
+            $rDemoAdmin->status() === 302
+            && str_contains((string)($rDemoAdmin->headers()['Location'] ?? ''), 'admin/index.php'),
+            '218.5 1-Klick-Anmeldung als Demo-Admin leitet direkt ins ACP'
+        );
+
+        // 5. ACP ist lesbar (GET 200 inkl. Demo-Bar), aber ALLE POSTs, backup-download & phpinfo sind blockiert!
+        $admin = new AdminApp(new App($cfg, $db));
+        $rDash = $admin->handle(new Request(['route' => 'dashboard'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert(
+            $rDash->status() === 200 && str_contains($rDash->body(), 'ACP im <strong>Nur-Lesen-Modus</strong>'),
+            '218.6 ACP-Dashboard ist für Demo-Admin im Nur-Lesen-Modus sichtbar'
+        );
+
+        $csrf2 = Security::csrfToken();
+        $rCfgPost = $admin->handle(new Request(
+            ['route' => 'config'],
+            [Security::CSRF_FIELD => $csrf2, 'site_name' => 'HACKED_SITE'],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $assert(
+            $rCfgPost->status() === 302 && $cfg->getString('site_name') === 'DemoTestPortal',
+            '218.7 ACP-POST wird im Demo-Modus komplett blockiert (Config unverändert)'
+        );
+
+        $rBkDl = $admin->handle(new Request(['route' => 'backup-download', 'file' => 'test.sql'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert($rBkDl->status() === 302, '218.8 ACP backup-download ist im Demo-Modus blockiert');
+
+        $rPhpInfo = $admin->handle(new Request(['route' => 'sysinfo', 'phpinfo' => '1'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert($rPhpInfo->status() === 302, '218.9 ACP sysinfo&phpinfo=1 ist im Demo-Modus blockiert');
+
+        $rSys = $admin->handle(new Request(['route' => 'sysinfo'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+        $assert(
+            $rSys->status() === 200
+            && str_contains($rSys->body(), 'demo_database (geschützt)')
+            && !str_contains($rSys->body(), 'PHP Info Popup öffnen'),
+            '218.10 ACP sysinfo maskiert sensible Server-Daten & verbirgt PHP-Info-Link'
+        );
+
+        // 6. Session-Theme-Wechsel bleibt erlaubt (nur Session, keine DB-Änderung)
+        $rTheme = $app->handleFrontend(new Request(
+            ['route' => 'switch-theme'],
+            [Security::CSRF_FIELD => $csrf2, 'theme_choice' => 'mynextcms:light', 'return_to' => 'index.php?route=home'],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $assert($rTheme->status() === 302 && ($_SESSION['_mnc_theme_choice'] ?? '') === 'mynextcms:light', '218.11 Session-Design-Switcher bleibt im Demo-Modus nutzbar');
+    } finally {
+        if (is_file($tmpCfg)) {
+            @unlink($tmpCfg);
         }
         $_SESSION = [];
     }

@@ -141,7 +141,7 @@ body.mnc-mod-body a:hover {
     max-width: 1320px;
     width: 100%;
     margin: 0 auto;
-    padding: 0 18px;
+    padding: 6px 18px;
     min-height: 64px;
     display: flex;
     align-items: center;
@@ -211,7 +211,7 @@ body.mnc-mod-body a:hover {
 .mnc-mod-nav {
     display: flex;
     align-items: center;
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     min-width: 0;
 }
@@ -223,8 +223,9 @@ body.mnc-mod-body a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    flex-wrap: nowrap;
+    gap: 2px 3px;
+    flex-wrap: wrap;
+    max-width: 100%;
 }
 
 .mnc-mod-nav .mnc-dropdown-item {
@@ -246,17 +247,29 @@ body.mnc-mod-body a:hover {
 }
 
 .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a:hover,
-.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item:hover > a {
-    background: rgba(255, 255, 255, 0.1);
+.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item:hover > a,
+.mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item.is-sub-open > a {
+    background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     text-decoration: none;
+}
+
+.mnc-mod-nav .mnc-dropdown-item > a .mnc-nav-chev {
+    display: inline-block;
+    transition: transform 0.16s ease;
+    font-size: 0.78em;
+    opacity: 0.85;
+}
+
+.mnc-mod-nav .mnc-dropdown-item.is-sub-open > a .mnc-nav-chev {
+    transform: rotate(180deg);
 }
 
 .mnc-mod-nav .mnc-submenu {
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    min-width: 205px;
+    min-width: 210px;
     background: #101c28;
     border: 1px solid #263a4e;
     border-radius: 10px;
@@ -273,9 +286,19 @@ body.mnc-mod-body a:hover {
     left: calc(100% + 4px);
 }
 
-.mnc-mod-nav .mnc-dropdown-item:hover > .mnc-submenu,
-.mnc-mod-nav .mnc-dropdown-item:focus-within > .mnc-submenu {
+.mnc-mod-nav .mnc-dropdown-item.is-sub-open > .mnc-submenu {
     display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mnc-mod-nav .mnc-dropdown-item:hover > .mnc-submenu,
+    .mnc-mod-nav .mnc-dropdown-item:focus-within > .mnc-submenu {
+        display: block;
+    }
+}
+
+.mnc-mod-icon-btn.mnc-mod-nav-toggle {
+    display: none;
 }
 
 .mnc-mod-nav .mnc-submenu a {
@@ -1107,15 +1130,75 @@ body.mnc-mod-body .mnc-home-welcome .mnc-classic-article-body li {
 }
 
 /* =====================================================================
-   6. Responsive (Tablet & Smartphone – 0 px Überlauf)
+   6. Responsive (Tablet, Smartphone Quer-/Hochformat – 0 px Überlauf)
    ===================================================================== */
-@media (max-width: 1240px) {
+@media (max-width: 1260px) {
     .mnc-mod-brand-sub {
         display: none;
     }
     .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
         padding: 6px 8px;
         font-size: 0.81rem;
+    }
+}
+
+@media (max-width: 1180px) {
+    .mnc-mod-header-inner {
+        flex-wrap: wrap;
+        padding: 8px 14px;
+        min-height: 56px;
+        gap: 8px 12px;
+    }
+    .mnc-mod-icon-btn.mnc-mod-nav-toggle {
+        display: inline-flex;
+    }
+    .mnc-mod-icon-btn.mnc-mod-nav-toggle.is-active {
+        background: rgba(45, 212, 191, 0.22);
+        border-color: rgba(45, 212, 191, 0.6);
+        color: #5eead4 !important;
+    }
+    .mnc-mod-nav {
+        display: none;
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: 100%;
+        order: 10;
+        padding: 8px 0 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .mnc-mod-nav.is-open {
+        display: block;
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+    }
+    .mnc-mod-nav .mnc-dropdown-bar {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 2px;
+        width: 100%;
+    }
+    .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
+        width: 100%;
+        justify-content: space-between;
+        padding: 9px 11px;
+        font-size: 0.9rem;
+    }
+    .mnc-mod-nav .mnc-submenu,
+    .mnc-mod-nav .mnc-submenu .mnc-submenu {
+        position: static;
+        box-shadow: none;
+        border: 0;
+        background: rgba(255, 255, 255, 0.06);
+        margin: 2px 0 5px 12px;
+        display: none;
+    }
+    .mnc-mod-nav .mnc-dropdown-item:hover > .mnc-submenu,
+    .mnc-mod-nav .mnc-dropdown-item:focus-within > .mnc-submenu {
+        display: none;
+    }
+    .mnc-mod-nav .mnc-dropdown-item.is-sub-open > .mnc-submenu {
+        display: block;
     }
 }
 
@@ -1133,46 +1216,10 @@ body.mnc-mod-body .mnc-home-welcome .mnc-classic-article-body li {
     .mnc-mod-header-inner {
         padding: 8px 12px;
         min-height: 54px;
-        flex-wrap: wrap;
         gap: 8px;
     }
-    .mnc-mod-brand-sub {
+    .mnc-mod-icon-btn.mnc-mod-nav-toggle {
         display: none;
-    }
-    .mnc-mod-nav {
-        display: none;
-        flex: 1 0 100%;
-        width: 100%;
-        max-width: 100%;
-        order: 10;
-        padding: 8px 0 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .mnc-mod-nav.is-open {
-        display: block;
-        max-height: calc(100vh - 64px);
-        overflow-y: auto;
-    }
-    .mnc-mod-nav .mnc-dropdown-bar {
-        flex-direction: column;
-        align-items: stretch;
-        flex-wrap: nowrap;
-        gap: 2px;
-        width: 100%;
-    }
-    .mnc-mod-nav .mnc-dropdown-bar > .mnc-dropdown-item > a {
-        width: 100%;
-        justify-content: space-between;
-        padding: 9px 10px;
-        font-size: 0.9rem;
-    }
-    .mnc-mod-nav .mnc-submenu,
-    .mnc-mod-nav .mnc-submenu .mnc-submenu {
-        position: static;
-        box-shadow: none;
-        border: 0;
-        background: rgba(255, 255, 255, 0.05);
-        margin: 2px 0 4px 12px;
     }
     .mnc-mod-mobbar {
         display: flex;

@@ -429,9 +429,14 @@ html[data-preset="black"], html[data-preset="dark"] { --mnc-primary: #38bdf8; --
     top: 0;
     left: 100%;
 }
-.mnc-dropdown-item:hover > .mnc-submenu,
-.mnc-dropdown-item:focus-within > .mnc-submenu {
+.mnc-dropdown-item.is-sub-open > .mnc-submenu {
     display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+    .mnc-dropdown-item:hover > .mnc-submenu,
+    .mnc-dropdown-item:focus-within > .mnc-submenu {
+        display: block;
+    }
 }
 .mnc-submenu li > a {
     display: flex;

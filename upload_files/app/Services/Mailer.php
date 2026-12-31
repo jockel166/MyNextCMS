@@ -36,6 +36,10 @@ final class Mailer
     public function send(string $to, string $subject, string $body, bool $isHtml = false, ?string $replyTo = null, ?string $fromNameOverride = null): bool
     {
         $this->lastError = '';
+        if ($this->config->isDemoMode()) {
+            $this->lastError = 'Demo-Modus (Nur-Lesen): Der E-Mail-Versand ist deaktiviert.';
+            return false;
+        }
         $toClean = self::sanitizeHeaderValue($to);
         if (filter_var($toClean, FILTER_VALIDATE_EMAIL) === false) {
             $this->lastError = 'Ungültige Empfänger-E-Mail-Adresse.';

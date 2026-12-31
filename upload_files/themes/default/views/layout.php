@@ -69,12 +69,14 @@ $renderMenuLevel = static function (array $nodes, int $level = 1) use (&$renderM
     $html = '<ul class="' . $cls . '">';
     foreach ($nodes as $node) {
         $children = is_array($node['children'] ?? null) ? $node['children'] : [];
+        $hasSub = $children !== [];
         $target = !empty($node['open_new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
-        $arrow = $children !== [] ? ($level === 1 ? ' &#9662;' : ' &#9656;') : '';
-        $html .= '<li class="mnc-dropdown-item">'
-            . '<a href="' . $e((string)$node['url']) . '"' . $target . '>'
+        $arrow = $hasSub ? ($level === 1 ? ' <span class="mnc-nav-chev" aria-hidden="true">&#9662;</span>' : ' <span class="mnc-nav-chev" aria-hidden="true">&#9656;</span>') : '';
+        $subAttr = $hasSub ? ' aria-haspopup="true" aria-expanded="false"' : '';
+        $html .= '<li class="mnc-dropdown-item' . ($hasSub ? ' has-sub' : '') . '">'
+            . '<a href="' . $e((string)$node['url']) . '"' . $target . $subAttr . '>'
             . $e((string)$node['title']) . $arrow . '</a>';
-        if ($children !== []) {
+        if ($hasSub) {
             $html .= $renderMenuLevel($children, $level + 1);
         }
         $html .= '</li>';

@@ -276,7 +276,7 @@ final class AdminApp
         }
 
         // Optionale zusätzliche ACP-Passwort-Bestätigung, wenn „Automatische Administrationsanmeldung“ auf Nein steht
-        if (!$this->app->config()->getBool('acp_auto_login', true)) {
+        if (!$this->app->isDemoMode() && !$this->app->config()->getBool('acp_auto_login', true)) {
             $uid = (int)$user['id'];
             if ((int)Session::get('_mnc_acp_verified_uid', 0) !== $uid) {
                 $reauthError = '';
@@ -312,6 +312,36 @@ final class AdminApp
                     'errorTitle' => 'CSRF-Prüfung fehlgeschlagen',
                     'errorMessage' => $this->app->translator()->get('error.csrf_invalid'),
                 ], 403);
+            }
+        }
+
+        // Zentraler ACP-Read-Only-Schutz im Live-Demo-Modus (blockiert ALLE POSTs, Backup-Downloads, phpinfo & schreibende GET-Aktionen)
+        if ($this->app->isDemoMode()) {
+            $demoAcpMsg = 'Demo-Modus (Nur-Lesen): Im Demo-Backend können alle Bereiche und Einstellungen eingesehen werden – Speichern, Uploads, Backups und Löschvorgänge sind deaktiviert.';
+            $accept = strtolower($request->server('HTTP_ACCEPT', ''));
+            $safeBack = $this->buildSafeDemoAdminReturnUrl($request, $routeSlug);
+
+            if ($request->isPost()) {
+                if ($request->isAjax() || str_contains($accept, 'application/json')) {
+                    return Response::json(['ok' => false, 'demo' => true, 'error' => $demoAcpMsg], 403);
+                }
+                Session::flash('warning', $demoAcpMsg);
+                return Response::redirect($safeBack);
+            }
+
+            if ($routeSlug === 'backup-download') {
+                Session::flash('warning', 'Demo-Modus (Nur-Lesen): Der Download von Datenbank-Backups ist in der Live-Demo aus Sicherheitsgründen deaktiviert.');
+                return Response::redirect('index.php?route=backup');
+            }
+
+            if (in_array($routeSlug, ['sysinfo', 'systeminfo'], true) && $request->getInt('phpinfo', 0) === 1) {
+                Session::flash('warning', 'Demo-Modus (Nur-Lesen): Das vollständige PHP-Info-Popup ist in der Live-Demo aus Sicherheitsgründen deaktiviert.');
+                return Response::redirect('index.php?route=sysinfo');
+            }
+
+            if ($this->hasMutatingDemoQuery($request)) {
+                Session::flash('warning', $demoAcpMsg);
+                return Response::redirect('index.php?route=' . rawurlencode($routeSlug));
             }
         }
 
@@ -385,7 +415,45 @@ final class AdminApp
         $this->app->refreshActiveTheme();
         $acpPreset = $this->app->resolvedTheme() === 'mynextgaming' ? 'green' : $this->app->resolvedPreset();
         $this->view->share('acpPreset', $acpPreset);
+        $this->view->share('demoBarHtml', $this->app->renderDemoBarHtml(true));
         $this->view->share('t', fn(string $key, array $params = [], ?string $fallback = null): string => $this->app->translator()->get($key, $params, $fallback));
+    }
+
+    private function buildSafeDemoAdminReturnUrl(Request $request, string $routeSlug): string
+    {
+        $targetRoute = $routeSlug;
+        $getMatch = $this->app->adminRouter()->match($targetRoute, 'GET');
+        if ($getMatch === null || !$getMatch['method_allowed']) {
+            $targetRoute = 'dashboard';
+        }
+        $params = ['route' => $targetRoute];
+        foreach (['s', 'tab', 'id', 'type', 'page'] as $k) {
+            $v = $request->getString($k, '');
+            if ($v !== '' && preg_match('/^[a-zA-Z0-9_\-]{1,40}$/', $v) === 1) {
+                $params[$k] = $v;
+            }
+        }
+        return 'index.php?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    private function hasMutatingDemoQuery(Request $request): bool
+    {
+        if ($request->getString('delete', '') !== '' || $request->getString('remove', '') !== '') {
+            return true;
+        }
+        $mutatingWords = ['delete', 'remove', 'drop', 'truncate', 'reset', 'install', 'uninstall', 'activate', 'deactivate', 'toggle', 'purge', 'clear', 'export'];
+        foreach (['action', 'do', 'op', 'cmd'] as $param) {
+            $val = strtolower($request->getString($param, ''));
+            if ($val === '') {
+                continue;
+            }
+            foreach ($mutatingWords as $w) {
+                if (str_contains($val, $w)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

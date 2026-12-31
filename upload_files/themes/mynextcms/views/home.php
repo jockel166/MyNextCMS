@@ -28,9 +28,15 @@ $mode = (string)($frontpageMode ?? 'classic_grid');
         <a class="mnc-mod-hbtn is-ghost" href="index.php?route=gallery">
             <?= Icons::svg('image', 16) ?> Screenshots
         </a>
-        <a class="mnc-mod-hbtn is-ghost" href="https://mynextgaming.de" target="_blank" rel="noopener noreferrer">
-            <?= Icons::svg('globe', 16) ?> Live-Referenz
-        </a>
+        <?php if (isset($app) && $app->isDemoMode()): ?>
+            <a class="mnc-mod-hbtn is-ghost" href="https://mynextcms.com/" target="_blank" rel="noopener noreferrer">
+                <?= Icons::svg('globe', 16) ?> Projektseite
+            </a>
+        <?php else: ?>
+            <a class="mnc-mod-hbtn is-ghost" href="https://demo.mynextcms.com/" target="_blank" rel="noopener noreferrer">
+                <?= Icons::svg('globe', 16) ?> Live-Demo
+            </a>
+        <?php endif; ?>
         <a class="mnc-mod-hbtn is-ghost" href="https://github.com/jockel166/MyNextCMS" target="_blank" rel="noopener noreferrer">
             <?= Icons::svg('code', 16) ?> GitHub
         </a>

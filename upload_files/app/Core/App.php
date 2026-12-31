@@ -161,6 +161,9 @@ final class App
         \MyNextCMS\Services\Bbcode::clearCustomTags();
         $this->bootPlugins();
         $this->events->filter('app.booted', '', ['app' => $this]);
+        if ($this->isDemoMode()) {
+            $this->events->listen('layout.before_header', fn(mixed $html): string => $this->renderDemoBarHtml(false) . (is_string($html) ? $html : ''), 5);
+        }
         $this->bootSmilies();
         $this->events->listen('auth.registered', function (array $payload): void {
             $uname = (string)($payload['username'] ?? 'Unbekannt');
@@ -346,6 +349,9 @@ final class App
     }
 
     public function config(): Config { return $this->config; }
+    public function isDemoMode(): bool { return $this->config->isDemoMode(); }
+    /** @return array<string, array{key: string, label: string, identifier: string, password: string, role_label: string}> */
+    public function demoAccounts(): array { return $this->config->demoAccounts(); }
     public function db(): Database { return $this->db; }
     public function roles(): Role { return $this->roles; }
     public function groups(): Group { return $this->groups; }
@@ -456,19 +462,21 @@ final class App
         $this->captcha->setBypassed($bypassRole !== '' && $this->auth->check() && $this->auth->hasMinRole($bypassRole));
 
         $routeSlug = $this->resolveRouteSlug($request);
-        $this->auth->trackSession($request, $routeSlug);
-        if ($request->method() === 'GET') {
-            try {
-                $this->statsAndBanners->recordVisit(
-                    $routeSlug,
-                    (string)$request->server('HTTP_REFERER', ''),
-                    $request->host(),
-                    $this->config->getBool('stats_tracking_enabled', true),
-                    $this->config->getBool('referer_tracking_enabled', true),
-                    $this->config->getString('referer_filter', '')
-                );
-            } catch (\Throwable) {
-                // Besucherzähler darf Seitenaufruf niemals blockieren
+        if (!$this->isDemoMode()) {
+            $this->auth->trackSession($request, $routeSlug);
+            if ($request->method() === 'GET') {
+                try {
+                    $this->statsAndBanners->recordVisit(
+                        $routeSlug,
+                        (string)$request->server('HTTP_REFERER', ''),
+                        $request->host(),
+                        $this->config->getBool('stats_tracking_enabled', true),
+                        $this->config->getBool('referer_tracking_enabled', true),
+                        $this->config->getString('referer_filter', '')
+                    );
+                } catch (\Throwable) {
+                    // Besucherzähler darf Seitenaufruf niemals blockieren
+                }
             }
         }
 
@@ -571,6 +579,21 @@ final class App
             }
         }
 
+        // Zentraler Read-Only-Schutz im Live-Demo-Modus (erlaubt nur Login, Logout, 1-Klick-Demo-Login & Session-Theme-Wechsel)
+        if ($this->isDemoMode() && $request->isPost()) {
+            $demoAllowedPost = ['login', 'logout', 'demo-login', 'switch-theme'];
+            if (!in_array($routeSlug, $demoAllowedPost, true)) {
+                $msg = 'Demo-Modus (Nur-Lesen): Änderungen, Beiträge, Uploads und E-Mails sind in dieser Live-Demo deaktiviert.';
+                $accept = strtolower($request->server('HTTP_ACCEPT', ''));
+                if ($request->isAjax() || str_contains($accept, 'application/json')) {
+                    return Response::json(['ok' => false, 'demo' => true, 'error' => $msg], 403);
+                }
+                Session::flash('warning', $msg);
+                $redirectTarget = $this->safeDemoBackUrl($request, $routeSlug);
+                return Response::redirect($redirectTarget);
+            }
+        }
+
         $match = $this->frontendRouter->match($routeSlug, $request->method());
         if ($match === null) {
             return $this->renderError(
@@ -624,6 +647,117 @@ final class App
         }
         $scheme = $request->isHttps() ? 'https://' : 'http://';
         return $scheme . $request->host();
+    }
+
+    /**
+     * Ermittelt nach einer blockierten Demo-POST-Anfrage eine sichere Same-Origin-Rücksprung-URL.
+     */
+    private function safeDemoBackUrl(Request $request, string $routeSlug): string
+    {
+        $ref = trim($request->server('HTTP_REFERER', ''));
+        if ($ref !== '') {
+            $parsed = @parse_url($ref);
+            $refHost = strtolower((string)($parsed['host'] ?? ''));
+            $reqHost = preg_replace('/:\d+$/', '', $request->host());
+            if ($refHost !== '' && $refHost === $reqHost) {
+                $path = (string)($parsed['path'] ?? '/');
+                $query = isset($parsed['query']) && $parsed['query'] !== '' ? '?' . (string)$parsed['query'] : '';
+                if (str_starts_with($path, '/')) {
+                    return $path . $query;
+                }
+            }
+        }
+        $getMatch = $this->frontendRouter->match($routeSlug, 'GET');
+        if ($getMatch !== null && $getMatch['method_allowed']) {
+            return 'index.php?route=' . rawurlencode($routeSlug);
+        }
+        return 'index.php?route=home';
+    }
+
+    /**
+     * Rendert die kompakte Live-Demo-Leiste (Frontend & ACP) mit 1-Klick-Demo-User- & Demo-Admin-Login.
+     */
+    public function renderDemoBarHtml(bool $isAdmin = false): string
+    {
+        if (!$this->isDemoMode()) {
+            return '';
+        }
+        $accounts = $this->demoAccounts();
+        $user = $this->auth->user();
+        $prefix = $isAdmin ? '../' : '';
+        $csrf = '<input type="hidden" name="' . Security::CSRF_FIELD . '" value="' . Security::escape(Security::csrfToken()) . '">';
+        $hasUser = isset($accounts['user']);
+        $hasAdmin = isset($accounts['admin']);
+        $canAcp = $user !== null && $this->auth->can('acp.access');
+
+        $css = '<style>'
+            . '.mnc-demo-bar{background:linear-gradient(90deg,#0b2530 0%,#0f3b3a 55%,#132a36 100%);border-bottom:2px solid #f59e0b;color:#eef7f9;font:12.5px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:7px 14px;position:relative;z-index:95;}'
+            . '.mnc-demo-bar-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;}'
+            . '.mnc-demo-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}'
+            . '.mnc-demo-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:#f59e0b;color:#111827;font-weight:800;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}'
+            . '.mnc-demo-txt{color:#d7edf0;font-size:12px;}'
+            . '.mnc-demo-txt strong{color:#ffffff;}'
+            . '.mnc-demo-bar-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}'
+            . '.mnc-demo-bar form{margin:0;display:inline-flex;}'
+            . '.mnc-demo-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#ffffff !important;font:600 11.5px/1.25 inherit;cursor:pointer;text-decoration:none !important;white-space:nowrap;transition:background .14s ease;}'
+            . '.mnc-demo-btn:hover{background:rgba(255,255,255,.2);}'
+            . '.mnc-demo-btn.is-user{background:#0f766e;border-color:#2dd4bf;}'
+            . '.mnc-demo-btn.is-user:hover{background:#118b82;}'
+            . '.mnc-demo-btn.is-admin{background:#b45309;border-color:#fbbf24;}'
+            . '.mnc-demo-btn.is-admin:hover{background:#d97706;}'
+            . '@media(max-width:720px){.mnc-demo-bar{padding:6px 10px;}.mnc-demo-txt{font-size:11.5px;}}'
+            . '</style>';
+
+        $actions = [];
+        if ($user === null) {
+            if ($hasUser) {
+                $actions[] = '<form method="post" action="' . $prefix . 'index.php?route=demo-login">' . $csrf
+                    . '<input type="hidden" name="account" value="user">'
+                    . '<button type="submit" class="mnc-demo-btn is-user">Demo-User testen</button></form>';
+            }
+            if ($hasAdmin) {
+                $actions[] = '<form method="post" action="' . $prefix . 'index.php?route=demo-login">' . $csrf
+                    . '<input type="hidden" name="account" value="admin">'
+                    . '<input type="hidden" name="goto" value="acp">'
+                    . '<button type="submit" class="mnc-demo-btn is-admin">Demo-Admin (ACP)</button></form>';
+            }
+            $actions[] = '<a class="mnc-demo-btn" href="' . $prefix . 'index.php?route=login">Zugangsdaten</a>';
+            $statusText = 'Live-Demo im <strong>Nur-Lesen-Modus</strong> – alles frei ansehen, Änderungen &amp; Uploads deaktiviert, täglicher Auto-Reset.';
+        } else {
+            $uname = Security::escape((string)$user['username']);
+            if ($isAdmin) {
+                $statusText = 'Angemeldet als <strong>' . $uname . '</strong> · ACP im <strong>Nur-Lesen-Modus</strong> (alle Menüs &amp; AddOns einsehbar, Speichern/Löschen gesperrt).';
+                $actions[] = '<a class="mnc-demo-btn is-user" href="../index.php">Zur Demo-Website</a>';
+            } else {
+                $statusText = 'Angemeldet als <strong>' . $uname . '</strong> (Nur-Lesen-Modus · Änderungen deaktiviert).';
+                if ($canAcp) {
+                    $actions[] = '<a class="mnc-demo-btn is-admin" href="admin/index.php">ACP öffnen (Nur-Lesen)</a>';
+                    if ($hasUser) {
+                        $actions[] = '<form method="post" action="index.php?route=demo-login">' . $csrf
+                            . '<input type="hidden" name="account" value="user">'
+                            . '<button type="submit" class="mnc-demo-btn">Zu Demo-User</button></form>';
+                    }
+                } elseif ($hasAdmin) {
+                    $actions[] = '<form method="post" action="index.php?route=demo-login">' . $csrf
+                        . '<input type="hidden" name="account" value="admin">'
+                        . '<input type="hidden" name="goto" value="acp">'
+                        . '<button type="submit" class="mnc-demo-btn is-admin">Zu Demo-Admin (ACP)</button></form>';
+                }
+            }
+            $actions[] = '<form method="post" action="' . $prefix . 'index.php?route=logout">' . $csrf
+                . '<button type="submit" class="mnc-demo-btn">Abmelden</button></form>';
+        }
+
+        return $css
+            . '<div class="mnc-demo-bar" role="region" aria-label="Live-Demo-Hinweis">'
+            . '<div class="mnc-demo-bar-in">'
+            . '<div class="mnc-demo-bar-left">'
+            . '<span class="mnc-demo-badge">Live-Demo &middot; Nur-Lesen</span>'
+            . '<span class="mnc-demo-txt">' . $statusText . '</span>'
+            . '</div>'
+            . '<div class="mnc-demo-bar-acts">' . implode('', $actions) . '</div>'
+            . '</div>'
+            . '</div>';
     }
 
     public static function isIpBanned(string $clientIp, string $banListRaw): bool
@@ -972,6 +1106,7 @@ final class App
 
         // Auth-Routen
         $this->frontendRouter->add('login', fn(Request $r): Response => $authController->login($r), ['GET', 'POST']);
+        $this->frontendRouter->add('demo-login', fn(Request $r): Response => $authController->demoLogin($r), ['POST']);
         $this->frontendRouter->add('logout', fn(Request $r): Response => $authController->logout($r), ['POST']);
         $this->frontendRouter->add('register', fn(Request $r): Response => $authController->register($r), ['GET', 'POST']);
         $this->frontendRouter->add('captcha-image', fn(Request $r): Response => $authController->captchaImage($r), ['GET']);
