@@ -24,6 +24,8 @@
 
 body.mnc-acp-body {
     margin: 0;
+    overflow-x: clip;
+    max-width: 100%;
     background: var(--mnc-acp-bg);
     color: var(--mnc-acp-text);
     font-family: Tahoma, Verdana, Arial, system-ui, -apple-system, sans-serif;
@@ -1054,7 +1056,8 @@ body.mnc-acp-body a:hover {
     .mnc-acp-topbar-crumb,
     .mnc-acp-topbar-meta,
     .mnc-acp-top-label { display: none; }
-    .mnc-acp-shell { grid-template-columns: 1fr; }
+    .mnc-acp-shell { grid-template-columns: minmax(0, 1fr); }
+    .mnc-acp-main { min-width: 0; max-width: 100%; }
     .mnc-acp-sidebar {
         position: fixed;
         top: 0;
