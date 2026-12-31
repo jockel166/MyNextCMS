@@ -16381,14 +16381,16 @@ $test('219. Würfelpoker (games-dicepoker): 0 geschützte Würfelspiel-Marken in
 
     $dpRen = (string)file_get_contents(MNC_PLUGINS . '/games-dicepoker/DicePokerRenderer.php');
     $dpSvc = (string)file_get_contents(MNC_PLUGINS . '/games-dicepoker/DicePokerService.php');
+    $sndDir = MNC_PLUGINS . '/games-dicepoker/assets/sounds';
     $assert(
         str_contains($dpSvc, "'f_five_kind'")
         && str_contains($dpSvc, "'5er-Pasch'")
-        && str_contains($dpRen, 'createBiquadFilter')
-        && str_contains($dpRen, 'dieHit')
-        && str_contains($dpRen, 'createDynamicsCompressor')
+        && is_file($sndDir . '/dice-shake-1.ogg')
+        && is_file($sndDir . '/dice-throw-1.ogg')
+        && is_file($sndDir . '/LICENSE-CC0.txt')
+        && str_contains($dpRen, 'plugins/games-dicepoker/assets/sounds/')
         && !str_contains($dpRen, '.mp3'),
-        '219.3 Würfelpoker nutzt 5er-Pasch & 100 % prozedurale 5-Würfel-Physik-WebAudio-Synthese ohne externe MP3-Dateien'
+        '219.3 Würfelpoker nutzt 5er-Pasch & echte gemeinfreie CC0-1.0-Studio-Würfel-Sounds (inkl. LICENSE-CC0.txt, 0 alte MP3s)'
     );
     $popSvc = (string)file_get_contents(MNC_PLUGINS . '/popup-generator/PopupService.php');
     $assert(

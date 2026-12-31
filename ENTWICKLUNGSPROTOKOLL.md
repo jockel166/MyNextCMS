@@ -9965,3 +9965,26 @@ Ersetzen der noch zu regelmäßig abbremsenden Klick-Folge (Glücksrad-Eindruck)
 ### Verifikation & Synchron-Deploy
 - **PHP-8.5-Lint & Testsuite:** `267/267` PHP-Dateien fehlerfrei · `220/220` Tests bestanden · `0` Warnungen.
 - **Synchron live ausgerollt auf:** `mynextgaming.de`, `demo.mynextcms.com`, `mynextcms.com` (inkl. ZIPs) & GitHub.
+
+
+
+---
+
+## Schritt 388 – 2026-12-31: Echte Studio-Würfel-Sounds unter CC0 1.0 Public Domain (`Kenney Casino Audio`) für „Würfelpoker“
+
+### Ziel
+Ersatz der künstlichen Oszillator-Würfelgeräusche durch **echte, studioaufgenommene Würfel-Sounds** unter **Creative Commons Zero (CC0 1.0 Universal – Public Domain / gemeinfrei, 100 % GPL-v3.0-kompatibel, ohne Lizenzgebühren oder Urheberrechtsrisiko)**.
+
+### Umsetzung
+- **6 echte CC0-Studio-Audiodateien + `LICENSE-CC0.txt`** in `upload_files/plugins/games-dicepoker/assets/sounds/` integriert (`~62 KB` gesamt, Quelle: *Kenney Vleugels – Casino Audio 1.1*, `CC0 1.0 Universal`):
+  - `dice-shake-1.ogg` (echtes Würfelbecher-Schütteln)
+  - `dice-throw-1.ogg`, `dice-throw-2.ogg`, `dice-throw-3.ogg` (3 abwechselnde echte Würfelwürfe auf dem Spieltisch)
+  - `dice-grab-1.ogg` (Würfel halten / HOLD)
+  - `chip-lay-1.ogg` (Punkte eintragen / Klick)
+  - `LICENSE-CC0.txt` (dokumentierter CC0-1.0-Nachweis direkt im AddOn)
+- `upload_files/plugins/games-dicepoker/DicePokerRenderer.php`: `soundEngine` lädt die CC0-`.ogg`-Dateien lokal per WebAudio `decodeAudioData` (mit `HTMLAudioElement`-Fallback), kombiniert beim Würfeln echtes Becher-Schütteln (`dice-shake-1.ogg`) + nach `280 ms` abwechselnd einen der 3 echten Würfelwürfe (`dice-throw-1..3.ogg`) und nutzt weiterhin WebAudio-Töne für die musikalische 5er-Pasch-Fanfare & den 0-Punkte-Ton.
+- `tests/run_tests.php`: Test **#219.3** prüft Vorhandensein der CC0-Dateien & `LICENSE-CC0.txt` sowie 0 Alt-MP3-Verweise.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** `267/267` PHP-Dateien fehlerfrei · `220/220` Tests bestanden · `0` Warnungen.
+- **Synchron ausgerollt auf:** `mynextgaming.de`, `demo.mynextcms.com`, `mynextcms.com` (inkl. ZIPs) & GitHub; `HTTP 200` auf `plugins/games-dicepoker/assets/sounds/dice-shake-1.ogg` & `dice-throw-1.ogg` live geprüft.
