@@ -43,6 +43,27 @@ final class Plugin implements PluginInterface
             ['GET']
         );
 
+        $bootedApp = null;
+        $manager->events()->listen('app.booted', static function (mixed $v, array $ctx = []) use (&$bootedApp): mixed {
+            if (($ctx['app'] ?? null) instanceof App) {
+                $bootedApp = $ctx['app'];
+            }
+            return $v;
+        }, 50);
+
+        $manager->events()->listen('auth.logged_in', static function (mixed $payload) use (&$bootedApp): void {
+            if ($bootedApp instanceof App && is_array($payload)) {
+                StatusService::recordUserActivity($bootedApp, $payload);
+            }
+        }, 50);
+
+        $manager->events()->listen('layout.before_header', static function (mixed $html) use (&$bootedApp): mixed {
+            if ($bootedApp instanceof App) {
+                StatusService::recordUserActivity($bootedApp);
+            }
+            return $html;
+        }, 50);
+
         $manager->registerWidget(
             'extended_status_box',
             'Status (Erweitert)',

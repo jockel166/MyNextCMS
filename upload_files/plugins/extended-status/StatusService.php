@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MyNextCMS\Plugins\ExtendedStatus;
 
+use DateTimeImmutable;
 use MyNextCMS\Core\App;
 use MyNextCMS\Core\Config;
 use MyNextCMS\Core\Database;
@@ -16,6 +17,21 @@ final class StatusService
 {
     public const string CFG_KEY = 'extended_status_settings';
 
+    private static ?string $historyFileOverride = null;
+
+    /** @var array<int, array<string, array<int, int>>> */
+    private static array $memoryHistory = [];
+
+    public static function setHistoryFilePath(?string $path): void
+    {
+        self::$historyFileOverride = $path;
+    }
+
+    public static function resetMemoryHistory(): void
+    {
+        self::$memoryHistory = [];
+    }
+
     /** @return array<string, mixed> */
     public static function defaultConfig(): array
     {
@@ -24,7 +40,7 @@ final class StatusService
             'online_window_min' => 15,
             'show_empty_roles' => true,
             'last_online_days' => 2,
-            'last_online_per_day' => 8,
+            'last_online_per_day' => 10,
             'online_since' => date('d.m.Y'),
             'offset_visitors' => 0,
             'offset_pageviews' => 0,
@@ -196,53 +212,10 @@ final class StatusService
             $guestsOnline = 0;
         }
 
-        // 2) Zuletzt Online (Heute / Gestern / bis N Tage)
+        // 2) Zuletzt Online (Heute / Gestern / bis N Tage) mit persistentem Tagesverlauf (flock-geschützt)
         $daysBack = (int)$cfg['last_online_days'];
         $perDay = (int)$cfg['last_online_per_day'];
-        $todayStart = strtotime('today 00:00:00') ?: ($now - 86400);
-        $earliestTs = $todayStart - (($daysBack - 1) * 86400);
-        $recentRaw = [];
-        try {
-            $recentRaw = $db->fetchAll(
-                "SELECT id, username, role_slug, is_main_admin, last_activity_at
-                 FROM {$uTbl}
-                 WHERE status = 1 AND is_ghost = 0 AND last_activity_at >= ?
-                 ORDER BY last_activity_at DESC, id ASC
-                 LIMIT 200",
-                [$earliestTs]
-            );
-        } catch (Throwable) {
-            $recentRaw = [];
-        }
-
-        $lastOnlineDays = [];
-        $lastOnlineCount = 0;
-        for ($d = 0; $d < $daysBack; $d++) {
-            $dayStart = $todayStart - ($d * 86400);
-            $dayEnd = $dayStart + 86399;
-            $prefix = match ($d) {
-                0 => 'Heute',
-                1 => 'Gestern',
-                default => date('D', $dayStart),
-            };
-            $bucket = [];
-            foreach ($recentRaw as $ru) {
-                $ts = (int)$ru['last_activity_at'];
-                if ($ts >= $dayStart && $ts <= $dayEnd) {
-                    $bucket[] = $ru;
-                    if (count($bucket) >= $perDay) {
-                        break;
-                    }
-                }
-            }
-            if ($bucket !== []) {
-                $lastOnlineCount += count($bucket);
-                $lastOnlineDays[] = [
-                    'heading' => $prefix . ' ' . date('d.m.Y', $dayStart),
-                    'users' => $bucket,
-                ];
-            }
-        }
+        [$lastOnlineDays, $lastOnlineCount] = self::collectLastOnlineDays($app, $daysBack, $perDay, $now);
 
         // 3) Besucher, Rekord, Seitenzugriffe & Mitglieder
         $sum = ['today_visitors' => 0, 'today_pageviews' => 0, 'yesterday_visitors' => 0, 'yesterday_pageviews' => 0, 'month_visitors' => 0, 'total_visitors' => 0, 'total_pageviews' => 0];
@@ -504,6 +477,383 @@ final class StatusService
         }
 
         return $out;
+    }
+
+    /**
+     * Protokolliert die Aktivität eines angemeldeten, sichtbaren Benutzers im aktuellen Tagesverlauf.
+     *
+     * @param array<string, mixed>|null $user
+     */
+    public static function recordUserActivity(App $app, ?array $user = null, ?int $timestamp = null): void
+    {
+        if ($app->isDemoMode()) {
+            return;
+        }
+        $u = $user ?? $app->auth()->user();
+        if (!is_array($u) || (int)($u['status'] ?? 0) !== 1 || !empty($u['is_ghost'])) {
+            return;
+        }
+        $uid = (int)($u['id'] ?? 0);
+        if ($uid <= 0) {
+            return;
+        }
+        $ts = $timestamp ?? time();
+        $dayKey = date('Y-m-d', $ts);
+        self::syncOnlineDayHistory($app, [$dayKey => [$uid => $ts]], 8, $ts);
+    }
+
+    /**
+     * Baut die DST-sicheren „Zuletzt Online“-Tageslisten (Heute, Gestern, …) inklusive Benutzern,
+     * die an mehreren Tagen nacheinander online waren.
+     *
+     * @return array{0: list<array{heading: string, users: list<array<string, mixed>>}>, 1: int}
+     */
+    private static function collectLastOnlineDays(App $app, int $daysBack, int $perDay, int $now): array
+    {
+        $db = $app->db();
+        $uTbl = $db->table('users');
+        $todayDt = new DateTimeImmutable('today');
+        $earliestDt = $todayDt->modify('-' . max(0, $daysBack - 1) . ' days');
+        $earliestTs = $earliestDt->getTimestamp();
+        $keepDays = max(7, $daysBack) + 1;
+
+        /** @var array<string, array<int, int>> $observations */
+        $observations = [];
+        /** @var array<int, array<string, mixed>> $userMap */
+        $userMap = [];
+
+        // 1) Letzte Aktivität + letzter Login aus mnc_users (ohne gesperrte/Ghost-Konten)
+        try {
+            $recentRaw = $db->fetchAll(
+                "SELECT id, username, role_slug, is_main_admin, last_activity_at, last_login_at
+                 FROM {$uTbl}
+                 WHERE status = 1 AND is_ghost = 0
+                   AND (last_activity_at >= ? OR last_login_at >= ?)
+                 ORDER BY last_activity_at DESC, id ASC
+                 LIMIT 250",
+                [$earliestTs, $earliestTs]
+            );
+            foreach ($recentRaw as $ru) {
+                $uid = (int)$ru['id'];
+                if ($uid <= 0) {
+                    continue;
+                }
+                $userMap[$uid] = [
+                    'id' => $uid,
+                    'username' => (string)$ru['username'],
+                    'role_slug' => (string)$ru['role_slug'],
+                    'is_main_admin' => (int)($ru['is_main_admin'] ?? 0),
+                    'last_activity_at' => (int)$ru['last_activity_at'],
+                ];
+                foreach (['last_activity_at', 'last_login_at'] as $col) {
+                    $ts = (int)($ru[$col] ?? 0);
+                    if ($ts >= $earliestTs && $ts <= ($now + 60)) {
+                        $dKey = date('Y-m-d', $ts);
+                        $observations[$dKey][$uid] = max((int)($observations[$dKey][$uid] ?? 0), $ts);
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Optional
+        }
+
+        // 2) Ergänzende Tages-Spuren aus mnc_audit_log (z. B. Logins von gestern trotz heutiger Aktivität)
+        try {
+            $aTbl = $db->table('audit_log');
+            $auditRows = $db->fetchAll(
+                "SELECT a.user_id, a.created_at
+                 FROM {$aTbl} a
+                 INNER JOIN {$uTbl} u ON u.id = a.user_id
+                 WHERE a.user_id > 0 AND u.status = 1 AND u.is_ghost = 0 AND a.created_at >= ?
+                 ORDER BY a.created_at DESC
+                 LIMIT 500",
+                [$earliestTs]
+            );
+            foreach ($auditRows as $ar) {
+                $uid = (int)$ar['user_id'];
+                $ts = (int)$ar['created_at'];
+                if ($uid > 0 && $ts >= $earliestTs && $ts <= ($now + 60)) {
+                    $dKey = date('Y-m-d', $ts);
+                    $observations[$dKey][$uid] = max((int)($observations[$dKey][$uid] ?? 0), $ts);
+                }
+            }
+        } catch (Throwable) {
+            // Optional (falls Tabelle in Minimal-Tests fehlt)
+        }
+
+        // 3) Aktuell eingeloggten, sichtbaren Benutzer für heute mitführen
+        $me = $app->auth()->user();
+        if (!$app->isDemoMode() && is_array($me) && (int)($me['status'] ?? 0) === 1 && empty($me['is_ghost'])) {
+            $meId = (int)($me['id'] ?? 0);
+            if ($meId > 0) {
+                $tKey = $todayDt->format('Y-m-d');
+                $observations[$tKey][$meId] = max((int)($observations[$tKey][$meId] ?? 0), $now);
+                if (!isset($userMap[$meId])) {
+                    $userMap[$meId] = [
+                        'id' => $meId,
+                        'username' => (string)$me['username'],
+                        'role_slug' => (string)$me['role_slug'],
+                        'is_main_admin' => (int)($me['is_main_admin'] ?? 0),
+                        'last_activity_at' => $now,
+                    ];
+                }
+            }
+        }
+
+        // 4) Mit persistentem Tagesverlauf (JSON + flock) zusammenführen & aktualisieren
+        $history = self::syncOnlineDayHistory($app, $observations, $keepDays, $now);
+
+        // 5) Alle in den anzuzeigenden Tagen referenzierten Benutzer-IDs per 1 Bulk-Query verifizieren (filtert Ghosts/Gesperrte)
+        $neededIds = [];
+        for ($d = 0; $d < $daysBack; $d++) {
+            $dayKey = $todayDt->modify("-{$d} days")->format('Y-m-d');
+            if (!isset($history[$dayKey]) || !is_array($history[$dayKey])) {
+                continue;
+            }
+            foreach ($history[$dayKey] as $uid => $ts) {
+                $uidInt = (int)$uid;
+                if ($uidInt > 0 && !isset($userMap[$uidInt])) {
+                    $neededIds[$uidInt] = $uidInt;
+                }
+            }
+        }
+        if ($neededIds !== []) {
+            try {
+                $idList = array_values($neededIds);
+                $ph = implode(',', array_fill(0, count($idList), '?'));
+                $extraRows = $db->fetchAll(
+                    "SELECT id, username, role_slug, is_main_admin, last_activity_at
+                     FROM {$uTbl}
+                     WHERE id IN ({$ph}) AND status = 1 AND is_ghost = 0",
+                    $idList
+                );
+                foreach ($extraRows as $er) {
+                    $uid = (int)$er['id'];
+                    $userMap[$uid] = [
+                        'id' => $uid,
+                        'username' => (string)$er['username'],
+                        'role_slug' => (string)$er['role_slug'],
+                        'is_main_admin' => (int)($er['is_main_admin'] ?? 0),
+                        'last_activity_at' => (int)$er['last_activity_at'],
+                    ];
+                }
+            } catch (Throwable) {
+                // Optional
+            }
+        }
+
+        // 6) Tages-Buckets sortiert nach letzter Tages-Aktivität (neueste zuerst) aufbauen
+        $weekdayDe = [1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So'];
+        $lastOnlineDays = [];
+        $lastOnlineCount = 0;
+
+        for ($d = 0; $d < $daysBack; $d++) {
+            $dayDt = $todayDt->modify("-{$d} days");
+            $dayKey = $dayDt->format('Y-m-d');
+            $rawDay = $history[$dayKey] ?? [];
+            if (!is_array($rawDay) || $rawDay === []) {
+                continue;
+            }
+
+            /** @var list<array{uid: int, ts: int}> $pairs */
+            $pairs = [];
+            foreach ($rawDay as $uid => $ts) {
+                $uidInt = (int)$uid;
+                $tsInt = (int)$ts;
+                if ($uidInt > 0 && $tsInt > 0 && isset($userMap[$uidInt])) {
+                    $pairs[] = ['uid' => $uidInt, 'ts' => $tsInt];
+                }
+            }
+            if ($pairs === []) {
+                continue;
+            }
+
+            usort($pairs, static fn(array $a, array $b): int => ($b['ts'] <=> $a['ts']) ?: ($a['uid'] <=> $b['uid']));
+
+            $bucket = [];
+            foreach ($pairs as $p) {
+                $entry = $userMap[$p['uid']];
+                $entry['last_activity_at'] = $p['ts'];
+                $bucket[] = $entry;
+                if (count($bucket) >= $perDay) {
+                    break;
+                }
+            }
+
+            if ($bucket !== []) {
+                $prefix = match ($d) {
+                    0 => 'Heute',
+                    1 => 'Gestern',
+                    default => $weekdayDe[(int)$dayDt->format('N')] ?? $dayDt->format('D'),
+                };
+                $lastOnlineCount += count($bucket);
+                $lastOnlineDays[] = [
+                    'heading' => $prefix . ' ' . $dayDt->format('d.m.Y'),
+                    'users' => $bucket,
+                ];
+            }
+        }
+
+        return [$lastOnlineDays, $lastOnlineCount];
+    }
+
+    /**
+     * Bestimmt den Speicherpfad für die Tagesverlauf-JSON-Datei (null = isolierter RAM-Speicher für SQLite-Tests).
+     */
+    private static function resolveHistoryFile(Database $db): ?string
+    {
+        if (self::$historyFileOverride !== null) {
+            return self::$historyFileOverride;
+        }
+        if (strtolower((string)$db->pdo()->getAttribute(\PDO::ATTR_DRIVER_NAME)) === 'sqlite') {
+            return null;
+        }
+        $storageDir = defined('MNC_STORAGE')
+            ? (string)MNC_STORAGE
+            : str_replace('\\', '/', dirname(__DIR__, 2) . '/storage');
+        return rtrim($storageDir, '/') . '/cache/extended_status_days.json';
+    }
+
+    /**
+     * Synchronisiert neue Tages-Beobachtungen mit dem flock-geschützten JSON-Speicher (0 Disk-Writes bei Unverändertheit).
+     *
+     * @param array<string, array<int, int>> $observations
+     * @return array<string, array<int, int>>
+     */
+    private static function syncOnlineDayHistory(App $app, array $observations, int $keepDays, int $now): array
+    {
+        $minKeepKey = (new DateTimeImmutable('today'))
+            ->modify('-' . max(1, $keepDays - 1) . ' days')
+            ->format('Y-m-d');
+        $maxAllowedTs = $now + 120;
+
+        $path = self::resolveHistoryFile($app->db());
+        if ($path === null) {
+            $dbKey = spl_object_id($app->db());
+            $cur = self::$memoryHistory[$dbKey] ?? [];
+            $res = self::mergeHistoryData($cur, $observations, $minKeepKey, $maxAllowedTs);
+            if (!$app->isDemoMode()) {
+                self::$memoryHistory[$dbKey] = $res['data'];
+            }
+            return $res['data'];
+        }
+
+        // Schneller Read-Pfad: Datei lesen und prüfen, ob überhaupt geschrieben werden muss
+        $existingRaw = null;
+        if (is_file($path)) {
+            $rawStr = @file_get_contents($path);
+            if (is_string($rawStr) && $rawStr !== '') {
+                $decoded = json_decode($rawStr, true);
+                if (is_array($decoded)) {
+                    $existingRaw = $decoded;
+                }
+            }
+        }
+
+        $initial = self::mergeHistoryData($existingRaw ?? [], $observations, $minKeepKey, $maxAllowedTs);
+        if ($app->isDemoMode() || ($existingRaw !== null && !$initial['dirty'])) {
+            return $initial['data'];
+        }
+
+        // Schreibpfad mit exklusivem flock + erneutem Read-Modify-Write gegen parallele Requests
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $fp = @fopen($path, 'c+');
+        if ($fp === false) {
+            return $initial['data'];
+        }
+
+        $finalData = $initial['data'];
+        try {
+            if (@flock($fp, LOCK_EX)) {
+                rewind($fp);
+                $lockedRawStr = stream_get_contents($fp);
+                $lockedDecoded = (is_string($lockedRawStr) && $lockedRawStr !== '')
+                    ? json_decode($lockedRawStr, true)
+                    : null;
+                $merged = self::mergeHistoryData(
+                    is_array($lockedDecoded) ? $lockedDecoded : [],
+                    $observations,
+                    $minKeepKey,
+                    $maxAllowedTs
+                );
+                $finalData = $merged['data'];
+                if ($merged['dirty'] || !is_array($lockedDecoded)) {
+                    $encoded = json_encode($finalData, JSON_UNESCAPED_SLASHES);
+                    if (is_string($encoded)) {
+                        ftruncate($fp, 0);
+                        rewind($fp);
+                        fwrite($fp, $encoded);
+                        fflush($fp);
+                    }
+                }
+                @flock($fp, LOCK_UN);
+            }
+        } finally {
+            @fclose($fp);
+        }
+
+        return $finalData;
+    }
+
+    /**
+     * Bereinigt veraltete Tage und führt bestehende + neue Tages-Zeitstempel zusammen.
+     *
+     * @param array<mixed> $baseRaw
+     * @param array<string, array<int, int>> $observations
+     * @return array{data: array<string, array<int, int>>, dirty: bool}
+     */
+    private static function mergeHistoryData(array $baseRaw, array $observations, string $minKeepKey, int $maxAllowedTs): array
+    {
+        /** @var array<string, array<int, int>> $clean */
+        $clean = [];
+        $dirty = false;
+
+        foreach ($baseRaw as $dayKey => $entries) {
+            $dKey = (string)$dayKey;
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dKey) !== 1 || $dKey < $minKeepKey || !is_array($entries)) {
+                $dirty = true;
+                continue;
+            }
+            foreach ($entries as $uid => $ts) {
+                $uidInt = (int)$uid;
+                $tsInt = (int)$ts;
+                if ($uidInt <= 0 || $tsInt <= 0 || $tsInt > $maxAllowedTs) {
+                    $dirty = true;
+                    continue;
+                }
+                $clean[$dKey][$uidInt] = max((int)($clean[$dKey][$uidInt] ?? 0), $tsInt);
+            }
+        }
+
+        foreach ($observations as $dayKey => $entries) {
+            $dKey = (string)$dayKey;
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dKey) !== 1 || $dKey < $minKeepKey || !is_array($entries)) {
+                continue;
+            }
+            foreach ($entries as $uid => $ts) {
+                $uidInt = (int)$uid;
+                $tsInt = (int)$ts;
+                if ($uidInt <= 0 || $tsInt <= 0 || $tsInt > $maxAllowedTs) {
+                    continue;
+                }
+                $prev = (int)($clean[$dKey][$uidInt] ?? 0);
+                if ($prev === 0) {
+                    $clean[$dKey][$uidInt] = $tsInt;
+                    $dirty = true;
+                } elseif ($tsInt > $prev) {
+                    $clean[$dKey][$uidInt] = $tsInt;
+                    if ((int)floor($tsInt / 60) > (int)floor($prev / 60)) {
+                        $dirty = true;
+                    }
+                }
+            }
+        }
+
+        krsort($clean);
+        return ['data' => $clean, 'dirty' => $dirty];
     }
 
     public static function fmt(int $n): string

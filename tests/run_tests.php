@@ -16416,6 +16416,121 @@ $test('220. Mobiler ACP-Header (2-zeiliger Umbruch <= 820px ohne Überlappung, D
     $assert(str_contains($dashSrc, '!$app->isDemoMode() && $backupDays > 0'), '220.3 Backup-Erinnerung wird im Read-Only Demo-Modus unterdrückt');
 });
 
+$test('221. Erweiterte Status-Navbox (extended-status): Persistenter Tagesverlauf für „Gestern online“ trotz heutiger Aktivität, Pruning, Ghost-Schutz & Seed-Fallback', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    require_once MNC_PLUGINS . '/extended-status/StatusService.php';
+    require_once MNC_PLUGINS . '/extended-status/StatusRenderer.php';
+
+    $tmpHist = sys_get_temp_dir() . '/mnc_test_es_hist_' . bin2hex(random_bytes(5)) . '.json';
+    $tmpHist2 = sys_get_temp_dir() . '/mnc_test_es_hist2_' . bin2hex(random_bytes(5)) . '.json';
+    try {
+        $db = $createTestDb();
+        $cfg = new Config();
+        $cfg->set('site_name', 'MyNextCMS Status221');
+        $app = new App($cfg, $db);
+
+        $uidBoth = $app->users()->create([
+            'email' => 'both221@example.org',
+            'username' => 'BothDaysUser221',
+            'password_hash' => Security::hashPassword('SecPass1234!'),
+            'role_slug' => 'mainadmin',
+            'is_main_admin' => 1,
+            'status' => User::STATUS_ACTIVE,
+        ]);
+        $uidYest = $app->users()->create([
+            'email' => 'yest221@example.org',
+            'username' => 'OnlyYestUser221',
+            'password_hash' => Security::hashPassword('SecPass1234!'),
+            'role_slug' => 'member',
+            'status' => User::STATUS_ACTIVE,
+        ]);
+        $uidTwoDays = $app->users()->create([
+            'email' => 'twodays221@example.org',
+            'username' => 'TwoDaysUser221',
+            'password_hash' => Security::hashPassword('SecPass1234!'),
+            'role_slug' => 'user',
+            'status' => User::STATUS_ACTIVE,
+        ]);
+
+        $todayDt = new DateTimeImmutable('today');
+        $yestDt = $todayDt->modify('-1 day');
+        $twoDaysDt = $todayDt->modify('-2 days');
+        $yest2115 = $yestDt->setTime(21, 15, 0)->getTimestamp();
+        $yest1830 = $yestDt->setTime(18, 30, 0)->getTimestamp();
+        $twoDays1420 = $twoDaysDt->setTime(14, 20, 0)->getTimestamp();
+        $nowTs = time();
+
+        // 1) Gestern waren BothDaysUser221 (21:15) und OnlyYestUser221 (18:30) online; veralteter Tag in JSON zum Pruning-Test
+        $oldDayKey = $todayDt->modify('-20 days')->format('Y-m-d');
+        file_put_contents($tmpHist, json_encode([$oldDayKey => [$uidBoth => $todayDt->modify('-20 days')->getTimestamp()]]));
+        \MyNextCMS\Plugins\ExtendedStatus\StatusService::setHistoryFilePath($tmpHist);
+
+        $db->update('users', ['last_activity_at' => $yest2115], ['id' => $uidBoth]);
+        $db->update('users', ['last_activity_at' => $yest1830], ['id' => $uidYest]);
+        $db->update('users', ['last_activity_at' => $twoDays1420], ['id' => $uidTwoDays]);
+
+        $esCfg = array_merge(\MyNextCMS\Plugins\ExtendedStatus\StatusService::defaultConfig(), [
+            'last_online_days' => 3,
+            'last_online_per_day' => 10,
+        ]);
+        \MyNextCMS\Plugins\ExtendedStatus\StatusService::collectData($app, $esCfg);
+
+        // 2) Heute kommt BothDaysUser221 wieder online -> mnc_users.last_activity_at wird auf HEUTE überschrieben!
+        $db->update('users', ['last_activity_at' => $nowTs], ['id' => $uidBoth]);
+        $data = \MyNextCMS\Plugins\ExtendedStatus\StatusService::collectData($app, $esCfg);
+        $days = $data['last_online_days'];
+
+        $assert(count($days) === 3, '221.1 Alle 3 Tage (Heute, Gestern, Vorgestern) werden ausgegeben');
+        $todayNames = array_column($days[0]['users'], 'username');
+        $yestNames = array_column($days[1]['users'], 'username');
+        $yestTimes = [];
+        foreach ($days[1]['users'] as $u) {
+            $yestTimes[(string)$u['username']] = date('H:i', (int)$u['last_activity_at']);
+        }
+        $assert(in_array('BothDaysUser221', $todayNames, true), '221.2a BothDaysUser221 steht unter Heute');
+        $assert(
+            in_array('BothDaysUser221', $yestNames, true)
+            && in_array('OnlyYestUser221', $yestNames, true)
+            && ($yestTimes['BothDaysUser221'] ?? '') === '21:15'
+            && ($yestTimes['OnlyYestUser221'] ?? '') === '18:30',
+            '221.2b BothDaysUser221 bleibt trotz heutiger Aktivität mit gestriger Zeit (21:15) neben OnlyYestUser221 (18:30) unter Gestern erhalten'
+        );
+
+        // 3) Veralteter Tag (-20 Tage) wurde automatisch bereinigt & deutsches Wochentagskürzel ab Tag 3
+        $storedJson = json_decode((string)file_get_contents($tmpHist), true);
+        $assert(is_array($storedJson) && !isset($storedJson[$oldDayKey]), '221.3 Veraltete Tage (> 8 Tage) werden automatisch aus der History-JSON bereinigt');
+        $assert(preg_match('/^(Mo|Di|Mi|Do|Fr|Sa|So) \d{2}\.\d{2}\.\d{4}$/', (string)$days[2]['heading']) === 1, '221.4 Vorgestern nutzt deutsches Wochentags-Kürzel (' . (string)$days[2]['heading'] . ')');
+
+        // 4) Ghost-/Sperr-Schutz filtert auch bereits im Verlauf gespeicherte User sofort aus
+        $db->update('users', ['is_ghost' => 1], ['id' => $uidYest]);
+        $dataAfterGhost = \MyNextCMS\Plugins\ExtendedStatus\StatusService::collectData($app, $esCfg);
+        $yestNamesGhost = array_column($dataAfterGhost['last_online_days'][1]['users'] ?? [], 'username');
+        $assert(!in_array('OnlyYestUser221', $yestNamesGhost, true) && in_array('BothDaysUser221', $yestNamesGhost, true), '221.5 Ghost-Benutzer werden sofort aus dem Tagesverlauf ausgeblendet');
+
+        // 5) Erstbefüllungs-Seed-Fallback aus last_login_at (wenn History-Datei neu entsteht)
+        \MyNextCMS\Plugins\ExtendedStatus\StatusService::setHistoryFilePath($tmpHist2);
+        $yest1905 = $yestDt->setTime(19, 5, 0)->getTimestamp();
+        $db->update('users', ['last_login_at' => $yest1905, 'last_activity_at' => $nowTs], ['id' => $uidBoth]);
+        $dataSeed = \MyNextCMS\Plugins\ExtendedStatus\StatusService::collectData($app, array_merge($esCfg, ['last_online_days' => 2]));
+        $seedYestNames = array_column($dataSeed['last_online_days'][1]['users'] ?? [], 'username');
+        $assert(
+            in_array('BothDaysUser221', $seedYestNames, true)
+            && date('H:i', (int)($dataSeed['last_online_days'][1]['users'][0]['last_activity_at'] ?? 0)) === '19:05',
+            '221.6 Seed-Fallback aus last_login_at füllt Gestern sofort auch ohne bestehende History-Datei'
+        );
+    } finally {
+        \MyNextCMS\Plugins\ExtendedStatus\StatusService::setHistoryFilePath(null);
+        \MyNextCMS\Plugins\ExtendedStatus\StatusService::resetMemoryHistory();
+        if (is_file($tmpHist)) {
+            @unlink($tmpHist);
+        }
+        if (is_file($tmpHist2)) {
+            @unlink($tmpHist2);
+        }
+        $_SESSION = [];
+    }
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {
