@@ -16929,6 +16929,50 @@ $test('Schritt 394: Core Lazy-View-Data (0 Widget-Renders bei JSON-APIs), Würfe
     $_SESSION = [];
 });
 
+// 227. Schritt 395: Seitenladezeit-Boost – Cross-Request-Schema-Cache, Smilies-Cache, UrlRewriter-Fast-Path & extended-status Content-Stats
+$test('Schritt 395: Seitenladezeit-Boost (Database Schema-Guard, ForumExtras Smilie-Cache & UrlRewriter Fast-Path)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+
+    // 1. Database::isSchemaCached() / markSchemaChecked() schützt gegen wiederholte DDLs auf derselben DB
+    $assert($db->isSchemaCached('plug_test_395') === false, '227.1 Unbekannter Schema-Key ist initial nicht gecacht');
+    $db->markSchemaChecked('plug_test_395');
+    $assert($db->isSchemaCached('plug_test_395') === true, '227.2 Nach markSchemaChecked() greift der Schema-Guard sofort');
+
+    // Auf frischer zweiter SQLite-Test-DB (anderes PDO) ist der Key wieder false (volle Test-Isolation!)
+    $db2 = $createTestDb();
+    $assert($db2->isSchemaCached('plug_test_395') === false, '227.3 Neue SQLite-Test-DB bleibt voll isoliert');
+
+    // 2. ForumExtras::listSmilies(true) cached im Request & invalidiert sofort bei create/update/delete
+    $fx = new \MyNextCMS\Models\ForumExtras($db);
+    $beforeQ = $db->queryCount();
+    $s1 = $fx->listSmilies(true);
+    $afterFirstQ = $db->queryCount();
+    $s2 = $fx->listSmilies(true);
+    $afterSecondQ = $db->queryCount();
+    $assert($afterFirstQ === $beforeQ + 1 && $afterSecondQ === $afterFirstQ, '227.4 Zweiter listSmilies(true)-Aufruf im Request kostet 0 SQL-Queries');
+
+    $newSmId = $fx->createSmiley(':turbo395:', '🚀', 'Turbo', '', 999);
+    $s3 = $fx->listSmilies(true);
+    $codes3 = array_column($s3, 'code');
+    $assert(in_array(':turbo395:', $codes3, true), '227.5 createSmiley() invalidiert Smilie-Cache sofort');
+    $fx->deleteSmiley($newSmId);
+    $s4 = $fx->listSmilies(true);
+    $assert(!in_array(':turbo395:', array_column($s4, 'code'), true), '227.6 deleteSmiley() invalidiert Smilie-Cache sofort');
+
+    // 3. UrlRewriter::rewriteHtml() Fast-Path lässt externe/Anchor/Data-URLs unberührt und schreibt interne Links weiterhin sauber um
+    $htmlIn = '<a href="#top">Top</a><a href="https://example.org/a">Ext</a><a href="index.php?route=forum">Forum</a><img src="data:image/png;base64,AAA"><img src="assets/logo.png">';
+    $htmlOut = \MyNextCMS\Services\UrlRewriter::rewriteHtml($htmlIn, '', false);
+    $assert(str_contains($htmlOut, 'href="#top"') && str_contains($htmlOut, 'href="https://example.org/a"') && str_contains($htmlOut, 'href="/forum"') && str_contains($htmlOut, 'src="/assets/logo.png"') && str_contains($htmlOut, 'src="data:image/png;base64,AAA"'), '227.7 UrlRewriter Fast-Path arbeitet 100 % verlustfrei');
+
+    // 4. Plugin-ensureSchema() mit markSchemaChecked() in mehreren Plugins fehlerfrei (2. Aufruf = 0 Queries)
+    require_once MNC_PLUGINS . '/games-dicepoker/DicePokerService.php';
+    \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::ensureSchema($db);
+    $qBefore = $db->queryCount();
+    \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::ensureSchema($db);
+    $assert($db->queryCount() === $qBefore, '227.8 Wiederholter ensureSchema()-Aufruf kostet 0 Queries');
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

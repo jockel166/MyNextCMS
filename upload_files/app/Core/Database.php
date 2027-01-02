@@ -16,6 +16,12 @@ final class Database
     private string $prefix;
     private int $queryCount = 0;
 
+    /** @var array<string, bool> */
+    private array $schemaChecked = [];
+
+    /** @var array<string, int>|null */
+    private static ?array $schemaStamps = null;
+
     public function __construct(PDO $pdo, string $prefix = Version::DEFAULT_PREFIX)
     {
         $this->pdo = $pdo;
@@ -60,6 +66,90 @@ final class Database
     public function queryCount(): int
     {
         return $this->queryCount;
+    }
+
+    /**
+     * Prüft, ob ein Plugin-/Modul-Schema bereits kürzlich verifiziert wurde.
+     * Auf MySQL/MariaDB greift ein Cross-Request-Stamp in storage/cache/schema_ready.json
+     * (spart >100 DDL-/Metadata-Queries pro Seitenaufruf); auf SQLite (Tests) nur In-Memory je Instanz.
+     */
+    public function isSchemaCached(string $key, int $ttlSeconds = 3600): bool
+    {
+        if (isset($this->schemaChecked[$key])) {
+            return true;
+        }
+        $driver = strtolower((string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME));
+        if ($driver === 'sqlite') {
+            return false;
+        }
+        $stamps = self::loadSchemaStamps();
+        $fullKey = $this->prefix . ':' . Version::NUMBER . ':' . $key;
+        $ts = (int)($stamps[$fullKey] ?? 0);
+        if ($ts > 0 && (time() - $ts) < $ttlSeconds) {
+            $this->schemaChecked[$key] = true;
+            return true;
+        }
+        return false;
+    }
+
+    public function markSchemaChecked(string $key): void
+    {
+        $this->schemaChecked[$key] = true;
+        $driver = strtolower((string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME));
+        if ($driver === 'sqlite') {
+            return;
+        }
+        $stamps = self::loadSchemaStamps();
+        $fullKey = $this->prefix . ':' . Version::NUMBER . ':' . $key;
+        $stamps[$fullKey] = time();
+        self::$schemaStamps = $stamps;
+        $file = self::schemaStampFile();
+        if ($file !== '') {
+            $dir = dirname($file);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0750, true);
+            }
+            @file_put_contents($file, (string)json_encode($stamps), LOCK_EX);
+        }
+    }
+
+    public static function invalidateSchemaCache(): void
+    {
+        self::$schemaStamps = [];
+        $file = self::schemaStampFile();
+        if ($file !== '' && is_file($file)) {
+            @unlink($file);
+        }
+    }
+
+    private static function schemaStampFile(): string
+    {
+        return defined('MNC_STORAGE') ? (MNC_STORAGE . '/cache/schema_ready.json') : '';
+    }
+
+    /** @return array<string, int> */
+    private static function loadSchemaStamps(): array
+    {
+        if (self::$schemaStamps !== null) {
+            return self::$schemaStamps;
+        }
+        $file = self::schemaStampFile();
+        if ($file !== '' && is_file($file)) {
+            $raw = @file_get_contents($file);
+            if (is_string($raw) && $raw !== '') {
+                $dec = json_decode($raw, true);
+                if (is_array($dec)) {
+                    $clean = [];
+                    foreach ($dec as $k => $v) {
+                        $clean[(string)$k] = (int)$v;
+                    }
+                    self::$schemaStamps = $clean;
+                    return $clean;
+                }
+            }
+        }
+        self::$schemaStamps = [];
+        return [];
     }
 
     /**

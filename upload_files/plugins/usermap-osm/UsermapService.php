@@ -29,6 +29,9 @@ final class UsermapService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_usermap')) {
+            return;
+        }
         if (self::$schemaEnsured === null) {
             self::$schemaEnsured = new \WeakMap();
         }
@@ -109,6 +112,7 @@ final class UsermapService
 
         self::$schemaEnsured[$db] = true;
         self::seedBaseCountriesIfEmpty($db);
+        $db->markSchemaChecked('plug_usermap');
     }
 
     public static function dropSchema(Database $db): void

@@ -32,6 +32,9 @@ final class GalleryService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_gallery')) {
+            return;
+        }
         $oid = spl_object_id($db);
         if (!empty(self::$schemaEnsured[$oid])) {
             return;
@@ -209,6 +212,7 @@ final class GalleryService
         }
 
         self::$schemaEnsured[$oid] = true;
+        $db->markSchemaChecked('plug_gallery');
     }
 
     /** @return array<string, mixed> */

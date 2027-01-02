@@ -24,6 +24,9 @@ final class WarTreasuryService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_clan_wars')) {
+            return;
+        }
         $oid = spl_object_id($db);
         if (!empty(self::$schemaReady[$oid])) {
             return;
@@ -364,6 +367,7 @@ final class WarTreasuryService
         ]);
 
         self::$schemaReady[$oid] = true;
+        $db->markSchemaChecked('plug_clan_wars');
     }
 
     /** @param array<string, array{sqlite: string, mysql: string}> $columns */

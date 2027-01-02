@@ -64,6 +64,7 @@ final class PluginsController
                 $zipFile = $request->file('plugin_zip');
                 $res = $this->installFromZip($zipFile, MNC_PLUGINS);
                 if ($res['ok']) {
+                    \MyNextCMS\Core\Database::invalidateSchemaCache();
                     $app->auth()->audit($app->auth()->id(), 'acp.plugin_uploaded', ['slug' => $res['slug']], $request->clientIp());
                     Session::flash('success', 'Plugin-Paket "' . $res['slug'] . '" wurde hochgeladen und entpackt. Du kannst es jetzt unten per 1 Klick aktivieren!');
                 } else {
@@ -119,6 +120,7 @@ final class PluginsController
 
             try {
                 if ($action === 'activate') {
+                    \MyNextCMS\Core\Database::invalidateSchemaCache();
                     $instance = $this->instantiatePlugin($manifest);
                     if ($existing === null) {
                         $instance?->install($db, $app->config());

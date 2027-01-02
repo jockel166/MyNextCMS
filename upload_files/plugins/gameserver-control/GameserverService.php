@@ -133,6 +133,9 @@ final class GameserverService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_gameservers')) {
+            return;
+        }
         $pdoKey = spl_object_id($db->pdo());
         if (isset(self::$schemaReady[$pdoKey])) {
             return;
@@ -271,6 +274,7 @@ final class GameserverService
             ]);
         }
         self::$schemaReady[$pdoKey] = true;
+        $db->markSchemaChecked('plug_gameservers');
     }
 
     /**

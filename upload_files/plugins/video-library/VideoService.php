@@ -32,6 +32,9 @@ final class VideoService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_video_library')) {
+            return;
+        }
         if (self::$schemaEnsured === null) {
             self::$schemaEnsured = new \WeakMap();
         }
@@ -223,6 +226,7 @@ final class VideoService
         self::ensureCoreExtraColumn($db, $driver);
         self::$schemaEnsured[$db] = true;
         self::seedDefaultCoresIfEmpty($db);
+        $db->markSchemaChecked('plug_video_library');
     }
 
     /**

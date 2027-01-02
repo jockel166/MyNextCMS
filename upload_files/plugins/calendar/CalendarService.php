@@ -24,6 +24,9 @@ final class CalendarService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_calendar')) {
+            return;
+        }
         $oid = spl_object_id($db);
         if (!empty(self::$schemaEnsured[$oid])) {
             return;
@@ -131,6 +134,7 @@ final class CalendarService
         }
 
         self::$schemaEnsured[$oid] = true;
+        $db->markSchemaChecked('plug_calendar');
     }
 
     /** @return array<string, mixed> */

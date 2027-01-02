@@ -42,6 +42,9 @@ final class DicePokerService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_dicepoker')) {
+            return;
+        }
         $pdoKey = spl_object_id($db->pdo());
         if (isset(self::$schemaReady[$pdoKey])) {
             return;
@@ -157,6 +160,7 @@ final class DicePokerService
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
         self::$schemaReady[$pdoKey] = true;
+        $db->markSchemaChecked('plug_dicepoker');
     }
 
     /** @return array<string, mixed> */

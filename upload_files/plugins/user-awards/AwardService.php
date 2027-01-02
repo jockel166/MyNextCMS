@@ -29,6 +29,9 @@ final class AwardService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_user_awards')) {
+            return;
+        }
         if (self::$schemaEnsured === null) {
             self::$schemaEnsured = new \WeakMap();
         }
@@ -121,6 +124,7 @@ final class AwardService
 
         self::ensureAwardColumns($db, $driver);
         self::$schemaEnsured[$db] = true;
+        $db->markSchemaChecked('plug_user_awards');
     }
 
     /**

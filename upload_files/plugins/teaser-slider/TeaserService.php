@@ -76,6 +76,9 @@ final class TeaserService
      */
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_teaser_slider')) {
+            return;
+        }
         $p = $db->prefix();
         $driver = (string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
         $tbl = $p . 'teasers';
@@ -157,6 +160,7 @@ final class TeaserService
                 }
             }
         }
+        $db->markSchemaChecked('plug_teaser_slider');
     }
 
     /** @return list<array<string, mixed>> */

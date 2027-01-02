@@ -23,6 +23,9 @@ final class FusionSplitService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_forum_fusion_split')) {
+            return;
+        }
         $tbl = $db->table(self::LOG_TABLE);
         $isSqlite = strtolower((string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'sqlite';
 
@@ -62,6 +65,7 @@ final class FusionSplitService
                 KEY `idx_mod` (`moderator_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
+        $db->markSchemaChecked('plug_forum_fusion_split');
     }
 
     /**

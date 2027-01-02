@@ -184,6 +184,9 @@ final class Plugin implements PluginInterface
 
     private static function ensureSchema(Database $db, ?Config $cfg = null): void
     {
+        if ($db->isSchemaCached('plug_site_ticker')) {
+            return;
+        }
         $id = spl_object_id($db);
         if (!empty(self::$schemaEnsuredFor[$id])) {
             return;
@@ -241,6 +244,7 @@ final class Plugin implements PluginInterface
             }
         }
         self::$schemaEnsuredFor[$id] = true;
+        $db->markSchemaChecked('plug_site_ticker');
     }
 
     /** @return array<string, mixed> */

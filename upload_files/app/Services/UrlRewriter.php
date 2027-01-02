@@ -225,8 +225,21 @@ final class UrlRewriter
         $protected = (string)preg_replace_callback(
             '/\bhref=(["\'])([^"\']+)\1/i',
             static function (array $m) use ($base, $isAdmin): string {
+                $rawAttr = $m[2];
+                if (
+                    $rawAttr === ''
+                    || $rawAttr[0] === '#'
+                    || str_starts_with($rawAttr, 'http://')
+                    || str_starts_with($rawAttr, 'https://')
+                    || str_starts_with($rawAttr, 'mailto:')
+                    || str_starts_with($rawAttr, 'tel:')
+                    || str_starts_with($rawAttr, 'javascript:')
+                    || str_starts_with($rawAttr, '//')
+                ) {
+                    return $m[0];
+                }
                 $quote = $m[1];
-                $raw = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $raw = html_entity_decode($rawAttr, ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $new = self::rewriteAttributeUrl($raw, $base, $isAdmin, 'href');
                 if ($new === $raw) {
                     return $m[0];
@@ -240,8 +253,18 @@ final class UrlRewriter
         $protected = (string)preg_replace_callback(
             '/\baction=(["\'])([^"\']+)\1/i',
             static function (array $m) use ($base, $isAdmin): string {
+                $rawAttr = $m[2];
+                if (
+                    $rawAttr === ''
+                    || $rawAttr[0] === '#'
+                    || str_starts_with($rawAttr, 'http://')
+                    || str_starts_with($rawAttr, 'https://')
+                    || str_starts_with($rawAttr, '//')
+                ) {
+                    return $m[0];
+                }
                 $quote = $m[1];
-                $raw = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $raw = html_entity_decode($rawAttr, ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $new = self::rewriteAttributeUrl($raw, $base, $isAdmin, 'action');
                 if ($new === $raw) {
                     return $m[0];
@@ -255,8 +278,18 @@ final class UrlRewriter
         $protected = (string)preg_replace_callback(
             '/\bsrc=(["\'])([^"\']+)\1/i',
             static function (array $m) use ($base, $isAdmin): string {
+                $rawAttr = $m[2];
+                if (
+                    $rawAttr === ''
+                    || $rawAttr[0] === '/'
+                    || str_starts_with($rawAttr, 'http://')
+                    || str_starts_with($rawAttr, 'https://')
+                    || str_starts_with($rawAttr, 'data:')
+                ) {
+                    return $m[0];
+                }
                 $quote = $m[1];
-                $raw = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $raw = html_entity_decode($rawAttr, ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $new = self::rewriteAssetPath($raw, $base, $isAdmin);
                 if ($new === $raw) {
                     return $m[0];

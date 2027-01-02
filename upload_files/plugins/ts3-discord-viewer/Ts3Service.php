@@ -265,6 +265,9 @@ final class Ts3Service
      */
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_ts3_viewer')) {
+            return;
+        }
         $p = $db->prefix();
         $driver = (string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
         $table = $p . self::TABLE_SERVERS;
@@ -329,6 +332,7 @@ final class Ts3Service
             }
         }
         self::$schemaReady = true;
+        $db->markSchemaChecked('plug_ts3_viewer');
     }
 
     /** @return array<string, mixed> */

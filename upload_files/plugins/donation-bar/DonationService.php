@@ -29,6 +29,9 @@ final class DonationService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_donation_bar')) {
+            return;
+        }
         $oid = spl_object_id($db);
         if (!empty(self::$schemaReady[$oid])) {
             return;
@@ -121,6 +124,7 @@ final class DonationService
         self::ensureColumn($db, 'plug_treasury', 'updated_at', $driver === 'sqlite' ? 'INTEGER NOT NULL DEFAULT 0' : 'INT UNSIGNED NOT NULL DEFAULT 0');
 
         self::$schemaReady[$oid] = true;
+        $db->markSchemaChecked('plug_donation_bar');
     }
 
     private static function ensureColumn(Database $db, string $tableShort, string $col, string $def): void

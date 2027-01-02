@@ -34,6 +34,9 @@ final class BotService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_birthday_bots')) {
+            return;
+        }
         static $done = [];
         $key = spl_object_id($db);
         if (isset($done[$key])) {
@@ -70,6 +73,7 @@ final class BotService
                 KEY idx_botlogs_lookup (bot_type, user_id, ref_year, channel)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
+        $db->markSchemaChecked('plug_birthday_bots');
     }
 
     /** @return array<string, mixed> */

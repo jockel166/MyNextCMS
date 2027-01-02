@@ -155,6 +155,9 @@ final class TournamentService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_clan_tournaments')) {
+            return;
+        }
         $oid = spl_object_id($db);
         if (!empty(self::$schemaReady[$oid])) {
             return;
@@ -738,6 +741,7 @@ final class TournamentService
         ]);
 
         self::$schemaReady[$oid] = true;
+        $db->markSchemaChecked('plug_clan_tournaments');
     }
 
     /** @param array<string, string> $columns */

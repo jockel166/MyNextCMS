@@ -470,12 +470,54 @@ final class ForumExtras
 
     // --- ACP-Smilie-Verwaltung ---
 
+    /** @var list<array<string, mixed>>|null */
+    private ?array $activeSmiliesCache = null;
+
     /** @return list<array<string, mixed>> */
     public function listSmilies(bool $onlyActive = false): array
     {
+        if ($onlyActive) {
+            if ($this->activeSmiliesCache !== null) {
+                return $this->activeSmiliesCache;
+            }
+            $isSqlite = strtolower((string)$this->db->pdo()->getAttribute(\PDO::ATTR_DRIVER_NAME)) === 'sqlite';
+            $cacheFile = (!$isSqlite && defined('MNC_STORAGE')) ? (MNC_STORAGE . '/cache/smilies_active.json') : '';
+            $pfx = $this->db->prefix();
+            if ($cacheFile !== '' && is_file($cacheFile)) {
+                $raw = @file_get_contents($cacheFile);
+                if (is_string($raw) && $raw !== '') {
+                    $dec = json_decode($raw, true);
+                    if (is_array($dec) && ($dec['prefix'] ?? '') === $pfx && (time() - (int)($dec['ts'] ?? 0)) < 300 && is_array($dec['rows'] ?? null)) {
+                        $this->activeSmiliesCache = $dec['rows'];
+                        return $this->activeSmiliesCache;
+                    }
+                }
+            }
+            $s = $this->db->table('smilies');
+            $rows = $this->db->fetchAll("SELECT * FROM {$s} WHERE is_active = 1 ORDER BY sorting ASC, id ASC");
+            $this->activeSmiliesCache = $rows;
+            if ($cacheFile !== '') {
+                $dir = dirname($cacheFile);
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0750, true);
+                }
+                @file_put_contents($cacheFile, (string)json_encode(['prefix' => $pfx, 'ts' => time(), 'rows' => $rows], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+            return $rows;
+        }
         $s = $this->db->table('smilies');
-        $where = $onlyActive ? 'WHERE is_active = 1' : '';
-        return $this->db->fetchAll("SELECT * FROM {$s} {$where} ORDER BY sorting ASC, id ASC");
+        return $this->db->fetchAll("SELECT * FROM {$s} ORDER BY sorting ASC, id ASC");
+    }
+
+    public function invalidateSmiliesCache(): void
+    {
+        $this->activeSmiliesCache = null;
+        if (defined('MNC_STORAGE')) {
+            $cacheFile = MNC_STORAGE . '/cache/smilies_active.json';
+            if (is_file($cacheFile)) {
+                @unlink($cacheFile);
+            }
+        }
     }
 
     public function seedDefaultSmilies(): int
@@ -498,6 +540,7 @@ final class ForumExtras
             $i += 10;
             $inserted++;
         }
+        $this->invalidateSmiliesCache();
         return $inserted;
     }
 
@@ -519,7 +562,7 @@ final class ForumExtras
             throw new InvalidArgumentException('Dieser Smilie-Code existiert bereits.');
         }
 
-        return $this->db->insert('smilies', [
+        $newId = $this->db->insert('smilies', [
             'code' => $cleanCode,
             'symbol' => mb_substr($cleanSymbol, 0, 16),
             'label' => mb_substr(trim($label !== '' ? $label : trim($cleanCode, ':')), 0, 64),
@@ -527,6 +570,8 @@ final class ForumExtras
             'sorting' => $sorting,
             'is_active' => 1,
         ]);
+        $this->invalidateSmiliesCache();
+        return $newId;
     }
 
     /** @return array<string, mixed>|null */
@@ -566,12 +611,17 @@ final class ForumExtras
             'image_path' => mb_substr($cleanImg, 0, 255),
             'sorting' => $sorting,
         ], ['id' => $id]);
+        $this->invalidateSmiliesCache();
         return true;
     }
 
     public function deleteSmiley(int $id): bool
     {
-        return $this->db->delete('smilies', ['id' => $id]) > 0;
+        $ok = $this->db->delete('smilies', ['id' => $id]) > 0;
+        if ($ok) {
+            $this->invalidateSmiliesCache();
+        }
+        return $ok;
     }
 
     /**

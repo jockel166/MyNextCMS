@@ -39,6 +39,9 @@ final class SquadService
 
     public static function ensureSchema(Database $db): void
     {
+        if ($db->isSchemaCached('plug_clan_squads')) {
+            return;
+        }
         $p = $db->prefix();
         $driver = (string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
 
@@ -181,6 +184,7 @@ final class SquadService
                 'rank_id' => 'INT UNSIGNED NOT NULL DEFAULT 0',
             ]);
         }
+        $db->markSchemaChecked('plug_clan_squads');
     }
 
     /** @param array<string, string> $columns */

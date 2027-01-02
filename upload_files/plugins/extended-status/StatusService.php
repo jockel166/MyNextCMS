@@ -309,6 +309,31 @@ final class StatusService
     private static function collectContentStats(App $app, array $cfg): array
     {
         $db = $app->db();
+        $isSqlite = strtolower((string)$db->pdo()->getAttribute(\PDO::ATTR_DRIVER_NAME)) === 'sqlite';
+        $cacheFile = (!$isSqlite && defined('MNC_STORAGE')) ? (MNC_STORAGE . '/cache/extended_status_cstats.json') : '';
+        $cfgHash = md5(
+            $db->prefix() . ':'
+            . (int)!empty($cfg['cs_forum']) . (int)!empty($cfg['cs_videos'])
+            . (int)!empty($cfg['cs_articles']) . (int)!empty($cfg['cs_news'])
+            . (int)!empty($cfg['cs_links']) . (int)!empty($cfg['cs_downloads'])
+            . (int)!empty($cfg['cs_guestbook']) . (int)!empty($cfg['cs_gallery'])
+            . (int)!empty($cfg['cs_games'])
+        );
+        if ($cacheFile !== '' && is_file($cacheFile)) {
+            $raw = @file_get_contents($cacheFile);
+            if (is_string($raw) && $raw !== '') {
+                $dec = json_decode($raw, true);
+                if (
+                    is_array($dec)
+                    && ($dec['hash'] ?? '') === $cfgHash
+                    && (time() - (int)($dec['ts'] ?? 0)) < 60
+                    && is_array($dec['data'] ?? null)
+                ) {
+                    return $dec['data'];
+                }
+            }
+        }
+
         $out = [];
 
         if (!empty($cfg['cs_forum'])) {
@@ -474,6 +499,18 @@ final class StatusService
             } catch (Throwable) {
                 // Würfelpoker nicht installiert
             }
+        }
+
+        if ($cacheFile !== '') {
+            $dir = dirname($cacheFile);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0750, true);
+            }
+            @file_put_contents(
+                $cacheFile,
+                (string)json_encode(['hash' => $cfgHash, 'ts' => time(), 'data' => $out], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                LOCK_EX
+            );
         }
 
         return $out;
