@@ -16531,6 +16531,86 @@ $test('221. Erweiterte Status-Navbox (extended-status): Persistenter Tagesverlau
     }
 });
 
+// 222. Schritt 390: Forum-Header-Link & Alias forum-thanks-top + Kalender-Mini-Widget Monats-/Jahreswechsel-Reset
+$test('Schritt 390: Bedankomat-Topliste-Link & Alias forum-thanks-top sowie Kalender-Widget Monatswechsel-Reset bei 30-Tage-Sessions', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    unset($_GET['cal_month'], $_GET['cal_year']);
+    $db = $createTestDb();
+    $cfg = new Config();
+    $appInit = new App($cfg, $db);
+
+    $adminId = $appInit->users()->create([
+        'email' => 'admin222@example.org',
+        'username' => 'Admin222',
+        'password_hash' => Security::hashPassword('SecPass1234!'),
+        'role_slug' => 'mainadmin',
+        'is_main_admin' => 1,
+        'status' => User::STATUS_ACTIVE,
+    ]);
+    $_SESSION[Auth::SESSION_USER_KEY] = $adminId;
+    $csrf = Security::csrfToken();
+    $admin = new AdminApp($appInit);
+
+    foreach (['forum-thanks', 'calendar'] as $slug) {
+        $rAct = $admin->handle(new Request(
+            ['route' => 'plugins'],
+            [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => $slug],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $assert($rAct->status() === 302, '222.0 activate ' . $slug);
+    }
+
+    $cfg->loadFromDatabase($db);
+    $app = new App($cfg, $db);
+
+    // 1. Foren-Header verlinkt direkt auf forum-thanks-toplist (kein kaputter forum-thanks-top-Link)
+    $rForum = $app->handleFrontend(new Request(['route' => 'forum'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bForum = $rForum->body();
+    $assert(
+        $rForum->status() === 200
+        && str_contains($bForum, 'route=forum-thanks-toplist')
+        && !str_contains($bForum, 'route=forum-thanks-top"'),
+        '222.1 Forum-Header verlinkt direkt auf forum-thanks-toplist'
+    );
+
+    // 2. Kurz-Alias forum-thanks-top liefert ebenfalls HTTP 200 + Bedankomat-Topliste (kein 404)
+    $rAlias = $app->handleFrontend(new Request(['route' => 'forum-thanks-top'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rAlias->status() === 200 && str_contains($rAlias->body(), 'Bedankomat-Topliste'), '222.2 Alias forum-thanks-top liefert HTTP 200');
+
+    // 3. Kalender-Mini-Widget: Veraltete Legacy-30-Tage-Session (ohne _mnc_cal_base_ym oder alter Monat) springt sofort auf den aktuellen Monat
+    $curMonth = (int)date('n');
+    $curYear = (int)date('Y');
+    $curLabel = \MyNextCMS\Plugins\Calendar\CalendarService::monthName($curMonth) . ' ' . $curYear;
+
+    $_SESSION['_mnc_cal_month'] = 12;
+    $_SESSION['_mnc_cal_year'] = 2025;
+    unset($_SESSION['_mnc_cal_base_ym']);
+    $wCur = (string)($app->plugins()->widgets()['calendar_upcoming_box']['callback'])([], 'right', $app);
+    $assert(
+        str_contains($wCur, $curLabel) && !isset($_SESSION['_mnc_cal_month']) && !isset($_SESSION['_mnc_cal_year']),
+        '222.3 Legacy-Session aus altem Monat springt automatisch auf aktuellen Monat (' . $curLabel . ')'
+    );
+
+    // 4. Explizites Blaettern im aktuellen Monat wird gemerkt, und Monatswechsel verwirft es spaeter wieder
+    $_GET['cal_month'] = '6';
+    $_GET['cal_year'] = '2025';
+    $wNav = (string)($app->plugins()->widgets()['calendar_upcoming_box']['callback'])([], 'right', $app);
+    unset($_GET['cal_month'], $_GET['cal_year']);
+    $assert(str_contains($wNav, 'Juni 2025') && (int)($_SESSION['_mnc_cal_month'] ?? 0) === 6, '222.4a Explizites Blaettern wird fuer laufende Session gemerkt');
+
+    $wStay = (string)($app->plugins()->widgets()['calendar_upcoming_box']['callback'])([], 'right', $app);
+    $assert(str_contains($wStay, 'Juni 2025'), '222.4b Geblaetterter Monat bleibt innerhalb desselben Monats erhalten');
+
+    // Simulierter Monatswechsel (Basis-Monat veraltet)
+    $_SESSION['_mnc_cal_base_ym'] = '2025-12';
+    $wRollover = (string)($app->plugins()->widgets()['calendar_upcoming_box']['callback'])([], 'right', $app);
+    $assert(str_contains($wRollover, $curLabel) && !isset($_SESSION['_mnc_cal_month']), '222.4c Bei Monatswechsel springt Mini-Kalender automatisch auf aktuellen Monat');
+
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

@@ -74,21 +74,44 @@ final class Plugin implements PluginInterface
         $e = static fn(mixed $v): string => Security::escape($v);
 
         $now = time();
-        $month = (int)date('n', $now);
-        $year = (int)date('Y', $now);
+        $curMonth = (int)date('n', $now);
+        $curYear = (int)date('Y', $now);
+        $curYm = sprintf('%04d-%02d', $curYear, $curMonth);
+
+        // Monats-/Jahreswechsel automatisch erkennen (auch bei 30-Tage-Sessions & Legacy-Sessions ohne Basis-Monat)
+        if ((string)Session::get('_mnc_cal_base_ym', '') !== $curYm) {
+            Session::remove('_mnc_cal_month');
+            Session::remove('_mnc_cal_year');
+            Session::set('_mnc_cal_base_ym', $curYm);
+        }
+
+        $month = $curMonth;
+        $year = $curYear;
+        $explicitNav = false;
 
         if (isset($_GET['cal_month']) && (int)$_GET['cal_month'] >= 1 && (int)$_GET['cal_month'] <= 12) {
             $month = (int)$_GET['cal_month'];
-        } elseif (Session::get('_mnc_cal_month', 0) >= 1 && Session::get('_mnc_cal_month', 0) <= 12) {
+            $explicitNav = true;
+        } elseif ((int)Session::get('_mnc_cal_month', 0) >= 1 && (int)Session::get('_mnc_cal_month', 0) <= 12) {
             $month = (int)Session::get('_mnc_cal_month');
         }
         if (isset($_GET['cal_year']) && (int)$_GET['cal_year'] >= 1970 && (int)$_GET['cal_year'] <= 2040) {
             $year = (int)$_GET['cal_year'];
-        } elseif (Session::get('_mnc_cal_year', 0) >= 1970 && Session::get('_mnc_cal_year', 0) <= 2040) {
+            $explicitNav = true;
+        } elseif ((int)Session::get('_mnc_cal_year', 0) >= 1970 && (int)Session::get('_mnc_cal_year', 0) <= 2040) {
             $year = (int)Session::get('_mnc_cal_year');
         }
-        Session::set('_mnc_cal_month', $month);
-        Session::set('_mnc_cal_year', $year);
+
+        if ($explicitNav) {
+            if ($month === $curMonth && $year === $curYear) {
+                Session::remove('_mnc_cal_month');
+                Session::remove('_mnc_cal_year');
+            } else {
+                Session::set('_mnc_cal_month', $month);
+                Session::set('_mnc_cal_year', $year);
+            }
+            Session::set('_mnc_cal_base_ym', $curYm);
+        }
 
         $daysInMonth = (int)date('t', mktime(0, 0, 0, $month, 1, $year) ?: $now);
         $firstDow = (int)date('N', mktime(0, 0, 0, $month, 1, $year) ?: $now); // 1=Mo..7=So

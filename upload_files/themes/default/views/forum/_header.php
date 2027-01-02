@@ -79,7 +79,7 @@ $totalBoards = (int)($boardsCount ?? 0);
             <a href="index.php?route=forum-stats">Forum-Statistik</a>
             <?php if (!empty($forumThanksActive)): ?>
                 <span class="mnc-muted">&middot;</span>
-                <a href="index.php?route=forum-thanks-top">Bedankomat-Topliste</a>
+                <a href="index.php?route=forum-thanks-toplist">Bedankomat-Topliste</a>
             <?php endif; ?>
             <?php if (!empty($currentUser) && !empty($hasAnyUnread)): ?>
                 <span class="mnc-muted">&middot;</span>

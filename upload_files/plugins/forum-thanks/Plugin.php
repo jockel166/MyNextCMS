@@ -44,9 +44,14 @@ final class Plugin implements PluginInterface
             'forum.manage'
         );
 
-        // Öffentliche Bedankomat-Topliste (GET + POST für Admin-Wartung)
+        // Öffentliche Bedankomat-Topliste (GET + POST für Admin-Wartung) inkl. Kurz-Alias forum-thanks-top
         $manager->frontendRouter()->add(
             'forum-thanks-toplist',
+            fn(Request $r, App $app): Response => $this->handleToplist($r, $app),
+            ['GET', 'POST']
+        );
+        $manager->frontendRouter()->add(
+            'forum-thanks-top',
             fn(Request $r, App $app): Response => $this->handleToplist($r, $app),
             ['GET', 'POST']
         );

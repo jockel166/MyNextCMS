@@ -9988,3 +9988,48 @@ Ersatz der künstlichen Oszillator-Würfelgeräusche durch **echte, studioaufgen
 ### Verifikation & Synchron-Deploy
 - **PHP-8.5-Lint & Testsuite:** `267/267` PHP-Dateien fehlerfrei · `220/220` Tests bestanden · `0` Warnungen.
 - **Synchron ausgerollt auf:** `mynextgaming.de`, `demo.mynextcms.com`, `mynextcms.com` (inkl. ZIPs) & GitHub; `HTTP 200` auf `plugins/games-dicepoker/assets/sounds/dice-shake-1.ogg` & `dice-throw-1.ogg` live geprüft.
+
+
+---
+
+## Schritt 389 – 2027-01-01: Erweiterte Status-Navbox (`extended-status`) – Persistenter Tagesverlauf für „Gestern online“
+
+### Ziel
+Behebung des Fehlers in der Erweiterten Status-Navbox (`plugins/extended-status`), bei dem Benutzer aus dem Block **„Gestern“** verschwanden, sobald sie am heutigen Tag wieder online waren (weil `mnc_users.last_activity_at` pro Benutzer immer nur den aktuellsten Einzelzeitstempel speichert).
+
+### Architektur & Umsetzung (100 % Clean-Room, 0 Core-Patches, 0 DB-Schema-Änderungen)
+- **`upload_files/plugins/extended-status/StatusService.php`:**
+  - Neuer `flock`-geschützter, DSGVO-konformer Tagesverlauf unter `storage/cache/extended_status_days.json` (speichert pro Kalendertag `YYYY-MM-DD` nur `user_id => max_timestamp`, max. 1 Schreibvorgang pro Minute bei Aktivität, automatisches Pruning aller Tage älter als `max(7, last_online_days) + 1`, im Demo-Modus strikt Read-Only, bei SQLite-Testdatenbanken vollständig isoliert im Speicher bzw. über `setHistoryFilePath()` testbar).
+  - **Erstbefüllungs-/Seed-Fallback:** Kombiniert neben `mnc_users.last_activity_at` auch `mnc_users.last_login_at` sowie `mnc_audit_log` (per `INNER JOIN` auf aktive Nicht-Ghost-Konten), sodass bereits gestrige Logins/Aktivitäten unmittelbar ab dem ersten Aufruf unter „Gestern“ sichtbar werden.
+  - **Live-Verifikation & Datenschutz:** Alle Benutzerdaten (`username`, `role_slug`, `is_main_admin`, `status = 1`, `is_ghost = 0`) werden live per Bulk-Query aus `mnc_users` aufgelöst – gesperrte, gelöschte oder auf Ghost umgestellte Benutzer verschwinden sofort aus allen Tages-Buckets.
+  - **DST-sichere Kalendertage & UX:** Umstellung auf `DateTimeImmutable('today')->modify("-{$d} days")` (fehlerfrei bei Sommer-/Winterzeitumstellung), deutsche Wochentag-Kürzel (`Mo`–`So`) ab Tag 3 sowie Standard `last_online_per_day => 10`.
+- **`upload_files/plugins/extended-status/Plugin.php`:**
+  - Zusätzliche Event-Listener auf `auth.logged_in` und `layout.before_header` (über `StatusService::recordUserActivity()`), damit aktive Benutzer auch auf Seiten ohne gerenderte Status-Navbox im Tagesverlauf festgehalten werden.
+- **`tests/run_tests.php`:**
+  - Neuer Test **#221** prüft echten Mehrtages-Verlauf (User an beiden Tagen online bleibt unter „Gestern“ mit gestriger Uhrzeit erhalten), automatisches Pruning veralteter JSON-Tage, Ghost-Schutz, deutsche Wochentag-Kürzel und `last_login_at`-Seed-Fallback.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`221/221` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0.zip` (`1.766,8 KB`), `MyNextCMS-Addon-extended-status-1.0.0.zip` (`31,6 KB`).
+- **Synchron live ausgerollt & verifiziert (`HTTP 200`, `FATAL=NO`):** `https://mynextgaming.de/` (inkl. verifizierter Erstellung von `storage/cache/extended_status_days.json`), `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Asset `v1.0.0`).
+
+
+---
+
+## Schritt 390 – 2027-01-02: Fix Bedankomat-Topliste 404 (`/forum-thanks-top`) & Kalender-Mini-Widget Monats-/Jahreswechsel-Reset
+
+### Ziel
+Behebung zweier im Live-Betrieb auf `mynextgaming.de` festgestellter Fehler:
+1. Klick auf **„Bedankomat-Topliste“** im Foren-Header führte zu **Fehler 404** unter `/forum-thanks-top`, da der Link auf die falsche Route zeigte (`forum-thanks-top` statt `forum-thanks-toplist`).
+2. Die **Kalender-Seitenbox** (`plugins/calendar`) blieb nach dem Jahreswechsel (31.12.2026 → 01.01.2027) bei laufenden 30-Tage-Sessions auf **Dezember 2026** stehen, weil `renderSidebarWidget()` bei jedem Seitenaufruf Monat und Jahr dauerhaft in die Session schrieb.
+
+### Umsetzung
+- **`upload_files/themes/default/views/forum/_header.php`:** Link im Foren-Statusbereich von `index.php?route=forum-thanks-top` auf `index.php?route=forum-thanks-toplist` korrigiert.
+- **`upload_files/plugins/forum-thanks/Plugin.php`:** Zusätzlich den Kurz-Alias `forum-thanks-top` auf `handleToplist()` registriert, damit auch bestehende Lesezeichen oder direkte Aufrufe von `/forum-thanks-top` sauber mit `HTTP 200` funktionieren.
+- **`upload_files/plugins/calendar/Plugin.php`:** In `renderSidebarWidget()` den Basis-Monat `_mnc_cal_base_ym` (`YYYY-MM`) eingeführt. Bei Monats-/Jahreswechsel sowie bei bestehenden Alt-Sessions ohne `_mnc_cal_base_ym` werden veraltete `_mnc_cal_month`/`_mnc_cal_year`-Werte sofort verworfen und der aktuelle Kalendermonat angezeigt. Ein Session-Override wird nur noch bei explizitem Blättern (`cal_month`/`cal_year`) gesetzt und beim Zurückblättern auf den aktuellen Monat wieder entfernt.
+- **`tests/run_tests.php`:** Neuer Test **#222** verifiziert den Foren-Header-Link, den Kurz-Alias `forum-thanks-top` (`HTTP 200`) sowie den automatischen Monats-/Jahreswechsel-Reset des Mini-Kalender-Widgets inkl. Legacy-Session-Bereinigung.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`222/222` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0-Core.zip` (`880,2 KB`), `MyNextCMS-1.0.0.zip` (`1.767,0 KB`), `MyNextCMS-Addon-forum-thanks-1.0.0.zip` (`24,6 KB`), `MyNextCMS-Addon-calendar-1.0.0.zip` (`34,1 KB`).
+- **Synchron live ausgerollt & verifiziert (`HTTP 200`):** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Assets `v1.0.0`).
