@@ -16697,6 +16697,65 @@ $test('Schritt 391: Bedankomat-Topliste & Widget (ehemalige Autoren per LEFT JOI
     $_SESSION = [];
 });
 
+// 224. Schritt 392: LegacyAddonImporter Bedankomat – Multi-User-Splitting (thank_user = '10|20|30|'), Timestamp-Guard & Idempotenz
+$test('Schritt 392: LegacyAddonImporter Bedankomat (Pipe-getrennte Multi-User-Liste, Timestamp-Guard & Idempotenz)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $app = new App($cfg, $db);
+
+    require_once MNC_PLUGINS . '/legacy-importer/Plugin.php';
+    require_once MNC_PLUGINS . '/legacy-importer/LegacyImporter.php';
+    require_once MNC_PLUGINS . '/legacy-importer/LegacyAddonImporter.php';
+    (new \MyNextCMS\Plugins\LegacyImporter\Plugin())->install($db, $cfg);
+
+    $u1 = $app->users()->create(['email' => 'u1_224@example.org', 'username' => 'U1_224', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+    $u2 = $app->users()->create(['email' => 'u2_224@example.org', 'username' => 'U2_224', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+    $u3 = $app->users()->create(['email' => 'u3_224@example.org', 'username' => 'U3_224', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+
+    $catId = $db->insert('forum_boards', ['parent_id' => 0, 'is_category' => 1, 'slug' => 'cat-224', 'title' => 'Cat224']);
+    $boardId = $db->insert('forum_boards', ['parent_id' => $catId, 'is_category' => 0, 'slug' => 'board-224', 'title' => 'Board224']);
+    $topicId = $db->insert('forum_topics', ['board_id' => $boardId, 'title' => 'Thema 224', 'author_id' => $u1, 'author_name' => 'U1_224', 'last_post_at' => time(), 'created_at' => time()]);
+    $postId1 = $db->insert('forum_posts', ['topic_id' => $topicId, 'board_id' => $boardId, 'author_id' => $u1, 'author_name' => 'U1_224', 'body' => 'Post 1', 'created_at' => time()]);
+    $postId2 = $db->insert('forum_posts', ['topic_id' => $topicId, 'board_id' => $boardId, 'author_id' => $u1, 'author_name' => 'U1_224', 'body' => 'Post 2', 'created_at' => time()]);
+
+    $srcPdo = new PDO('sqlite::memory:');
+    $srcPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $srcPdo->exec('CREATE TABLE old_forumthanks (thank_id INTEGER, thank_postid INTEGER, thank_user TEXT, thank_last INTEGER)');
+    // Zeile 1: 3 User pipe-getrennt inkl. Duplikat & thank_last = 1 (User-ID statt Timestamp)
+    $srcPdo->exec("INSERT INTO old_forumthanks VALUES (101, 5001, '10|20|30|20|', 1)");
+    // Zeile 2: einzelner User mit echtem Unix-Timestamp
+    $srcPdo->exec("INSERT INTO old_forumthanks VALUES (102, 5002, '20', 1735689600)");
+
+    $core = new \MyNextCMS\Plugins\LegacyImporter\LegacyImporter($srcPdo, 'old_', $db);
+    $core->saveMap('user', 10, $u1);
+    $core->saveMap('user', 20, $u2);
+    $core->saveMap('user', 30, $u3);
+    $core->saveMap('forum_post', 5001, $postId1);
+    $core->saveMap('forum_post', 5002, $postId2);
+
+    $addon = new \MyNextCMS\Plugins\LegacyImporter\LegacyAddonImporter($srcPdo, $db, $core);
+    $detected = ['forum_thanks' => ['table' => 'old_forumthanks', 'rows' => 2]];
+    $imported = ['forum_thanks' => 0];
+    $skipped = ['forum_thanks' => 0];
+    $errors = [];
+
+    $addon->runModules(['forum_thanks'], $detected, $imported, $skipped, $errors);
+    $assert($errors === [], '224.1 Keine Fehler beim Import');
+    $assert($imported['forum_thanks'] === 4, '224.2 Alle 4 eindeutigen Danksagungen (3 aus Pipe-Liste + 1 Einzel-ID) wurden importiert (got ' . $imported['forum_thanks'] . ')');
+
+    $tsPost1 = (int)$db->fetchValue('SELECT MIN(created_at) FROM ' . $db->table('forum_thanks') . ' WHERE post_id = ?', [$postId1]);
+    $tsPost2 = (int)$db->fetchValue('SELECT MIN(created_at) FROM ' . $db->table('forum_thanks') . ' WHERE post_id = ?', [$postId2]);
+    $assert($tsPost1 >= 946684800, '224.3 Ungueltiges thank_last=1 wurde auf gueltigen Unix-Timestamp korrigiert');
+    $assert($tsPost2 === 1735689600, '224.4 Echter Unix-Timestamp bleibt unveraendert erhalten');
+
+    // Zweiter Durchlauf: vollstaendig idempotent
+    $imported2 = ['forum_thanks' => 0];
+    $skipped2 = ['forum_thanks' => 0];
+    $addon->runModules(['forum_thanks'], $detected, $imported2, $skipped2, $errors);
+    $assert($imported2['forum_thanks'] === 0 && (int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('forum_thanks')) === 4, '224.5 Zweiter Durchlauf ist zu 100 % idempotent');
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

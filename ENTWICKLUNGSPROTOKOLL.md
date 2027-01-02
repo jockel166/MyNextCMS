@@ -10052,3 +10052,22 @@ Behebung des Widerspruchs in der öffentlichen Bedankomat-Topliste (`plugins/for
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`223/223` Tests bestanden**, **`0` Warnungen/Deprecations**.
 - **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0.zip` (`1.767,6 KB`), `MyNextCMS-Addon-forum-thanks-1.0.0.zip` (`25,2 KB`).
 - **Synchron live ausgerollt & verifiziert (`HTTP 200`):** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & DB-Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Asset `v1.0.0`).
+
+
+---
+
+## Schritt 392 – 2027-01-02: `legacy-importer` Bedankomat – `|`-Multi-User-Splitting & Timestamp-Guard
+
+### Ziel
+Vollständige Übernahme aller Bedanker bei Altportal-Migrationen, in denen mehrere Benutzer-IDs pro Forenbeitrag in einer einzigen Zeile als `|`-getrennte Liste (z. B. `thank_user = '1|5|12|'`) gespeichert sind, statt nur den ersten Eintrag per `(int)`-Cast zu übernehmen.
+
+### Umsetzung
+- **`upload_files/plugins/legacy-importer/LegacyAddonImporter.php` (`importForumThanks`):**
+  - Zerlegt `thank_user`/`user_id` sauber an Trennzeichen (`|`, `,`, `;`, Leerzeichen), dedupliziert Benutzer-IDs pro Zeile und legt für jeden gemappten Benutzer idempotent einen eigenen Eintrag in `mnc_forum_thanks` an.
+  - **Timestamp-Guard:** Prüft `created_at`/`thank_time`/`thank_date`/`thank_last` auf einen plausiblen Unix-Timestamp (`>= 946684800`, ab Jahr 2000), damit Alt-Datenbanken, in denen `thank_last` statt eines Datums die letzte Benutzer-ID (z. B. `1`) enthält, kein fehlerhaftes `1970`-Datum erzeugen.
+- **`tests/run_tests.php`:** Neuer Test **#224** prüft Multi-User-Import (`'10|20|30|20|'`), klassische Einzel-ID, Timestamp-Guard (`thank_last = 1` vs. echter Timestamp) sowie 100 % Idempotenz beim zweiten Durchlauf.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`224/224` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0.zip` (`1.767,9 KB`), `MyNextCMS-Addon-legacy-importer-1.0.0.zip` (`43,4 KB`).
+- **Synchron ausgerollt auf:** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & DB-Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Asset `v1.0.0`).

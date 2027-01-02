@@ -992,27 +992,56 @@ final class LegacyAddonImporter
                 continue;
             }
             $postId = $this->core->getMappedId('forum_post', (int)self::pick($row, ['thank_postid', 'post_id'], 0));
-            $uid = $this->mapUser((int)self::pick($row, ['thank_user', 'user_id'], 0));
-            if ($postId <= 0 || $uid <= 0) {
+            $rawUsers = trim((string)self::pick($row, ['thank_user', 'user_id'], ''));
+            $tokens = preg_split('/[|,;\s]+/', $rawUsers, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $legacyUserIds = [];
+            foreach ($tokens as $tok) {
+                $luid = (int)$tok;
+                if ($luid > 0) {
+                    $legacyUserIds[$luid] = $luid;
+                }
+            }
+            if ($postId <= 0 || $legacyUserIds === []) {
                 $skipped['forum_thanks']++;
                 continue;
             }
-            $exists = $this->targetDb->fetchValue(
-                'SELECT id FROM ' . $this->targetDb->table('forum_thanks') . ' WHERE post_id = ? AND user_id = ? LIMIT 1',
-                [$postId, $uid]
-            );
-            if ($exists !== null) {
-                $this->core->saveMap('thanks', $lid, (int)$exists);
-                $skipped['forum_thanks']++;
-                continue;
+
+            // In Alt-Tabellen enthält thank_last oft die letzte User-ID (z. B. 1) statt eines Unix-Timestamps
+            $rawTime = (int)self::pick($row, ['created_at', 'thank_time', 'thank_date', 'thank_last'], 0);
+            $createdAt = $rawTime >= 946684800 ? $rawTime : time();
+
+            $firstTargetId = 0;
+            foreach ($legacyUserIds as $luid) {
+                $uid = $this->mapUser($luid);
+                if ($uid <= 0) {
+                    $skipped['forum_thanks']++;
+                    continue;
+                }
+                $exists = $this->targetDb->fetchValue(
+                    'SELECT id FROM ' . $this->targetDb->table('forum_thanks') . ' WHERE post_id = ? AND user_id = ? LIMIT 1',
+                    [$postId, $uid]
+                );
+                if ($exists !== null) {
+                    if ($firstTargetId === 0) {
+                        $firstTargetId = (int)$exists;
+                    }
+                    $skipped['forum_thanks']++;
+                    continue;
+                }
+                $newId = $this->targetDb->insert('forum_thanks', [
+                    'post_id'    => $postId,
+                    'user_id'    => $uid,
+                    'created_at' => $createdAt,
+                ]);
+                if ($firstTargetId === 0) {
+                    $firstTargetId = $newId;
+                }
+                $imported['forum_thanks']++;
             }
-            $newId = $this->targetDb->insert('forum_thanks', [
-                'post_id'    => $postId,
-                'user_id'    => $uid,
-                'created_at' => max(1, (int)self::pick($row, ['thank_last', 'created_at'], time())),
-            ]);
-            $this->core->saveMap('thanks', $lid, $newId);
-            $imported['forum_thanks']++;
+
+            if ($firstTargetId > 0) {
+                $this->core->saveMap('thanks', $lid, $firstTargetId);
+            }
         }
     }
 
