@@ -16,6 +16,9 @@ final class View
     /** @var array<string, mixed> */
     private array $shared = [];
 
+    /** @var array<string, array{resolver: callable, only: ?string}> */
+    private array $lazyShared = [];
+
     private bool $debugComments = false;
 
     public function setDebugComments(bool $enabled): void
@@ -41,7 +44,22 @@ final class View
 
     public function share(string $key, mixed $value): void
     {
+        unset($this->lazyShared[$key]);
         $this->shared[$key] = $value;
+    }
+
+    /**
+     * Registriert eine Lazy-Variable, die erst beim tatsächlichen Rendern einer View
+     * (oder exklusiv eines bestimmten Templates wie `layout`) genau einmal ausgewertet wird.
+     * Spart bei JSON-APIs, Popups und POST-Redirects das komplette Laden von Menüs & Widgets.
+     */
+    public function shareLazy(string $key, callable $resolver, ?string $onlyTemplate = null): void
+    {
+        unset($this->shared[$key]);
+        $this->lazyShared[$key] = [
+            'resolver' => $resolver,
+            'only' => $onlyTemplate !== null ? trim(str_replace('\\', '/', $onlyTemplate), '/') : null,
+        ];
     }
 
     public function resolve(string $template): ?string
@@ -69,6 +87,18 @@ final class View
         $file = $this->resolve($template);
         if ($file === null) {
             throw new RuntimeException('View-Template nicht gefunden: ' . $template);
+        }
+
+        $normTpl = trim(str_replace('\\', '/', $template), '/');
+        foreach ($this->lazyShared as $lazyKey => $lazyEntry) {
+            if (array_key_exists($lazyKey, $data)) {
+                continue;
+            }
+            if ($lazyEntry['only'] !== null && $lazyEntry['only'] !== $normTpl) {
+                continue;
+            }
+            $this->shared[$lazyKey] = ($lazyEntry['resolver'])();
+            unset($this->lazyShared[$lazyKey]);
         }
 
         $vars = array_merge($this->shared, $data);

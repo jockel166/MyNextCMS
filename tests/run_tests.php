@@ -16805,6 +16805,130 @@ $test('Schritt 393: LegacyImporter Freundeslisten (buddy-Migration, Symmetrie, S
     $assert(count($app->users()->listFriends($u1)) === 1, '225.6 User::listFriends() dedupliziert defensiv per DISTINCT');
 });
 
+// 226. Schritt 394: Performance-Fix – Core Lazy-View-Data (0 Widget-Renders bei JSON-APIs/POST-Redirects), Würfelpoker-API/Widget-Optimierung & Sofort-Feedback
+$test('Schritt 394: Core Lazy-View-Data (0 Widget-Renders bei JSON-APIs), Würfelpoker-API & Widget-Performance', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    // 1. View::shareLazy() wertet erst beim tatsächlichen Rendern (und layout-exklusiv nur bei layout) genau einmal aus
+    $tmpDir = sys_get_temp_dir() . '/mnc_lazy_view_' . uniqid('', true);
+    @mkdir($tmpDir, 0775, true);
+    file_put_contents($tmpDir . '/inner.php', '<?php echo "INNER:" . ($globalVal ?? "") . ":" . (isset($layoutOnly) ? "YES" : "NO");');
+    file_put_contents($tmpDir . '/layout.php', '<?php echo "LAYOUT:" . ($globalVal ?? "") . ":" . ($layoutOnly ?? "");');
+    $v = new \MyNextCMS\Core\View([$tmpDir]);
+    $globalCalls = 0;
+    $layoutCalls = 0;
+    $v->shareLazy('globalVal', static function () use (&$globalCalls): string {
+        $globalCalls++;
+        return 'G1';
+    });
+    $v->shareLazy('layoutOnly', static function () use (&$layoutCalls): string {
+        $layoutCalls++;
+        return 'L1';
+    }, 'layout');
+    $assert($globalCalls === 0 && $layoutCalls === 0, '226.1 Vor dem Rendern werden keine Lazy-Resolver ausgeführt');
+    $outInner = $v->render('inner');
+    $assert($outInner === 'INNER:G1:NO' && $globalCalls === 1 && $layoutCalls === 0, '226.2 Sub-Template löst keine layout-exklusiven Resolver aus');
+    $outLayout = $v->render('layout');
+    $assert($outLayout === 'LAYOUT:G1:L1' && $globalCalls === 1 && $layoutCalls === 1, '226.3 Layout löst layout-exklusiven Resolver exakt einmal aus & nutzt Cache');
+    $v->render('layout');
+    $assert($globalCalls === 1 && $layoutCalls === 1, '226.4 Zweites Rendern nutzt gecachte Werte ohne erneuten Aufruf');
+    @unlink($tmpDir . '/inner.php');
+    @unlink($tmpDir . '/layout.php');
+    @rmdir($tmpDir);
+
+    // 2. End-to-End: dicepoker-api löst KEINE Portal-Widgets aus, Zwischenzüge überspringen Sidebar/countToday, 13. Feld liefert Sidebar & Tagespunkte
+    $db = $createTestDb();
+    $cfg = new Config();
+    $cfg->set('site_name', 'MyNextCMS Perf394');
+    $db->insert('plugins', ['slug' => 'games-dicepoker', 'is_active' => 1, 'installed_at' => time()]);
+    require_once MNC_PLUGINS . '/games-dicepoker/Plugin.php';
+    (new \MyNextCMS\Plugins\GamesDicePoker\Plugin())->install($db, $cfg);
+
+    $uid = (new User($db))->create([
+        'email' => 'perf394@example.org',
+        'username' => 'PerfSpieler394',
+        'password_hash' => Security::hashPassword('SecPass1234!'),
+        'role_slug' => 'member',
+        'status' => User::STATUS_ACTIVE,
+    ]);
+    $_SESSION[Auth::SESSION_USER_KEY] = $uid;
+
+    $app = new App($cfg, $db);
+    $widgetFired = 0;
+    $app->plugins()->registerWidget('perf_probe_box', 'Probe', static function () use (&$widgetFired): string {
+        $widgetFired++;
+        return '<div>probe</div>';
+    }, 'left');
+    $db->insert('widgets', ['title' => 'Probe', 'widget_key' => 'perf_probe_box', 'zone' => 'left', 'sorting' => 1, 'is_active' => 1]);
+    \MyNextCMS\Core\Session::flash('info', 'Bleibt erhalten');
+
+    $csrf = Security::csrfToken();
+    // new_game per API
+    $rNew = $app->handleFrontend(new Request(
+        ['route' => 'dicepoker-api'],
+        [Security::CSRF_FIELD => $csrf, 'kn_action' => 'new_game'],
+        ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+        [],
+        []
+    ));
+    $jNew = json_decode($rNew->body(), true);
+    $assert($rNew->status() === 200 && is_array($jNew) && !empty($jNew['ok']), '226.5 dicepoker-api new_game liefert 200 OK');
+    $assert($widgetFired === 0, '226.6 dicepoker-api löst KEINE Portal-Widgets aus (got ' . $widgetFired . ')');
+    $pulledAfterApi = \MyNextCMS\Core\Session::pullFlashes();
+    $assert(count($pulledAfterApi) === 1 && ($pulledAfterApi[0]['message'] ?? '') === 'Bleibt erhalten', '226.7 JSON-API frisst keine Session-Flashes weg');
+    $assert(is_int($jNew['games_today'] ?? null) && ($jNew['sidebar_html'] ?? '') !== '', '226.8 new_game liefert games_today & sidebar_html');
+
+    // roll + score (Zwischenzug 1..12) überspringen Sidebar & countUserGamesToday
+    $fields = array_keys(\MyNextCMS\Plugins\GamesDicePoker\DicePokerService::FIELDS);
+    for ($step = 0; $step < 12; $step++) {
+        $rRoll = $app->handleFrontend(new Request(
+            ['route' => 'dicepoker-api'],
+            [Security::CSRF_FIELD => $csrf, 'kn_action' => 'roll'],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $jRoll = json_decode($rRoll->body(), true);
+        $assert(!empty($jRoll['ok']) && ($jRoll['sidebar_html'] ?? 'x') === '' && array_key_exists('games_today', $jRoll) && $jRoll['games_today'] === null, '226.9 roll überspringt Sidebar & games_today');
+
+        $rScore = $app->handleFrontend(new Request(
+            ['route' => 'dicepoker-api'],
+            [Security::CSRF_FIELD => $csrf, 'kn_action' => 'score', 'field' => $fields[$step]],
+            ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+            [],
+            []
+        ));
+        $jScore = json_decode($rScore->body(), true);
+        $assert(!empty($jScore['ok']) && empty($jScore['finished']) && ($jScore['sidebar_html'] ?? 'x') === '' && array_key_exists('games_today', $jScore) && $jScore['games_today'] === null, '226.10 Zwischenzug überspringt Sidebar & games_today');
+    }
+
+    // 13. Feld: Spielende liefert summary_html, sidebar_html, games_today & berechnet Tagespunkte
+    $app->handleFrontend(new Request(['route' => 'dicepoker-api'], [Security::CSRF_FIELD => $csrf, 'kn_action' => 'roll'], ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $rFin = $app->handleFrontend(new Request(
+        ['route' => 'dicepoker-api'],
+        [Security::CSRF_FIELD => $csrf, 'kn_action' => 'score', 'field' => $fields[12]],
+        ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+        [],
+        []
+    ));
+    $jFin = json_decode($rFin->body(), true);
+    $assert(!empty($jFin['ok']) && !empty($jFin['finished']), '226.11 13. Feld schließt Spiel sauber ab');
+    $assert(($jFin['summary_html'] ?? '') !== '' && ($jFin['sidebar_html'] ?? '') !== '' && is_int($jFin['games_today'] ?? null), '226.12 Spielende liefert summary_html, sidebar_html & games_today');
+    $assert($widgetFired === 0, '226.13 Auch nach allen 27 API-Calls wurden 0 Portal-Widgets gerendert');
+
+    // 3. getWidgetSummary() stimmt exakt mit getGlobalStats() überein & Popup hat Sofort-Feedback
+    $wSum = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::getWidgetSummary($db);
+    $gStat = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::getGlobalStats($db);
+    $assert($wSum['total_games'] === $gStat['total_games'] && (int)($wSum['all_time_top']['id'] ?? 0) === (int)($gStat['all_time_top']['id'] ?? 0), '226.14 getWidgetSummary() konsistent zu getGlobalStats()');
+
+    $rPop = $app->handleFrontend(new Request(['route' => 'dicepoker-popup'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rPop->status() === 200 && str_contains($rPop->body(), 'scoreSoundPlayed') && str_contains($rPop->body(), 'rollbackScore') && $widgetFired === 0, '226.15 Popup enthält Sofort-Speicher-Feedback & rendert 0 Portal-Widgets');
+
+    // 4. Normale Seite (home) rendert das Portal-Widget ganz normal
+    $rHome = $app->handleFrontend(new Request(['route' => 'home'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $assert($rHome->status() === 200 && $widgetFired === 1, '226.16 Normale HTML-Seite rendert Portal-Widgets exakt einmal (got ' . $widgetFired . ')');
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

@@ -724,8 +724,16 @@ final class Ts3Service
             );
         }
 
-        // Falls Live-Abfrage fehlgeschlagen, aber gültiger Cache existiert: Fehler vermerken oder offline liefern
+        // Falls Live-Abfrage fehlgeschlagen, aber gültiger Cache existiert: Backoff setzen, damit nicht jeder Seitenaufruf erneut ins TCP-Timeout läuft
         if (empty($snap['online']) && $cached !== null && !empty($cached['online']) && !$forceRefresh && (time() - $cachedAt) < 300) {
+            $id = (int)($server['id'] ?? 0);
+            $backoffAt = max($cachedAt, time() - $ttl + 30);
+            if ($id > 0 && $backoffAt > $cachedAt) {
+                $db->execute(
+                    'UPDATE ' . $db->table(self::TABLE_SERVERS) . ' SET cached_at = ? WHERE id = ?',
+                    [$backoffAt, $id]
+                );
+            }
             $cached['cached_at'] = $cachedAt;
             $cached['stale'] = true;
             return $cached;

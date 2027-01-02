@@ -795,7 +795,7 @@ final class DicePokerRenderer
     {
         $e = static fn(mixed $v): string => Security::escape($v);
         $sc = $app->statusColors();
-        $st = DicePokerService::getGlobalStats($app->db());
+        $st = DicePokerService::getWidgetSummary($app->db());
         $top = $st['all_time_top'];
         $mon = $st['month_top'];
 
@@ -832,7 +832,7 @@ final class DicePokerRenderer
         $db = $app->db();
         $sc = $app->statusColors();
         $activeNow = DicePokerService::listActivePlayersNow($db);
-        $todayRows = DicePokerService::getHighscores($db, 'today', 20);
+        $todayRows = DicePokerService::getHighscores($db, 'today', 60);
 
         $playersHtml = '';
         if ($activeNow === []) {
@@ -1351,7 +1351,7 @@ final class DicePokerRenderer
             . 'function warmUp(){initCtx();Object.keys(files).forEach(loadBuf);}'
             . 'return {play:play,warmUp:warmUp};'
             . '})();'
-            . 'var busy=false;var rollsUsed=' . $rollsUsed . ';var finished=' . ($isSavedMode ? 'true' : 'false') . ';var totalRollsInGame=' . (int)($game['rolls_total'] ?? $rollsUsed) . ';'
+            . 'var busy=false;var rollsUsed=' . $rollsUsed . ';var finished=' . ($isSavedMode ? 'true' : 'false') . ';var totalRollsInGame=' . (int)($game['rolls_total'] ?? $rollsUsed) . ';var filledCount=' . $filledCount . ';var scoreSoundPlayed=false;'
             . 'var boardCard=document.getElementById("kpBoardCard");'
             . 'var playView=document.getElementById("kpPlayView");'
             . 'var savedView=document.getElementById("kpSavedView");'
@@ -1379,12 +1379,12 @@ final class DicePokerRenderer
             . 'function showSavedView(html){if(boardCard)boardCard.classList.add("is-saved");if(playView)playView.style.display="none";if(savedView){savedView.innerHTML=html;savedView.style.display="";}bindSavedBtns();}'
             . 'function bindScoreBtns(){document.querySelectorAll("[data-score-field]").forEach(function(btn){btn.onclick=function(){if(busy||btn.disabled)return;var fk=btn.getAttribute("data-score-field");if(useDialog){openConfirm(fk,btn.textContent);return;}doApi("score",{field:fk});};});}'
             . 'function applyState(st){'
-            . 'rollsUsed=st.rolls_used||0;finished=!!st.finished;if(typeof st.rolls_total==="number"){totalRollsInGame=st.rolls_total;}held=(st.held&&st.held.length===5)?st.held.map(Number):[0,0,0,0,0];'
+            . 'rollsUsed=st.rolls_used||0;finished=!!st.finished;if(typeof st.rolls_total==="number"){totalRollsInGame=st.rolls_total;}if(typeof st.filled_count==="number"){filledCount=st.filled_count;}held=(st.held&&st.held.length===5)?st.held.map(Number):[0,0,0,0,0];'
             . 'if(!finished){showPlayView();}'
             . 'var dVals=(st.dice&&st.dice.length===5&&rollsUsed>0)?st.dice:[1,2,3,4,5];'
             . 'renderDice(dVals,held,rollsUsed);'
             . 'document.getElementById("kpGameTag").textContent="Spiel #"+(st.game_id||"…");'
-            . 'document.getElementById("kpGamesToday").textContent=st.games_today+"/"+(st.games_per_day>0?st.games_per_day:"∞");'
+            . 'if(typeof st.games_today==="number"){document.getElementById("kpGamesToday").textContent=st.games_today+"/"+(st.games_per_day>0?st.games_per_day:"∞");}'
             . 'document.getElementById("kpRollsCount").textContent=String(totalRollsInGame);'
             . 'document.getElementById("kpRollsLeft").textContent=String(finished?0:st.rolls_left);'
             . 'rollBtn.disabled=(finished||st.rolls_left<=0);'
@@ -1395,9 +1395,9 @@ final class DicePokerRenderer
             . 'document.getElementById("kpBotTotal").textContent=String(st.sum_bottom);'
             . 'document.getElementById("kpGrandTotal").textContent=String(st.total_score);'
             . 'var yay=document.getElementById("kpYayBanner");'
-            . 'if(finished){yay.style.display="none";soundEngine.play("applause");if(st.summary_html){showSavedView(st.summary_html);}else{openModal("gameover","Spiel beendet!","Dein Ergebnis wurde automatisch in der Highscore-Liste gespeichert.","↻ Neues Spiel","Schließen",st.total_score);}}'
-            . 'else if(st.is_five_kind){yay.style.display="block";yay.textContent="5ER-PASCH! "+(st.bonus_five_kind_award>0?"(+100 Zusatz-5er-Pasch-Bonus!)":"(50 Punkte verfügbar!)");soundEngine.play("dicepoker");}'
-            . 'else{yay.style.display="none";if(st.last_score&&typeof st.last_score.awarded==="number"){playScoreSound(st.last_score.awarded);}}'
+            . 'if(finished){scoreSoundPlayed=false;yay.style.display="none";soundEngine.play("applause");if(st.summary_html){showSavedView(st.summary_html);}else{openModal("gameover","Spiel beendet!","Dein Ergebnis wurde automatisch in der Highscore-Liste gespeichert.","↻ Neues Spiel","Schließen",st.total_score);}}'
+            . 'else if(st.is_five_kind){scoreSoundPlayed=false;yay.style.display="block";yay.textContent="5ER-PASCH! "+(st.bonus_five_kind_award>0?"(+100 Zusatz-5er-Pasch-Bonus!)":"(50 Punkte verfügbar!)");soundEngine.play("dicepoker");}'
+            . 'else{yay.style.display="none";if(st.last_score&&typeof st.last_score.awarded==="number"){if(!scoreSoundPlayed){playScoreSound(st.last_score.awarded);}scoreSoundPlayed=false;}}'
             . 'document.getElementById("kpStatusLine").textContent=finished?("Spiel beendet · "+st.total_score+" Punkte"):(rollsUsed>0?("Würfel anklicken (1–5) zum Halten (HOLD) · Rechts eintragen · Runde "+Math.min(13,(st.filled_count||0)+1)+"/13"):("Klicke auf „Würfeln“ (oder Leertaste) · Runde "+Math.min(13,(st.filled_count||0)+1)+"/13"));'
             . 'if(st.fields){Object.keys(st.fields).forEach(function(fk){'
             . 'var row=document.querySelector("[data-kp-row="+fk+"]");'
@@ -1430,13 +1430,26 @@ final class DicePokerRenderer
             . 'function doApi(action,extra){'
             . 'if(busy)return;busy=true;'
             . 'var fd=new FormData();fd.append("' . Security::CSRF_FIELD . '",csrf);fd.append("kn_action",action);'
+            . 'var rollbackScore=null;'
             . 'if(action==="roll"){totalRollsInGame++;for(var i=0;i<5;i++){fd.append("held["+i+"]",held[i]?"1":"0");}diceRow.querySelectorAll(".mnc-kp-die:not(.is-held)").forEach(function(el){el.classList.add("is-rolling");});playRollSound();}'
-            . 'if(action==="new_game"){totalRollsInGame=0;held=[0,0,0,0,0];soundEngine.play("click");}'
+            . 'if(action==="new_game"){totalRollsInGame=0;filledCount=0;held=[0,0,0,0,0];soundEngine.play("click");}'
+            . 'if(action==="score"&&extra&&extra.field){'
+            . 'var sFk=extra.field;var sBtn=document.querySelector("[data-score-field="+sFk+"]");var sVTd=document.querySelector("[data-kp-val="+sFk+"]");'
+            . 'var sPrevV=sVTd?sVTd.innerHTML:"";var sPrevB=sBtn?sBtn.textContent:"";var sPrevRollDis=rollBtn?rollBtn.disabled:false;'
+            . 'var sPts=sBtn?parseInt(String(sBtn.textContent||"0").replace(/[^0-9-]/g,""),10):0;if(isNaN(sPts))sPts=0;'
+            . 'if(filledCount<12){playScoreSound(sPts);scoreSoundPlayed=true;}else{scoreSoundPlayed=false;}'
+            . 'if(sVTd){sVTd.innerHTML=(sPts===0?\'<span class="mnc-kp-val-zero">0</span>\':\'<span class="mnc-kp-val">\'+sPts+\'</span>\');}'
+            . 'if(sBtn){sBtn.textContent="…";}'
+            . 'document.querySelectorAll("[data-score-field]").forEach(function(b){b.disabled=true;});'
+            . 'if(rollBtn){rollBtn.disabled=true;}'
+            . 'var stEl=document.getElementById("kpStatusLine");if(stEl){stEl.textContent=filledCount>=12?"Spiel wird gespeichert …":"Speichere "+(fieldNames[sFk]||sFk)+" …";}'
+            . 'rollbackScore=function(){scoreSoundPlayed=false;if(sVTd)sVTd.innerHTML=sPrevV;if(sBtn)sBtn.textContent=sPrevB;document.querySelectorAll("[data-score-field]").forEach(function(b){if(!b.classList.contains("is-idle"))b.disabled=false;});if(rollBtn)rollBtn.disabled=sPrevRollDis;};'
+            . '}'
             . 'if(extra){Object.keys(extra).forEach(function(k){fd.append(k,extra[k]);});}'
             . 'fetch("index.php?route=dicepoker-api",{method:"POST",body:fd,credentials:"same-origin"})'
             . '.then(function(r){return r.json();})'
-            . '.then(function(res){if(!res||!res.ok){busy=false;diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});alert(res&&res.error?res.error:"Aktion fehlgeschlagen.");return;}if(action==="sidebar"){busy=false;if(res.sidebar_html)document.getElementById("kpSideInner").innerHTML=res.sidebar_html;return;}if(action==="roll"){runRollAnim(res);return;}busy=false;applyState(res);})'
-            . '.catch(function(){busy=false;diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});});'
+            . '.then(function(res){if(!res||!res.ok){busy=false;if(rollbackScore)rollbackScore();diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});alert(res&&res.error?res.error:"Aktion fehlgeschlagen.");return;}if(action==="sidebar"){busy=false;if(res.sidebar_html)document.getElementById("kpSideInner").innerHTML=res.sidebar_html;return;}if(action==="roll"){runRollAnim(res);return;}busy=false;applyState(res);})'
+            . '.catch(function(){busy=false;if(rollbackScore)rollbackScore();diceRow.querySelectorAll(".mnc-kp-die").forEach(function(el){el.classList.remove("is-rolling");});});'
             . '}'
             . 'if(rollBtn)rollBtn.addEventListener("click",function(){if(!rollBtn.disabled)doApi("roll");});'
             . 'if(newBtn)newBtn.addEventListener("click",function(){if(!finished){soundEngine.play("click");openModal("newgame","Neues Spiel starten?","Das aktuelle Spiel wird abgebrochen und eine neue Runde gestartet.","Ja, neu starten","Abbrechen",null);return;}doApi("new_game");});'
@@ -1546,6 +1559,7 @@ final class DicePokerRenderer
             . 'ev.preventDefault();'
             . 'var btn=document.getElementById("mncKnRollBtn");'
             . 'if(btn)btn.disabled=true;'
+            . 'document.querySelectorAll(".mnc-kn-pick-btn").forEach(function(sb){sb.disabled=true;});'
             . 'diceRow.querySelectorAll(".mnc-kn-die-btn:not(.is-held)").forEach(function(d){d.classList.add("is-rolling");});'
             . 'playBeep(260,0.08);setTimeout(function(){playBeep(340,0.07);},70);'
             . 'var fd=new FormData(rollForm);'

@@ -846,13 +846,13 @@ final class App
             ]
         ));
         $this->view->share('t', fn(string $key, array $params = [], ?string $fallback = null): string => $this->translator->get($key, $params, $fallback));
-        $this->view->share('flashes', Session::pullFlashes());
+        $this->view->shareLazy('flashes', static fn(): array => Session::pullFlashes());
         $this->view->share('activeRoute', $activeRoute);
         $this->view->share('request', $request);
-        $this->view->share('roleCssVariables', $this->statusColors->exportCssVariables());
-        $this->view->share('activeStyleCss', $this->activeStyleCss . $this->buildImageResizeCss());
-        $this->view->share('headerBannerHtml', $this->renderHeaderBanner());
-        $this->view->share('unreadPmCount', $this->safeUnreadPmCount());
+        $this->view->shareLazy('roleCssVariables', fn(): string => $this->statusColors->exportCssVariables(), 'layout');
+        $this->view->shareLazy('activeStyleCss', fn(): string => $this->activeStyleCss . $this->buildImageResizeCss(), 'layout');
+        $this->view->shareLazy('headerBannerHtml', fn(): string => $this->renderHeaderBanner(), 'layout');
+        $this->view->shareLazy('unreadPmCount', fn(): int => $this->safeUnreadPmCount());
         $hnav = strtolower(trim($request->getString('hnav')));
         $hideAll = $hnav === 'all';
         $hideTop = $hideAll || in_array($hnav, ['o', 'ou'], true);
@@ -865,11 +865,11 @@ final class App
         $this->view->share('hnavHideBottom', $hideBottom);
         $this->view->share('hnavHideLeft', $hideLeft);
         $this->view->share('hnavHideRight', $hideRight);
-        $this->view->share('topMenu', $hideTop ? [] : $this->safeLoadMenu('top'));
-        $this->view->share('topWidgets', $hideTop ? [] : $this->safeLoadWidgets('top'));
-        $this->view->share('leftWidgets', $hideLeft ? [] : $this->safeLoadWidgets('left'));
-        $this->view->share('rightWidgets', $hideRight ? [] : $this->safeLoadWidgets('right'));
-        $this->view->share('bottomWidgets', $hideBottom ? [] : $this->safeLoadWidgets('bottom'));
+        $this->view->shareLazy('topMenu', fn(): array => $hideTop ? [] : $this->safeLoadMenu('top'), 'layout');
+        $this->view->shareLazy('topWidgets', fn(): array => $hideTop ? [] : $this->safeLoadWidgets('top'), 'layout');
+        $this->view->shareLazy('leftWidgets', fn(): array => $hideLeft ? [] : $this->safeLoadWidgets('left'), 'layout');
+        $this->view->shareLazy('rightWidgets', fn(): array => $hideRight ? [] : $this->safeLoadWidgets('right'), 'layout');
+        $this->view->shareLazy('bottomWidgets', fn(): array => $hideBottom ? [] : $this->safeLoadWidgets('bottom'), 'layout');
     }
 
     /**

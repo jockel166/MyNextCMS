@@ -90,9 +90,10 @@ final class Plugin implements PluginInterface
         }
 
         $html = GameserverService::sharedCss() . '<div class="mnc-gsv-nb">';
+        $budgetDeadline = microtime(true) + 1.2;
         foreach ($servers as $srv) {
             $id = (int)$srv['id'];
-            $st = $this->resolveStatus($db, $app->config(), $srv, false);
+            $st = $this->resolveStatus($db, $app->config(), $srv, false, true, max(0.0, $budgetDeadline - microtime(true)));
             $on = !empty($st['online']);
             $title = $on && (string)$st['hostname'] !== '' ? (string)$st['hostname'] : (string)$srv['name'];
             $mapRaw = $on ? (string)($st['map'] ?? '') : '';
@@ -464,8 +465,14 @@ final class Plugin implements PluginInterface
      * @param array<string, mixed> $srv
      * @return array<string, mixed>
      */
-    private function resolveStatus(Database $db, Config $config, array $srv, bool $forceRefresh): array
-    {
+    private function resolveStatus(
+        Database $db,
+        Config $config,
+        array $srv,
+        bool $forceRefresh,
+        bool $navboxMode = false,
+        ?float $budgetLeft = null
+    ): array {
         $now = time();
         $lastAt = (int)($srv['last_queried_at'] ?? 0);
         $cachedRaw = (string)($srv['last_status_json'] ?? '');
@@ -474,12 +481,19 @@ final class Plugin implements PluginInterface
         if (is_array($cached) && ($now - $lastAt) < self::QUERY_CACHE_TTL) {
             return $cached;
         }
-        if (is_array($cached) && !$forceRefresh && ($now - $lastAt) < 60) {
+        $cacheTtl = ($navboxMode && is_array($cached) && empty($cached['online'])) ? 180 : 60;
+        if (is_array($cached) && !$forceRefresh && ($now - $lastAt) < $cacheTtl) {
+            return $cached;
+        }
+        if ($navboxMode && !$forceRefresh && is_array($cached) && $budgetLeft !== null && $budgetLeft < 0.15) {
             return $cached;
         }
 
         $gsvCfg = GameserverService::getGsvConfig($config);
         $timeout = max(0.8, min(4.0, (float)$gsvCfg['timeout']));
+        if ($navboxMode && !$forceRefresh) {
+            $timeout = max(0.5, min(0.9, $timeout));
+        }
         $proto = GameserverService::driverForGame((string)($srv['game'] ?? ''), (string)($srv['protocol'] ?? 'quake3'));
 
         $fresh = ServerQuery::query(

@@ -20,6 +20,9 @@ final class DicePokerService
     public const string COMMENTS_TABLE = 'plug_dicepoker_comments';
     public const string CFG_KEY = 'dicepoker_settings';
 
+    /** @var array<int, bool> */
+    private static array $schemaReady = [];
+
     /** @var array<string, array{label: string, block: string, hint: string}> */
     public const array FIELDS = [
         'f_ones'           => ['label' => 'Einser (1er)',       'block' => 'top',    'hint' => 'Alle 1er zählen'],
@@ -39,6 +42,10 @@ final class DicePokerService
 
     public static function ensureSchema(Database $db): void
     {
+        $pdoKey = spl_object_id($db->pdo());
+        if (isset(self::$schemaReady[$pdoKey])) {
+            return;
+        }
         $gTbl = $db->table(self::GAMES_TABLE);
         $cTbl = $db->table(self::COMMENTS_TABLE);
         $isSqlite = strtolower((string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'sqlite';
@@ -149,6 +156,7 @@ final class DicePokerService
                 KEY `idx_created` (`created_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
+        self::$schemaReady[$pdoKey] = true;
     }
 
     /** @return array<string, mixed> */
@@ -591,12 +599,6 @@ final class DicePokerService
         $dayEnd = $dayStart + 86399;
         $tbl = $db->table(self::GAMES_TABLE);
 
-        // Erst alle Tagespunkte dieses Tages zurücksetzen
-        $db->execute(
-            "UPDATE {$tbl} SET day_points = 0 WHERE is_active = 0 AND is_deleted = 0 AND finished_at BETWEEN ? AND ?",
-            [$dayStart, $dayEnd]
-        );
-
         // Bestes Tages-Ergebnis je Benutzer ermitteln
         $rows = $db->fetchAll(
             "SELECT id, user_id, total_score, finished_at
@@ -609,6 +611,7 @@ final class DicePokerService
         $seenUsers = [];
         $rank = 1;
         $ptTable = is_array($cfg['day_points_table'] ?? null) ? $cfg['day_points_table'] : self::defaultConfig()['day_points_table'];
+        $awards = [];
         foreach ($rows as $r) {
             $uid = (int)$r['user_id'];
             if (isset($seenUsers[$uid])) {
@@ -617,12 +620,35 @@ final class DicePokerService
             $seenUsers[$uid] = true;
             $pts = (int)($ptTable[$rank] ?? 0);
             if ($pts > 0) {
-                $db->update(self::GAMES_TABLE, ['day_points' => $pts], ['id' => (int)$r['id']]);
+                $awards[(int)$r['id']] = $pts;
             }
             $rank++;
             if ($rank > 10) {
                 break;
             }
+        }
+
+        $pdo = $db->pdo();
+        $startedTx = false;
+        if (!$pdo->inTransaction()) {
+            $startedTx = $pdo->beginTransaction();
+        }
+        try {
+            $db->execute(
+                "UPDATE {$tbl} SET day_points = 0 WHERE is_active = 0 AND is_deleted = 0 AND day_points > 0 AND finished_at BETWEEN ? AND ?",
+                [$dayStart, $dayEnd]
+            );
+            foreach ($awards as $gid => $pts) {
+                $db->update(self::GAMES_TABLE, ['day_points' => $pts], ['id' => $gid]);
+            }
+            if ($startedTx && $pdo->inTransaction()) {
+                $pdo->commit();
+            }
+        } catch (\Throwable $ex) {
+            if ($startedTx && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $ex;
         }
     }
 
@@ -696,6 +722,27 @@ final class DicePokerService
              LIMIT {$lim}",
             $params
         );
+    }
+
+    /**
+     * Schlanke Zusammenfassung speziell für die linke Seitenbox (`dicepoker_box`):
+     * Vermeidet teure GROUP-BY-/AVG-Vollscans über zigtausende historische Spiele bei jedem Seitenaufruf.
+     *
+     * @return array{total_games: int, all_time_top: ?array<string, mixed>, month_top: ?array<string, mixed>}
+     */
+    public static function getWidgetSummary(Database $db): array
+    {
+        self::ensureSchema($db);
+        $tbl = $db->table(self::GAMES_TABLE);
+        $totalGames = (int)($db->fetchValue(
+            "SELECT COUNT(*) FROM {$tbl} WHERE is_active = 0 AND is_deleted = 0 AND total_score > 0"
+        ) ?? 0);
+
+        return [
+            'total_games' => $totalGames,
+            'all_time_top' => self::getHighscores($db, 'all', 1)[0] ?? null,
+            'month_top' => self::getHighscores($db, 'month', 1)[0] ?? null,
+        ];
     }
 
     /**

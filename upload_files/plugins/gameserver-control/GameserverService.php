@@ -128,8 +128,15 @@ final class GameserverService
         'fs_', 'net_', 'setfromdvar', 'vstr',
     ];
 
+    /** @var array<int, bool> */
+    private static array $schemaReady = [];
+
     public static function ensureSchema(Database $db): void
     {
+        $pdoKey = spl_object_id($db->pdo());
+        if (isset(self::$schemaReady[$pdoKey])) {
+            return;
+        }
         $p = $db->prefix();
         $driver = (string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME);
 
@@ -263,6 +270,7 @@ final class GameserverService
                 'user_role' => "VARCHAR(32) NOT NULL DEFAULT 'admin'",
             ]);
         }
+        self::$schemaReady[$pdoKey] = true;
     }
 
     /**

@@ -287,17 +287,18 @@ final class Plugin implements PluginInterface
 
             if ($act === 'new_game') {
                 $game = DicePokerService::startFreshGame($db, $uid, $uName, $cfg);
-                return Response::json(self::buildApiState($app, $game, $cfg, false, null));
+                return Response::json(self::buildApiState($app, $game, $cfg, false, null, true, true));
             }
 
             if ($act === 'score') {
                 $field = $request->postString('field', '');
                 $res = DicePokerService::scoreField($db, $uid, $field, $cfg);
-                return Response::json(self::buildApiState($app, $res['game'], $cfg, $res['finished'], [
+                $isFin = !empty($res['finished']);
+                return Response::json(self::buildApiState($app, $res['game'], $cfg, $isFin, [
                     'field' => $field,
                     'awarded' => $res['awarded'],
                     'bonus_five_kind_award' => $res['bonus_five_kind_award'],
-                ]));
+                ], $isFin, $isFin));
             }
 
             // Standard: roll
@@ -311,7 +312,7 @@ final class Plugin implements PluginInterface
                 $heldMask[$i] = (is_array($rawHeld) && !empty($rawHeld[$i])) ? 1 : 0;
             }
             $game = DicePokerService::rollDice($db, $uid, $heldMask);
-            return Response::json(self::buildApiState($app, $game, $cfg, false, null));
+            return Response::json(self::buildApiState($app, $game, $cfg, false, null, false, false));
         } catch (Throwable $ex) {
             return Response::json(['ok' => false, 'error' => $ex->getMessage()], 400);
         }
@@ -323,8 +324,15 @@ final class Plugin implements PluginInterface
      * @param array<string, mixed>|null $lastScore
      * @return array<string, mixed>
      */
-    private static function buildApiState(App $app, array $game, array $cfg, bool $finished, ?array $lastScore): array
-    {
+    private static function buildApiState(
+        App $app,
+        array $game,
+        array $cfg,
+        bool $finished,
+        ?array $lastScore,
+        bool $includeSidebar = true,
+        bool $includeGamesToday = true
+    ): array {
         $db = $app->db();
         $uid = $app->auth()->id();
         $dice = json_decode((string)($game['dice_json'] ?? '[]'), true);
@@ -378,7 +386,7 @@ final class Plugin implements PluginInterface
             'bonus_five_kind' => (int)($game['bonus_five_kind'] ?? 0),
             'sum_bottom' => (int)($game['sum_bottom'] ?? 0),
             'total_score' => (int)($game['total_score'] ?? 0),
-            'games_today' => DicePokerService::countUserGamesToday($db, $uid),
+            'games_today' => $includeGamesToday ? DicePokerService::countUserGamesToday($db, $uid) : null,
             'games_per_day' => (int)($cfg['games_per_day'] ?? 0),
             'dice_html' => $diceHtml,
             'possible' => $eval['scores'],
@@ -386,7 +394,7 @@ final class Plugin implements PluginInterface
             'bonus_five_kind_award' => $eval['bonus_five_kind_award'],
             'last_score' => $lastScore,
             'summary_html' => $finished ? DicePokerRenderer::renderPopupSavedView($app, $game) : '',
-            'sidebar_html' => DicePokerRenderer::renderPopupSidebarInner($app),
+            'sidebar_html' => $includeSidebar ? DicePokerRenderer::renderPopupSidebarInner($app) : '',
         ];
     }
 }
