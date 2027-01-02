@@ -10071,3 +10071,33 @@ Vollständige Übernahme aller Bedanker bei Altportal-Migrationen, in denen mehr
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`224/224` Tests bestanden**, **`0` Warnungen/Deprecations**.
 - **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0.zip` (`1.767,9 KB`), `MyNextCMS-Addon-legacy-importer-1.0.0.zip` (`43,4 KB`).
 - **Synchron ausgerollt auf:** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & DB-Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Asset `v1.0.0`).
+
+
+---
+
+## Schritt 393 – 2027-01-02: `legacy-importer` Freundeslisten-Migration (`buddy`/`user_friends`) & `DISTINCT`-Schutz in `User::listFriends()`
+
+### Ziel
+Behebung der leeren Freundeslisten nach einer Altportal-Migration (gemeldet im Benutzerprofil auf `mynextgaming.de`, wo `mnc_user_friends` bislang `0` Einträge enthielt, weil der Daten-Migrationsassistent Altportal-Freundeslisten aus `buddy`/`user_friends` noch nicht übernahm).
+
+### Umsetzung (100 % Clean-Room, 0 Fremdcode)
+- **`upload_files/plugins/legacy-importer/LegacyImporter.php`:**
+  - `inspectSource()` erkennt nun automatisch die Quelltabelle `'user_friends' => ['buddy', 'user_friends', 'friends']`.
+  - Neue Methode `importUserFriends()` wird idempotent im Modul `users` mitausgeführt:
+    - Mappt `buddy_userid`/`user_id` und `buddy_friendid`/`friend_id` über `mnc_plug_import_map` auf die migrierten Benutzer.
+    - Filtert ungültige IDs und Selbst-Verknüpfungen (`user_id === friend_id`, z. B. `1 -> 1`) sauber heraus.
+    - Prüft bidirektional gegen `mnc_user_friends` (`(user_id = A AND friend_id = B) OR (user_id = B AND friend_id = A)`), normalisiert bestätigte Freundschaften kanonisch auf `(min, max)` (keine doppelten Zeilen bei gegenseitigen Alt-Einträgen) und speichert die Zuordnung zusätzlich in `mnc_plug_import_map` (`user_friend`).
+    - Übernimmt plausible Zeitstempel (`>= 946684800`, sonst `time()`).
+- **`upload_files/plugins/legacy-importer/Plugin.php`:**
+  - Modul-Beschreibung um „Freundeslisten“ ergänzt und `user_friends` als eigene Zeile (`Freundeslisten`) in der Dry-Run- und Import-Ergebnistabelle ausgewiesen.
+- **`upload_files/app/Models/User.php`:**
+  - `listFriends()` nutzt zusätzlich defensiv `SELECT DISTINCT u.id, ...`, damit jeder Freund selbst bei manuell vorhandenen Gegenrichtungen garantiert nur einmal erscheint.
+- **`tests/run_tests.php`:**
+  - Neuer Test **#225** prüft Dry-Run-Erkennung, symmetrische Deduplizierung (`1<->2`), einseitige Beziehungen (`2->3`), Selbst-Link-Filter (`1->1`), ungemappte Benutzer, 100 % Idempotenz beim zweiten Durchlauf sowie den defensiven `DISTINCT`-Schutz in `User::listFriends()`.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`225/225` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0-Core.zip` (`880,2 KB`), `MyNextCMS-1.0.0.zip` (`1.768,5 KB`), `MyNextCMS-Addon-legacy-importer-1.0.0.zip` (`43,9 KB`).
+- **Synchron ausgerollt & verifiziert (`HTTP 200`):**
+  - `https://mynextgaming.de/`: Geänderte Dateien ausgerollt und `pk__buddy` (`105` Zeilen) sauber nachmigriert → **`52` symmetrische Freundschaften** in `mnc_user_friends` importiert (`53` Gegenrichtungen/Selbst-Links übersprungen, `0` Fehler); Jockels Profil (`/index.php?route=profile&id=2`) zeigt live alle **25 aktiven Freunde** (`HTTP 200`, 0 Warnungen).
+  - `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & DB-Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Assets `v1.0.0`).

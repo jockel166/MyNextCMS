@@ -4,13 +4,13 @@
 
 | Kennzahl | Stand |
 |---|---|
-| **Version / Runtime** | **`1.0.0`** (Build `224/224`) · **GNU GPL v3.0** · PHP **8.5+** (lokal 8.5.13, live 8.5.14) |
+| **Version / Runtime** | **`1.0.0`** (Build `225/225`) · **GNU GPL v3.0** · PHP **8.5+** (lokal 8.5.13, live 8.5.14) |
 | **Projektpfad / Webroot** | `C:\Users\Andreas\Desktop\MyNextCMS\` · `upload_files\` |
 | **Live-Instanz** | **Offizielle Projektseite & Download-Hub: `https://mynextcms.com/`** (Wildcard-SSL, 301 von `mynextcms.de`, eigenes Signatur-Theme **`MyNextCMS Modern`** [Hell & Dunkel] + 11 Farbdesigns, getrennte Hauptpakete & 30 bebilderte Downloads, Screenshot-Galerie, Forum, FAQ, Impressum/Datenschutz & SMTP `info@mynextcms.com`) · **Offizielle Live-Demo & Test-Instanz: `https://demo.mynextcms.com/`** (Variante B Read-Only, `noindex`/`robots.txt`, eigene DB `kqkzovjx_mncdemo`, alle 25 1-Klick-AddOns aktiv, 10 Demo-User & realistische Demo-Daten) · **Offizielles Online-Handbuch: `https://doku.mynextcms.com/`** (10 Kapitel, Volltextsuche, Hell/Dunkel, 0 CDNs) · **Öffentliches GitHub-Repo: `https://github.com/jockel166/MyNextCMS`** (Release `v1.0.0`, GNU GPL v3.0) · **Produktive Live-Referenz: `https://mynextgaming.de/`** (MyNextCMS 1.0, PHP 8.5.14, Backup-PHPKIT unter `alt.mynextgaming.de`) |
 | **Terminal-Startwort** | `projekt mynextcms` (oder `mynextcms`) |
 | **Codebasis & Schema** | **267/267** PHP-Dateien in `upload_files/` lint-frei · **54** Core-Tabellen (`mnc_*`) · **25** entkoppelte 1-Klick-Addons · **3** Themes (`default`, `mynextcms`, privates `mynextgaming`) |
-| **Automatisierte Tests** | **224/224** bestanden (`tests/run_tests.php`) · 0 Warnungen · 0 Deprecations · 0 `eval()` · 100 % Clean-Room |
-| **Release-Pakete** | `MyNextCMS-1.0.0-Core.zip` (260 Dateien, 880,2 KB) · `MyNextCMS-1.0.0.zip` (366 Dateien, 1.767,9 KB, 100 % neutral inkl. `MyNextCMS Modern` & 25 AddOns) · `MyNextCMS-Theme-Modern-1.0.0.zip` (5 Dateien, 24,1 KB, GNU GPL v3.0) · **25** Addon-ZIPs + **1** Varianten-ZIP (`shoutbox-modern`) alle inkl. `LICENSE` (GNU GPL v3.0) · Privates Theme-ZIP `MyNextCMS-Theme-mynextgamingV3-1.0.0.zip` (18 Dateien, 1.225,7 KB) |
+| **Automatisierte Tests** | **225/225** bestanden (`tests/run_tests.php`) · 0 Warnungen · 0 Deprecations · 0 `eval()` · 100 % Clean-Room |
+| **Release-Pakete** | `MyNextCMS-1.0.0-Core.zip` (260 Dateien, 880,2 KB) · `MyNextCMS-1.0.0.zip` (366 Dateien, 1.768,5 KB, 100 % neutral inkl. `MyNextCMS Modern` & 25 AddOns) · `MyNextCMS-Theme-Modern-1.0.0.zip` (5 Dateien, 24,1 KB, GNU GPL v3.0) · **25** Addon-ZIPs + **1** Varianten-ZIP (`shoutbox-modern`) alle inkl. `LICENSE` (GNU GPL v3.0) · Privates Theme-ZIP `MyNextCMS-Theme-mynextgamingV3-1.0.0.zip` (18 Dateien, 1.225,7 KB) |
 | **Dokumentation** | [README.md](README.md) · [LICENSE](LICENSE) · [ARCHITEKTURPLAN.md](ARCHITEKTURPLAN.md) · [ENTWICKLUNGSPROTOKOLL.md](ENTWICKLUNGSPROTOKOLL.md) · [INSTALLATIONSANLEITUNG.htm](INSTALLATIONSANLEITUNG.htm) *(Stand 02.01.2027)* |
 | **Stand** | 02.01.2027 |
 
@@ -18,7 +18,7 @@
 
 ## Aktueller Fokus
 
-- **Letzter abgeschlossener Schritt:** `Schritt 392` (**`legacy-importer` Bedankomat-Migration: `|`-getrennte Multi-User-Listen (`thank_user = '1|5|12|'`) sauber zerlegen, Timestamp-Guard für `thank_last` & volle Idempotenz – synchron auf alle Live-Instanzen & GitHub ausgerollt!**), **267/267 PHP-Dateien lint-frei**, **224/224 Tests**, **0 Warnungen/Deprecations**.
+- **Letzter abgeschlossener Schritt:** `Schritt 393` (**`legacy-importer` Freundeslisten-Migration (`buddy`/`user_friends`), symmetrische Deduplizierung, Selbst-Link-Filter & `DISTINCT`-Schutz in `User::listFriends()` – 52 Freundschaften auf `mynextgaming.de` nachmigriert & synchron auf alle Live-Instanzen & GitHub ausgerollt!**), **267/267 PHP-Dateien lint-frei**, **225/225 Tests**, **0 Warnungen/Deprecations**.
 - **AKTUELLER STAND (30.12.2026 – FULL OPEN-SOURCE LAUNCH COMPLETE!):**
   - **Öffentliches GitHub-Repository `https://github.com/jockel166/MyNextCMS`** – LIVE & ABGENOMMEN (GNU GPL v3.0, 346 neutrale Dateien, `.gitignore` gegen Secrets/private Assets, Beschreibung, Website, 11 Topics, offizielles **Release `v1.0.0`** inkl. `MyNextCMS-1.0.0.zip`, `MyNextCMS-1.0.0-Core.zip` & `MyNextCMS-Theme-Modern-1.0.0.zip`).
   - **Offizielle Projektseite `https://mynextcms.com/`** – ÖFFENTLICH LIVE & ABGENOMMEN (Wildcard-SSL, 301 von `mynextcms.de`, DSGVO-bereinigt, eigenes Signatur-Theme **`MyNextCMS Modern`** Hell/Dunkel + 11 Farbdesigns im Live-Switcher, Screenshot-Galerie `/gallery`, Support-Forum, FAQ, BBCode-sauberes Impressum & Datenschutz, GitHub-Verlinkung, SMTP `info@mynextcms.com` [auch im Outlook-POP3 aktiv], GNU GPL v3.0 & kompletter Download-Hub mit **30** Paketen).
@@ -27,7 +27,7 @@
   - **Private Komplettsicherung auf Server:** `/home/kqkzovjx/private_backups/` (`MyNextCMS-Backup-2026-12-30.zip` & `php85-mynextgaming-homepage-Backup-2026-12-30.zip`, SHA-256 verifiziert).
   - **Laufende Pflege (auf Nutzer-Anstoß):** GitHub-Issues/Updates (inkl. Englisch-Übersetzung), Community-Forum & Updates stets synchron auf `mynextcms.com`, `mynextgaming.de` & GitHub.
   - **Geplantes Highlight-Feature für `MyNextCMS 1.1.0` (im neuen Jahr):** **1-Klick- & Auto-Updater im ACP (wie WordPress)** – täglicher Update-Check gegen `mynextcms.com` / GitHub Releases, automatisches Vorab-`.sql.gz`-Backup, SHA-256-Prüfsummen-Verifikation, geschützter Datei-Austausch (`config.php`, `.htaccess`, `uploads/`, `storage/` bleiben unberührt), automatisches `Schema::ensureUpToDate()`, konfigurierbarer Auto-Update-Modus (*nur benachrichtigen / nur `1.0.x`-Sicherheitsupdates / alle Updates*) sowie **Admin-Bestätigungs-E-Mail** nach jedem Update.
-- **Status:** **MyNextCMS 1.0.0 (GNU GPL v3.0) – `224/224` Tests, `0` Warnungen · `mynextcms.com`, `demo.mynextcms.com` (inkl. Read-Only Demo-User/Admin & Auto-Reset), `doku.mynextcms.com`, `github.com/jockel166/MyNextCMS` & `mynextgaming.de` PRODUKTIV LIVE!**
+- **Status:** **MyNextCMS 1.0.0 (GNU GPL v3.0) – `225/225` Tests, `0` Warnungen · `mynextcms.com`, `demo.mynextcms.com` (inkl. Read-Only Demo-User/Admin & Auto-Reset), `doku.mynextcms.com`, `github.com/jockel166/MyNextCMS` & `mynextgaming.de` PRODUKTIV LIVE!**
 
 ---
 

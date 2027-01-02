@@ -16756,6 +16756,55 @@ $test('Schritt 392: LegacyAddonImporter Bedankomat (Pipe-getrennte Multi-User-Li
     $assert($imported2['forum_thanks'] === 0 && (int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('forum_thanks')) === 4, '224.5 Zweiter Durchlauf ist zu 100 % idempotent');
 });
 
+// 225. Schritt 393: LegacyImporter Freundeslisten (buddy / user_friends) – Symmetrische Deduplizierung, Selbst-Link-Filter, Idempotenz & DISTINCT-Schutz
+$test('Schritt 393: LegacyImporter Freundeslisten (buddy-Migration, Symmetrie, Selbst-Link-Filter & Idempotenz)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $app = new App($cfg, $db);
+
+    require_once MNC_PLUGINS . '/legacy-importer/Plugin.php';
+    require_once MNC_PLUGINS . '/legacy-importer/LegacyImporter.php';
+    (new \MyNextCMS\Plugins\LegacyImporter\Plugin())->install($db, $cfg);
+
+    $u1 = $app->users()->create(['email' => 'u1_225@example.org', 'username' => 'U1_225', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+    $u2 = $app->users()->create(['email' => 'u2_225@example.org', 'username' => 'U2_225', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+    $u3 = $app->users()->create(['email' => 'u3_225@example.org', 'username' => 'U3_225', 'password_hash' => Security::hashPassword('SecPass1234!'), 'role_slug' => 'member', 'status' => User::STATUS_ACTIVE]);
+
+    $srcPdo = new PDO('sqlite::memory:');
+    $srcPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $srcPdo->exec('CREATE TABLE old_buddy (buddy_userid INTEGER, buddy_friendid INTEGER)');
+    // Selbst-Link (1->1), gegenseitige Beziehung (1->2 & 2->1), einseitige Beziehung (2->3), ungemappter User (1->999)
+    $srcPdo->exec('INSERT INTO old_buddy VALUES (1, 1), (1, 2), (2, 1), (2, 3), (1, 999)');
+
+    $importer = new \MyNextCMS\Plugins\LegacyImporter\LegacyImporter($srcPdo, 'old_', $db);
+    $importer->saveMap('user', 1, $u1);
+    $importer->saveMap('user', 2, $u2);
+    $importer->saveMap('user', 3, $u3);
+
+    $dry = $importer->run(['users'], true);
+    $assert(($dry['detected']['user_friends']['table'] ?? null) === 'old_buddy' && (int)$dry['detected']['user_friends']['rows'] === 5, '225.1 Dry-Run erkennt buddy-Quelltabelle mit 5 Zeilen');
+
+    $res = $importer->run(['users'], false);
+    $assert($res['errors'] === [], '225.2 Keine Fehler beim Freundeslisten-Import');
+    $assert((int)$res['imported']['user_friends'] === 2 && (int)$res['skipped']['user_friends'] === 3, '225.3 Genau 2 eindeutige Freundschaften importiert und 3 (Selbst-Link, Gegenrichtung, ungemappt) uebersprungen');
+
+    $fU1 = $app->users()->listFriends($u1);
+    $fU2 = $app->users()->listFriends($u2);
+    $fU3 = $app->users()->listFriends($u3);
+    $assert(count($fU1) === 1 && (int)$fU1[0]['id'] === $u2, '225.4a U1 sieht genau U2 als Freund');
+    $assert(count($fU2) === 2, '225.4b U2 sieht genau U1 und U3 als Freunde (keine Duplikate)');
+    $assert(count($fU3) === 1 && (int)$fU3[0]['id'] === $u2, '225.4c U3 sieht genau U2 als Freund');
+
+    // Zweiter Durchlauf: 100 % idempotent
+    $res2 = $importer->run(['users'], false);
+    $assert((int)$res2['imported']['user_friends'] === 0 && (int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('user_friends')) === 2, '225.5 Zweiter Durchlauf ist zu 100 % idempotent');
+
+    // Defensiver DISTINCT-Schutz in User::listFriends() bei manuell vorhandenen Gegenrichtungen
+    $db->insert('user_friends', ['user_id' => max($u1, $u2), 'friend_id' => min($u1, $u2), 'status' => 'accepted', 'created_at' => time()]);
+    $assert(count($app->users()->listFriends($u1)) === 1, '225.6 User::listFriends() dedupliziert defensiv per DISTINCT');
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

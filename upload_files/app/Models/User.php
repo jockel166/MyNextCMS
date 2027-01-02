@@ -607,7 +607,7 @@ final class User
         $u = $this->db->table('users');
 
         return $this->db->fetchAll(
-            "SELECT u.id, u.username, u.role_slug, u.is_main_admin, u.avatar_path, u.last_activity_at, u.is_ghost,
+            "SELECT DISTINCT u.id, u.username, u.role_slug, u.is_main_admin, u.avatar_path, u.last_activity_at, u.is_ghost,
                     u.email, u.email_visible, u.gender, u.pm_allow, u.profile_gb_enabled,
                     u.homepage, u.discord, u.messenger, u.whatsapp
              FROM {$uf} f

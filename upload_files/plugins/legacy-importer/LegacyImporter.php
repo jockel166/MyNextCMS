@@ -44,6 +44,7 @@ final class LegacyImporter
         $defs = [
             'users' => ['user', 'users'],
             'user_gamingids' => ['user_gamingids'],
+            'user_friends' => ['buddy', 'user_friends', 'friends'],
             'content_categories' => ['contentcat', 'content_categories'],
             'content_themes' => ['contenttheme'],
             'contents' => ['content', 'contents'],
@@ -97,6 +98,7 @@ final class LegacyImporter
         $detected = $this->inspectSource();
         $imported = [
             'users' => 0,
+            'user_friends' => 0,
             'content_categories' => 0,
             'content_themes' => 0,
             'contents' => 0,
@@ -131,8 +133,13 @@ final class LegacyImporter
             ];
         }
 
-        if (in_array('users', $modules, true) && $detected['users']['table'] !== null) {
-            $this->importUsers($detected['users']['table'], $detected['user_gamingids']['table'], $imported, $skipped, $errors);
+        if (in_array('users', $modules, true)) {
+            if ($detected['users']['table'] !== null) {
+                $this->importUsers($detected['users']['table'], $detected['user_gamingids']['table'], $imported, $skipped, $errors);
+            }
+            if ($detected['user_friends']['table'] !== null) {
+                $this->importUserFriends($detected['user_friends']['table'], $imported, $skipped);
+            }
         }
 
         if (in_array('contents', $modules, true)) {
@@ -360,6 +367,70 @@ final class LegacyImporter
                 $errors[] = 'User #' . $legacyId . ': ' . $e->getMessage();
                 $skipped['users']++;
             }
+        }
+    }
+
+    /**
+     * Importiert Altportal-Freundeslisten (z. B. buddy / user_friends) symmetrisch, selbst-link-frei & 100 % idempotent.
+     *
+     * @param array<string, int> $imported
+     * @param array<string, int> $skipped
+     */
+    private function importUserFriends(string $table, array &$imported, array &$skipped): void
+    {
+        if (!$this->targetTableExists('user_friends')) {
+            return;
+        }
+        $ufTable = $this->targetDb->table('user_friends');
+        foreach ($this->fetchAllSource($table) as $row) {
+            $legacyUid = (int)self::pick($row, ['buddy_userid', 'user_id', 'userid'], 0);
+            $legacyFid = (int)self::pick($row, ['buddy_friendid', 'friend_id', 'friendid'], 0);
+            if ($legacyUid <= 0 || $legacyFid <= 0 || $legacyUid === $legacyFid) {
+                $skipped['user_friends']++;
+                continue;
+            }
+
+            $uid = $this->getMappedId('user', $legacyUid);
+            $fid = $this->getMappedId('user', $legacyFid);
+            if ($uid <= 0 || $fid <= 0 || $uid === $fid) {
+                $skipped['user_friends']++;
+                continue;
+            }
+
+            // Bidirektional prüfen, da MyNextCMS Freundschaften symmetrisch speichert
+            $exists = $this->targetDb->fetchValue(
+                "SELECT id FROM {$ufTable} WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?) LIMIT 1",
+                [$uid, $fid, $fid, $uid]
+            );
+            if ($exists !== null) {
+                $skipped['user_friends']++;
+                continue;
+            }
+
+            $rawStatus = strtolower(trim((string)self::pick($row, ['status'], 'accepted')));
+            $status = $rawStatus === 'pending' ? 'pending' : 'accepted';
+            $storeUid = $status === 'accepted' ? min($uid, $fid) : $uid;
+            $storeFid = $status === 'accepted' ? max($uid, $fid) : $fid;
+
+            $rawTime = (int)self::pick($row, ['created_at', 'buddy_time', 'time'], 0);
+            $createdAt = $rawTime >= 946684800 ? $rawTime : time();
+
+            $newId = $this->targetDb->insert('user_friends', [
+                'user_id'    => $storeUid,
+                'friend_id'  => $storeFid,
+                'status'     => $status,
+                'created_at' => $createdAt,
+            ]);
+
+            $minLeg = min($legacyUid, $legacyFid);
+            $maxLeg = max($legacyUid, $legacyFid);
+            if ($minLeg <= 42949 && $maxLeg < 100000) {
+                $pairKey = ($minLeg * 100000) + $maxLeg;
+                if ($this->getMappedId('user_friend', $pairKey) === 0) {
+                    $this->saveMap('user_friend', $pairKey, $newId);
+                }
+            }
+            $imported['user_friends']++;
         }
     }
 

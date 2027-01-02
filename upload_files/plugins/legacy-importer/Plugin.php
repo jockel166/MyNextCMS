@@ -71,7 +71,7 @@ final class Plugin implements PluginInterface
         $e = static fn(mixed $v): string => Security::escape($v);
 
         $coreModLabels = [
-            'users'     => 'Benutzer (MD5-Rehash, Profilfelder & Gaming-IDs)',
+            'users'     => 'Benutzer (MD5-Rehash, Profilfelder, Gaming-IDs & Freundeslisten)',
             'contents'  => 'Kategorien, Themen, News, Artikel, Seiten, Downloads & Links',
             'comments'  => 'Kommentare (Inhalte, Gästebuch & Abstimmungen)',
             'faqs'      => 'FAQ-Kategorien & Fragen',
@@ -171,6 +171,7 @@ final class Plugin implements PluginInterface
             $rows = '';
             $labels = [
                 'users'                => 'Benutzer (MD5-Rehash & Profilfelder)',
+                'user_friends'         => 'Freundeslisten',
                 'content_categories'   => 'Inhalts-Kategorien',
                 'content_themes'       => 'Inhalts-Unterkategorien (Themen)',
                 'contents'             => 'Inhalte (News/Artikel/Seiten/Downloads)',
