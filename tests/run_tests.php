@@ -16611,6 +16611,92 @@ $test('Schritt 390: Bedankomat-Topliste-Link & Alias forum-thanks-top sowie Kale
     $_SESSION = [];
 });
 
+// 223. Schritt 391: Bedankomat-Topliste & Widget – Ehemalige Autoren (LEFT JOIN) & konsistente Trennung verwaister Eintraege
+$test('Schritt 391: Bedankomat-Topliste & Widget (ehemalige Autoren per LEFT JOIN & konsistente Erkennung verwaister Eintraege)', function () use ($createTestDb, $assert): void {
+    $_SESSION = [];
+    $db = $createTestDb();
+    $cfg = new Config();
+    $appInit = new App($cfg, $db);
+
+    $adminId = $appInit->users()->create([
+        'email' => 'admin223@example.org',
+        'username' => 'Admin223',
+        'password_hash' => Security::hashPassword('SecPass1234!'),
+        'role_slug' => 'mainadmin',
+        'is_main_admin' => 1,
+        'status' => User::STATUS_ACTIVE,
+    ]);
+    $_SESSION[Auth::SESSION_USER_KEY] = $adminId;
+    $csrf = Security::csrfToken();
+    $admin = new AdminApp($appInit);
+
+    $rAct = $admin->handle(new Request(
+        ['route' => 'plugins'],
+        [Security::CSRF_FIELD => $csrf, 'plugin_action' => 'activate', 'slug' => 'forum-thanks'],
+        ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+        [],
+        []
+    ));
+    $assert($rAct->status() === 302, '223.0 activate forum-thanks');
+
+    $cfg->loadFromDatabase($db);
+    $app = new App($cfg, $db);
+
+    // 1. Nur 2 verwaiste Eintraege (post_id existiert nicht mehr) -> Header zeigt 0 Danksagungen & Admin sieht klaren Hinweis
+    $db->insert('forum_thanks', ['post_id' => 99991, 'user_id' => $adminId, 'created_at' => time()]);
+    $db->insert('forum_thanks', ['post_id' => 99992, 'user_id' => $adminId, 'created_at' => time()]);
+
+    $rDead = $app->handleFrontend(new Request(['route' => 'forum-thanks-toplist'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bDead = $rDead->body();
+    $assert(
+        $rDead->status() === 200
+        && str_contains($bDead, '0 Danksagungen')
+        && str_contains($bDead, '2 verwaiste Einträge erkannt'),
+        '223.1 Verwaiste Eintraege verfaelschen den Header-Zaehler nicht und werden dem Admin klar angezeigt'
+    );
+
+    // 2. Gültiger Forenbeitrag eines ehemaligen/gelöschten Autors (author_id = 0, author_name = 'ExMember223') -> erscheint in Topliste & Widget
+    $catId = $db->insert('forum_boards', ['parent_id' => 0, 'is_category' => 1, 'slug' => 'cat-223', 'title' => 'Cat223']);
+    $boardId = $db->insert('forum_boards', ['parent_id' => $catId, 'is_category' => 0, 'slug' => 'board-223', 'title' => 'Board223']);
+    $topicId = $db->insert('forum_topics', [
+        'board_id' => $boardId, 'title' => 'Altes Thema 223', 'author_id' => 0, 'author_name' => 'ExMember223',
+        'last_post_at' => time(), 'created_at' => time(),
+    ]);
+    $postId = $db->insert('forum_posts', [
+        'topic_id' => $topicId, 'board_id' => $boardId, 'author_id' => 0, 'author_name' => 'ExMember223',
+        'body' => 'Historischer Beitrag', 'created_at' => time(),
+    ]);
+    $db->insert('forum_thanks', ['post_id' => $postId, 'user_id' => $adminId, 'created_at' => time()]);
+
+    $rMixed = $app->handleFrontend(new Request(['route' => 'forum-thanks-toplist'], [], ['REQUEST_METHOD' => 'GET', 'REMOTE_ADDR' => '127.0.0.1'], [], []));
+    $bMixed = $rMixed->body();
+    $assert(
+        $rMixed->status() === 200
+        && str_contains($bMixed, '1 Danksagungen')
+        && str_contains($bMixed, 'ExMember223')
+        && str_contains($bMixed, 'ehemaliges Mitglied')
+        && str_contains($bMixed, 'Altes Thema 223')
+        && str_contains($bMixed, '2 verwaiste Einträge erkannt'),
+        '223.2 Danksagung fuer ehemaligen Forenautor erscheint sauber in Topliste neben Verwaisungs-Hinweis'
+    );
+
+    $wHtml = (string)($app->plugins()->widgets()['forum_thanks_top_box']['callback'])([], 'right', $app);
+    $assert(str_contains($wHtml, 'ExMember223'), '223.3 Top-Bedankte-Widget zeigt ebenfalls ehemalige Autoren konsistent an');
+
+    // 3. Admin klickt "Tote Eintraege aufraeumen" -> nur die 2 verwaisten Eintraege verschwinden, der gueltige bleibt
+    $rClean = $app->handleFrontend(new Request(
+        ['route' => 'forum-thanks-toplist'],
+        [Security::CSRF_FIELD => $csrf, 'tl_action' => 'clean_dead'],
+        ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '127.0.0.1'],
+        [],
+        []
+    ));
+    $assert($rClean->status() === 302, '223.4a clean_dead redirect');
+    $assert((int)$db->fetchValue('SELECT COUNT(*) FROM ' . $db->table('forum_thanks')) === 1, '223.4b nur die 2 verwaisten Eintraege wurden entfernt');
+
+    $_SESSION = [];
+});
+
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";
 if ($runtimeWarnings !== []) {
     foreach ($runtimeWarnings as $w) {

@@ -532,35 +532,58 @@ final class Plugin implements PluginInterface
             $whereParts[] = 'fp.author_id = ?';
             $params[] = $filterUserId;
         } elseif ($filterRole === 'mainadmin') {
-            $whereParts[] = 'u.is_main_admin = 1';
+            $whereParts[] = 'u.id IS NOT NULL AND u.is_main_admin = 1';
         } elseif ($filterRole !== '') {
-            $whereParts[] = 'u.role_slug = ?';
+            $whereParts[] = 'u.id IS NOT NULL AND u.role_slug = ?';
             $params[] = $filterRole;
         }
         $whereSql = implode(' AND ', $whereParts);
 
+        $authorNameExpr = "COALESCE(u.username, NULLIF(fp.author_name, ''), 'Ehemaliges Mitglied')";
+        $authorRoleExpr = "COALESCE(u.role_slug, 'user')";
+        $authorMainExpr = 'COALESCE(u.is_main_admin, 0)';
+        $hasAccountExpr = 'CASE WHEN u.id IS NOT NULL THEN 1 ELSE 0 END';
+
         $totalUsers = (int)($db->fetchValue(
-            "SELECT COUNT(DISTINCT fp.author_id)
-             FROM {$ft} t
-             INNER JOIN {$fp} fp ON fp.id = t.post_id
-             INNER JOIN {$u} u ON u.id = fp.author_id
-             WHERE {$whereSql}",
+            "SELECT COUNT(*) FROM (
+                SELECT fp.author_id, {$authorNameExpr} AS uname
+                FROM {$ft} t
+                INNER JOIN {$fp} fp ON fp.id = t.post_id
+                INNER JOIN {$topics} tp ON tp.id = fp.topic_id
+                LEFT JOIN {$u} u ON u.id = fp.author_id
+                WHERE {$whereSql}
+                GROUP BY fp.author_id, {$authorNameExpr}
+             ) sub",
             $params
         ) ?? 0);
 
         $totalThanksGlobal = (int)($db->fetchValue("SELECT COUNT(*) FROM {$ft}") ?? 0);
+        $totalThanksValid = (int)($db->fetchValue(
+            "SELECT COUNT(*)
+             FROM {$ft} t
+             INNER JOIN {$fp} fp ON fp.id = t.post_id
+             INNER JOIN {$topics} tp ON tp.id = fp.topic_id"
+        ) ?? 0);
+        $deadThanksCount = max(0, $totalThanksGlobal - $totalThanksValid);
+
         $page = max(1, $request->getInt('page', 1));
         $perPage = 10;
         $pagination = new Pagination($totalUsers, $perPage, $page);
 
         $rankedUsers = $db->fetchAll(
-            "SELECT fp.author_id AS user_id, u.username, u.role_slug, u.is_main_admin, COUNT(t.id) AS total_thanks
+            "SELECT fp.author_id AS user_id,
+                    {$authorNameExpr} AS username,
+                    {$authorRoleExpr} AS role_slug,
+                    {$authorMainExpr} AS is_main_admin,
+                    {$hasAccountExpr} AS has_account,
+                    COUNT(t.id) AS total_thanks
              FROM {$ft} t
              INNER JOIN {$fp} fp ON fp.id = t.post_id
-             INNER JOIN {$u} u ON u.id = fp.author_id
+             INNER JOIN {$topics} tp ON tp.id = fp.topic_id
+             LEFT JOIN {$u} u ON u.id = fp.author_id
              WHERE {$whereSql}
-             GROUP BY fp.author_id, u.username, u.role_slug, u.is_main_admin
-             ORDER BY total_thanks DESC, u.id ASC
+             GROUP BY fp.author_id, {$authorNameExpr}, {$authorRoleExpr}, {$authorMainExpr}, {$hasAccountExpr}
+             ORDER BY total_thanks DESC, fp.author_id ASC, username ASC
              LIMIT {$perPage} OFFSET {$pagination->offset}",
             $params
         );
@@ -584,11 +607,15 @@ final class Plugin implements PluginInterface
         }
         $filterHtml .= '</div>';
 
-        // Admin-Wartungsleiste (1:1 aus Gamer)
+        // Admin-Wartungsleiste (1:1 aus Gamer + Live-Anzeige verwaister Einträge)
         $adminBarHtml = '';
         if ($canManage) {
+            $deadBadgeHtml = $deadThanksCount > 0
+                ? ' <span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-weight:700;font-size:11px;">'
+                    . $deadThanksCount . ' ' . ($deadThanksCount === 1 ? 'verwaister Eintrag' : 'verwaiste Einträge') . ' erkannt</span>'
+                : '';
             $adminBarHtml = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:12px;color:#78350f;">'
-                . '<span><strong>Admin-Wartung:</strong> Verwaiste Einträge gelöschter Threads aufräumen oder Danke-Tabelle leeren</span>'
+                . '<span><strong>Admin-Wartung:</strong> Verwaiste Einträge gelöschter Threads aufräumen oder Danke-Tabelle leeren' . $deadBadgeHtml . '</span>'
                 . '<div style="display:flex;flex-wrap:wrap;gap:6px;">'
                 . '<form method="post" action="index.php?route=forum-thanks-toplist" style="display:inline;margin:0;">' . $csrf
                 . '<input type="hidden" name="tl_action" value="clean_dead">'
@@ -606,7 +633,18 @@ final class Plugin implements PluginInterface
 
         foreach ($rankedUsers as $ru) {
             $uid = (int)$ru['user_id'];
-            $uColored = $sc->renderUsername((string)$ru['username'], (string)$ru['role_slug'], 'body', 'index.php?route=profile&id=' . $uid, !empty($ru['is_main_admin']));
+            $hasAccount = !empty($ru['has_account']) && $uid > 0;
+            $uColored = $hasAccount
+                ? $sc->renderUsername((string)$ru['username'], (string)$ru['role_slug'], 'body', 'index.php?route=profile&id=' . $uid, !empty($ru['is_main_admin']))
+                : '<strong>' . $e((string)$ru['username']) . '</strong> <span class="mnc-muted" style="font-size:11px;">(ehemaliges Mitglied)</span>';
+
+            if ($uid > 0) {
+                $postWhere = 'fp.author_id = ?';
+                $postParams = [$uid];
+            } else {
+                $postWhere = "fp.author_id = 0 AND COALESCE(NULLIF(fp.author_name, ''), 'Ehemaliges Mitglied') = ?";
+                $postParams = [(string)$ru['username']];
+            }
 
             $userPosts = $db->fetchAll(
                 "SELECT fp.id AS post_id, fp.topic_id, tp.title AS topic_title,
@@ -619,12 +657,12 @@ final class Plugin implements PluginInterface
                         (SELECT u2.is_main_admin FROM {$ft} t2 INNER JOIN {$u} u2 ON u2.id = t2.user_id WHERE t2.post_id = fp.id ORDER BY t2.created_at DESC, t2.id DESC LIMIT 1) AS last_umain
                  FROM {$ft} t
                  INNER JOIN {$fp} fp ON fp.id = t.post_id
-                 LEFT JOIN {$topics} tp ON tp.id = fp.topic_id
-                 WHERE fp.author_id = ?
+                 INNER JOIN {$topics} tp ON tp.id = fp.topic_id
+                 WHERE {$postWhere}
                  GROUP BY fp.id, fp.topic_id, tp.title
                  ORDER BY last_at DESC, fp.id DESC
                  {$threadLimitSql}",
-                [$uid]
+                $postParams
             );
 
             $tRows = '';
@@ -650,14 +688,18 @@ final class Plugin implements PluginInterface
                 : ($rank === 2 ? 'background:#e2e8f0;color:#334155;border-color:#94a3b8;'
                 : ($rank === 3 ? 'background:#fed7aa;color:#9a3412;border-color:#f97316;' : 'background:#f1f5f9;color:#475569;border-color:#cbd5e1;'));
 
+            $totalBadge = 'Danke Klicks insgesamt: <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:11px;">' . $icoHeartSm . ' ' . (int)$ru['total_thanks'] . '</span>';
+            $totalHtml = $hasAccount
+                ? '<a href="index.php?route=forum-thanks-toplist&amp;id=' . $uid . '" style="text-decoration:none;font-weight:700;color:var(--mnc-text,#14532d);">' . $totalBadge . '</a>'
+                : '<span style="font-weight:700;color:var(--mnc-text,#14532d);">' . $totalBadge . '</span>';
+
             $cardsHtml .= '<div style="margin:12px 14px;border:1px solid var(--mnc-border,#cbd5e1);border-radius:7px;overflow:hidden;background:var(--mnc-surface,#ffffff);">'
                 . '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--mnc-bar-bg,#eef6f0);border-bottom:1px solid var(--mnc-border,#d1e7d5);font-size:12.5px;">'
                 . '<div style="display:flex;align-items:center;gap:10px;">'
                 . '<span style="display:inline-flex;padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;border:1px solid;' . $rankBg . '">Platzierung: #' . $rank . '</span>'
                 . '<span>User: ' . $uColored . '</span>'
                 . '</div>'
-                . '<a href="index.php?route=forum-thanks-toplist&amp;id=' . $uid . '" style="text-decoration:none;font-weight:700;color:var(--mnc-text,#14532d);">'
-                . 'Danke Klicks insgesamt: <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:11px;">' . $icoHeartSm . ' ' . (int)$ru['total_thanks'] . '</span></a>'
+                . $totalHtml
                 . '</div>'
                 . '<div style="overflow-x:auto;"><table class="mnc-table" style="margin:0;font-size:12.5px;">'
                 . '<thead><tr><th>Forumthreadtitel</th><th style="width:14%;text-align:center;">Antworten</th><th style="width:26%;text-align:center;">Letzte Danksagung</th><th style="width:18%;text-align:center;">Für diesen Beitrag</th></tr></thead>'
@@ -668,7 +710,11 @@ final class Plugin implements PluginInterface
         if ($cardsHtml === '') {
             $emptyMsg = $filterRole !== ''
                 ? 'Noch kein Mitglied mit diesem Status hat eine Danksagung erhalten.'
-                : ($filterUserId > 0 ? 'Dieser Benutzer hat noch keine Danksagungen erhalten.' : 'Noch keine Danksagungen im Forum vorhanden.');
+                : ($filterUserId > 0
+                    ? 'Dieser Benutzer hat noch keine Danksagungen erhalten.'
+                    : ($canManage && $deadThanksCount > 0
+                        ? 'Noch keine aktiven Danksagungen vorhanden (' . $deadThanksCount . ' ' . ($deadThanksCount === 1 ? 'verwaister Eintrag' : 'verwaiste Einträge') . ' aus gelöschten Forenbeiträgen können oben über „Tote Einträge aufräumen“ bereinigt werden).'
+                        : 'Noch keine Danksagungen im Forum vorhanden.'));
             $cardsHtml = '<div style="padding:24px;text-align:center;" class="mnc-muted">' . $e($emptyMsg) . '</div>';
         }
 
@@ -680,7 +726,7 @@ final class Plugin implements PluginInterface
             . '<div><h1 style="margin:0;font-size:18px;display:flex;align-items:center;gap:7px;color:#ffffff;">' . $icoHeart . ' Bedankomat-Topliste</h1>'
             . '<div style="opacity:0.88;font-size:12px;margin-top:2px;">' . ($filterUserId > 0 ? 'Alle bedankten Beiträge dieses Mitglieds' : 'Die letzten 5 Danke-Klicks je platziertem Mitglied') . '</div></div>'
             . '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
-            . '<span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);font-size:11.5px;font-weight:700;">' . $totalThanksGlobal . ' Danksagungen</span>'
+            . '<span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);font-size:11.5px;font-weight:700;">' . $totalThanksValid . ' Danksagungen</span>'
             . '<a href="index.php?route=forum" style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#ffffff;text-decoration:none;font-size:11.5px;font-weight:700;">&larr; Zum Forum</a>'
             . '</div></div>'
             . $filterHtml
@@ -760,17 +806,25 @@ final class Plugin implements PluginInterface
     {
         $db = $app->db();
         $sc = $app->statusColors();
+        $e = static fn(mixed $v): string => Security::escape($v);
         $ft = $db->table('forum_thanks');
         $fp = $db->table('forum_posts');
+        $topics = $db->table('forum_topics');
         $u = $db->table('users');
 
+        $nameExpr = "COALESCE(u.username, NULLIF(fp.author_name, ''), 'Ehemaliges Mitglied')";
+        $roleExpr = "COALESCE(u.role_slug, 'user')";
+        $mainExpr = 'COALESCE(u.is_main_admin, 0)';
+        $hasAccExpr = 'CASE WHEN u.id IS NOT NULL THEN 1 ELSE 0 END';
+
         $top = $db->fetchAll(
-            "SELECT fp.author_id AS user_id, u.username, u.role_slug, u.is_main_admin, COUNT(t.id) AS cnt
+            "SELECT fp.author_id AS user_id, {$nameExpr} AS username, {$roleExpr} AS role_slug, {$mainExpr} AS is_main_admin, {$hasAccExpr} AS has_account, COUNT(t.id) AS cnt
              FROM {$ft} t
              INNER JOIN {$fp} fp ON fp.id = t.post_id
-             INNER JOIN {$u} u ON u.id = fp.author_id
-             GROUP BY fp.author_id, u.username, u.role_slug, u.is_main_admin
-             ORDER BY cnt DESC, u.id ASC
+             INNER JOIN {$topics} tp ON tp.id = fp.topic_id
+             LEFT JOIN {$u} u ON u.id = fp.author_id
+             GROUP BY fp.author_id, {$nameExpr}, {$roleExpr}, {$mainExpr}, {$hasAccExpr}
+             ORDER BY cnt DESC, fp.author_id ASC, username ASC
              LIMIT 5"
         );
 
@@ -782,7 +836,10 @@ final class Plugin implements PluginInterface
         $out = '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">';
         $pos = 1;
         foreach ($top as $row) {
-            $nameHtml = $sc->renderUsername((string)$row['username'], (string)$row['role_slug'], 'body', 'index.php?route=profile&id=' . (int)$row['user_id'], !empty($row['is_main_admin']));
+            $uid = (int)$row['user_id'];
+            $nameHtml = (!empty($row['has_account']) && $uid > 0)
+                ? $sc->renderUsername((string)$row['username'], (string)$row['role_slug'], 'body', 'index.php?route=profile&id=' . $uid, !empty($row['is_main_admin']))
+                : '<strong>' . $e((string)$row['username']) . '</strong>';
             $out .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--mnc-border,#e2e8f0);">'
                 . '<span><strong>' . $pos . '.</strong> ' . $nameHtml . '</span>'
                 . '<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:10.5px;">' . $icoHeart . ' ' . (int)$row['cnt'] . '</span>'

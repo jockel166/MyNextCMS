@@ -10033,3 +10033,22 @@ Behebung zweier im Live-Betrieb auf `mynextgaming.de` festgestellter Fehler:
 - **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`222/222` Tests bestanden**, **`0` Warnungen/Deprecations**.
 - **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0-Core.zip` (`880,2 KB`), `MyNextCMS-1.0.0.zip` (`1.767,0 KB`), `MyNextCMS-Addon-forum-thanks-1.0.0.zip` (`24,6 KB`), `MyNextCMS-Addon-calendar-1.0.0.zip` (`34,1 KB`).
 - **Synchron live ausgerollt & verifiziert (`HTTP 200`):** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Assets `v1.0.0`).
+
+
+---
+
+## Schritt 391 – 2027-01-02: Bedankomat-Topliste & Widget – Ehemalige Autoren (`LEFT JOIN`) & konsistente Erkennung verwaister Einträge
+
+### Ziel
+Behebung des Widerspruchs in der öffentlichen Bedankomat-Topliste (`plugins/forum-thanks`), bei dem im Header z. B. „2 Danksagungen“ angezeigt wurden, darunter jedoch „Noch keine Danksagungen im Forum vorhanden.“ erschien (wenn Danksagungen auf Beiträge ehemaliger/gelöschter Forenautoren ohne aktiven Account oder auf verwaiste Einträge gelöschter Forenbeiträge zeigten).
+
+### Umsetzung
+- **`upload_files/plugins/forum-thanks/Plugin.php`:**
+  - `handleToplist()` und `renderTopWidget()` auf `INNER JOIN mnc_forum_posts` + `INNER JOIN mnc_forum_topics` + `LEFT JOIN mnc_users` umgestellt (analog zur ACP-Auswertung, kompatibel mit MySQL `ONLY_FULL_GROUP_BY` und SQLite). Danksagungen an ehemalige/gelöschte Autoren (`author_id = 0` oder gelöschter Account) erscheinen nun sauber mit Autorennamen und Kennzeichnung `(ehemaliges Mitglied)` in der Topliste und im Seitenbox-Widget.
+  - Header-Badge zählt konsistent `$totalThanksValid` (nur gültige, existierende Forenbeiträge); echte verwaiste Einträge (`$deadThanksCount = $totalThanksGlobal - $totalThanksValid`) werden Admins in der gelben Wartungsleiste als rotes Hinweis-Badge (`X verwaiste Einträge erkannt`) sowie ggf. im Leer-Hinweis angezeigt und lassen sich per „Tote Einträge aufräumen“ sauber bereinigen.
+- **`tests/run_tests.php`:** Neuer Test **#223** prüft verwaiste Einträge (Header-Zähler & Admin-Hinweis), Danksagungen an ehemalige Forenautoren (`author_id = 0`) in Topliste & Widget sowie `clean_dead`.
+
+### Verifikation & Synchron-Deploy
+- **PHP-8.5-Lint & Testsuite:** **`267/267`** PHP-Dateien fehlerfrei · **`223/223` Tests bestanden**, **`0` Warnungen/Deprecations**.
+- **Release-Pakete neu gebaut:** `MyNextCMS-1.0.0.zip` (`1.767,6 KB`), `MyNextCMS-Addon-forum-thanks-1.0.0.zip` (`25,2 KB`).
+- **Synchron live ausgerollt & verifiziert (`HTTP 200`):** `https://mynextgaming.de/`, `https://mynextcms.com/` (inkl. aktualisierter Download-ZIPs & DB-Dateigrößen), `https://demo.mynextcms.com/` sowie `https://github.com/jockel166/MyNextCMS` (Commit & Release-Asset `v1.0.0`).
