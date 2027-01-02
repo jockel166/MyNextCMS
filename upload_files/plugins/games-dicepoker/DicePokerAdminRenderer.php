@@ -54,6 +54,7 @@ final class DicePokerAdminRenderer
                 $gid = $request->postInt('game_id', 0);
                 if ($gid > 0) {
                     $db->delete(DicePokerService::GAMES_TABLE, ['id' => $gid]);
+                    DicePokerService::invalidateWidgetSummaryCache();
                     Session::flash('success', 'Spiel #' . $gid . ' wurde gelöscht.');
                 }
                 return Response::redirect('index.php?route=dicepoker-admin&tab=games');

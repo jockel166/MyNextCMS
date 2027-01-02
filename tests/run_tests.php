@@ -16971,6 +16971,12 @@ $test('Schritt 395: Seitenladezeit-Boost (Database Schema-Guard, ForumExtras Smi
     $qBefore = $db->queryCount();
     \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::ensureSchema($db);
     $assert($db->queryCount() === $qBefore, '227.8 Wiederholter ensureSchema()-Aufruf kostet 0 Queries');
+
+    // 5. Database.php nutzt gueltige Version::VERSION-Konstante & DicePokerService::getWidgetSummary() liefert valides Array
+    $dbSrc = (string)file_get_contents(MNC_APP . '/Core/Database.php');
+    $assert(str_contains($dbSrc, 'Version::VERSION') && !str_contains($dbSrc, 'Version::NUMBER'), '227.9 Database.php nutzt gueltige Konstante Version::VERSION');
+    $wSum = \MyNextCMS\Plugins\GamesDicePoker\DicePokerService::getWidgetSummary($db);
+    $assert(isset($wSum['total_games']) && array_key_exists('all_time_top', $wSum) && array_key_exists('month_top', $wSum), '227.10 DicePokerService::getWidgetSummary() liefert gueltige Struktur');
 });
 
 echo "\nErgebnis: {$passed} bestanden, {$failed} fehlgeschlagen | Runtime-Warnungen/Deprecations: " . count($runtimeWarnings) . "\n";

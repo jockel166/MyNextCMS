@@ -176,18 +176,37 @@ final class StatusService
         }
 
         // Aktuell eingeloggte Benutzer (Session ODER last_activity_at innerhalb Zeitfenster, keine Ghosts)
+        // Zweistufig ohne teuren LEFT JOIN über alle Benutzer × Sessions
         $onlineUsers = [];
         try {
-            $onlineUsers = $db->fetchAll(
-                "SELECT DISTINCT u.id, u.username, u.role_slug, u.is_main_admin, u.last_activity_at
-                 FROM {$uTbl} u
-                 LEFT JOIN {$sTbl} s ON s.user_id = u.id AND s.updated_at >= ?
-                 WHERE u.status = 1 AND u.is_ghost = 0
-                   AND (u.last_activity_at >= ? OR s.user_id IS NOT NULL)
-                 ORDER BY u.username ASC
-                 LIMIT 100",
-                [$cutoff, $cutoff]
-            );
+            $sessUids = [];
+            foreach ($db->fetchAll("SELECT DISTINCT user_id FROM {$sTbl} WHERE user_id > 0 AND updated_at >= ?", [$cutoff]) as $sr) {
+                $suid = (int)($sr['user_id'] ?? 0);
+                if ($suid > 0) {
+                    $sessUids[] = $suid;
+                }
+            }
+            if ($sessUids !== []) {
+                $ph = implode(',', array_fill(0, count($sessUids), '?'));
+                $onlineUsers = $db->fetchAll(
+                    "SELECT id, username, role_slug, is_main_admin, last_activity_at
+                     FROM {$uTbl}
+                     WHERE status = 1 AND is_ghost = 0
+                       AND (last_activity_at >= ? OR id IN ({$ph}))
+                     ORDER BY username ASC
+                     LIMIT 100",
+                    array_merge([$cutoff], $sessUids)
+                );
+            } else {
+                $onlineUsers = $db->fetchAll(
+                    "SELECT id, username, role_slug, is_main_admin, last_activity_at
+                     FROM {$uTbl}
+                     WHERE status = 1 AND is_ghost = 0 AND last_activity_at >= ?
+                     ORDER BY username ASC
+                     LIMIT 100",
+                    [$cutoff]
+                );
+            }
         } catch (Throwable) {
             $onlineUsers = [];
         }
@@ -594,28 +613,33 @@ final class StatusService
             // Optional
         }
 
-        // 2) Ergänzende Tages-Spuren aus mnc_audit_log (z. B. Logins von gestern trotz heutiger Aktivität)
-        try {
-            $aTbl = $db->table('audit_log');
-            $auditRows = $db->fetchAll(
-                "SELECT a.user_id, a.created_at
-                 FROM {$aTbl} a
-                 INNER JOIN {$uTbl} u ON u.id = a.user_id
-                 WHERE a.user_id > 0 AND u.status = 1 AND u.is_ghost = 0 AND a.created_at >= ?
-                 ORDER BY a.created_at DESC
-                 LIMIT 500",
-                [$earliestTs]
-            );
-            foreach ($auditRows as $ar) {
-                $uid = (int)$ar['user_id'];
-                $ts = (int)$ar['created_at'];
-                if ($uid > 0 && $ts >= $earliestTs && $ts <= ($now + 60)) {
-                    $dKey = date('Y-m-d', $ts);
-                    $observations[$dKey][$uid] = max((int)($observations[$dKey][$uid] ?? 0), $ts);
+        // 2) Ergänzende Tages-Spuren aus mnc_audit_log nur als Erst-Seed (oder auf SQLite-Tests),
+        // sobald die persistente Tagesverlauf-Datei bereits existiert und aktuell ist, sparen wir den Full-Scan auf audit_log.
+        $histFile = self::resolveHistoryFile($db);
+        $needAuditSeed = ($histFile === null || !is_file($histFile) || (time() - (int)@filemtime($histFile)) > 3600);
+        if ($needAuditSeed) {
+            try {
+                $aTbl = $db->table('audit_log');
+                $auditRows = $db->fetchAll(
+                    "SELECT a.user_id, a.created_at
+                     FROM {$aTbl} a
+                     INNER JOIN {$uTbl} u ON u.id = a.user_id
+                     WHERE a.user_id > 0 AND u.status = 1 AND u.is_ghost = 0 AND a.created_at >= ?
+                     ORDER BY a.created_at DESC
+                     LIMIT 500",
+                    [$earliestTs]
+                );
+                foreach ($auditRows as $ar) {
+                    $uid = (int)$ar['user_id'];
+                    $ts = (int)$ar['created_at'];
+                    if ($uid > 0 && $ts >= $earliestTs && $ts <= ($now + 60)) {
+                        $dKey = date('Y-m-d', $ts);
+                        $observations[$dKey][$uid] = max((int)($observations[$dKey][$uid] ?? 0), $ts);
+                    }
                 }
+            } catch (Throwable) {
+                // Optional (falls Tabelle in Minimal-Tests fehlt)
             }
-        } catch (Throwable) {
-            // Optional (falls Tabelle in Minimal-Tests fehlt)
         }
 
         // 3) Aktuell eingeloggten, sichtbaren Benutzer für heute mitführen

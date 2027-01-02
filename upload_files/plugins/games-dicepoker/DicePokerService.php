@@ -567,6 +567,7 @@ final class DicePokerService
 
         if ($isFinished) {
             self::recalculateDayPoints($db, time(), $cfg);
+            self::invalidateWidgetSummaryCache();
         }
 
         $fresh = self::findGame($db, $gid) ?? array_merge($game, $update);
@@ -728,25 +729,67 @@ final class DicePokerService
         );
     }
 
+    public static function invalidateWidgetSummaryCache(): void
+    {
+        if (defined('MNC_STORAGE')) {
+            $f = MNC_STORAGE . '/cache/dicepoker_widget.json';
+            if (is_file($f)) {
+                @unlink($f);
+            }
+        }
+    }
+
     /**
      * Schlanke Zusammenfassung speziell für die linke Seitenbox (`dicepoker_box`):
-     * Vermeidet teure GROUP-BY-/AVG-Vollscans über zigtausende historische Spiele bei jedem Seitenaufruf.
+     * Vermeidet teure GROUP-BY-/AVG-/Filesort-Vollscans über zigtausende historische Spiele bei jedem Seitenaufruf.
      *
      * @return array{total_games: int, all_time_top: ?array<string, mixed>, month_top: ?array<string, mixed>}
      */
     public static function getWidgetSummary(Database $db): array
     {
         self::ensureSchema($db);
+        $isSqlite = strtolower((string)$db->pdo()->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'sqlite';
+        $cacheFile = (!$isSqlite && defined('MNC_STORAGE')) ? (MNC_STORAGE . '/cache/dicepoker_widget.json') : '';
+        $cacheKey = $db->prefix() . ':' . date('Y-m');
+        if ($cacheFile !== '' && is_file($cacheFile)) {
+            $raw = @file_get_contents($cacheFile);
+            if (is_string($raw) && $raw !== '') {
+                $dec = json_decode($raw, true);
+                if (
+                    is_array($dec)
+                    && ($dec['key'] ?? '') === $cacheKey
+                    && (time() - (int)($dec['ts'] ?? 0)) < 120
+                    && is_array($dec['data'] ?? null)
+                ) {
+                    return $dec['data'];
+                }
+            }
+        }
+
         $tbl = $db->table(self::GAMES_TABLE);
         $totalGames = (int)($db->fetchValue(
             "SELECT COUNT(*) FROM {$tbl} WHERE is_active = 0 AND is_deleted = 0 AND total_score > 0"
         ) ?? 0);
 
-        return [
+        $data = [
             'total_games' => $totalGames,
             'all_time_top' => self::getHighscores($db, 'all', 1)[0] ?? null,
             'month_top' => self::getHighscores($db, 'month', 1)[0] ?? null,
         ];
+
+        if ($cacheFile !== '') {
+            $dir = dirname($cacheFile);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0750, true);
+            }
+            @file_put_contents(
+                $cacheFile,
+                (string)json_encode(['key' => $cacheKey, 'ts' => time(), 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                LOCK_EX
+            );
+        }
+
+        return $data;
     }
 
     /**

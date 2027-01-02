@@ -83,7 +83,7 @@ final class Database
             return false;
         }
         $stamps = self::loadSchemaStamps();
-        $fullKey = $this->prefix . ':' . Version::NUMBER . ':' . $key;
+        $fullKey = $this->prefix . ':' . Version::VERSION . ':' . $key;
         $ts = (int)($stamps[$fullKey] ?? 0);
         if ($ts > 0 && (time() - $ts) < $ttlSeconds) {
             $this->schemaChecked[$key] = true;
@@ -100,7 +100,7 @@ final class Database
             return;
         }
         $stamps = self::loadSchemaStamps();
-        $fullKey = $this->prefix . ':' . Version::NUMBER . ':' . $key;
+        $fullKey = $this->prefix . ':' . Version::VERSION . ':' . $key;
         $stamps[$fullKey] = time();
         self::$schemaStamps = $stamps;
         $file = self::schemaStampFile();
